@@ -1,0 +1,4 @@
+# AIupOPC 每日数据备份（脚本：/opt/backups/backup-daily.sh，日志：/opt/backups/backup.log）
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+30 3 * * * root /opt/backups/backup-daily.sh >> /opt/backups/backup.log 2>&1

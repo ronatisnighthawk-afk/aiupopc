@@ -1,0 +1,103 @@
+# 本机唯一的公网入口（80/443），自动申请 HTTPS 证书。
+# 后端服务都挂在 docker 网络 edge 上，按容器名反代。
+# 2026-10-07 起从 /opt/opc-campus/caddy 挪到这里；校园社区已下线，备份见 /opt/backups。
+
+# 半山听康 · 孕育助手后端（/opt/babycare）
+baby.duiyue.com.cn {
+	reverse_proxy babycare-api:8000
+}
+
+# AIupOPC 园区/政府版的旧演示地址：2026-10-10 起跳转到 park.aiupopc.cn
+aiup.duiyue.com.cn {
+	redir https://park.aiupopc.cn{uri} 302
+}
+
+aiup-ops.duiyue.com.cn {
+	redir https://park-ops.aiupopc.cn{uri} 302
+}
+
+aiup-api.duiyue.com.cn {
+	redir https://api.aiupopc.cn{uri} 307
+}
+
+aiup-studio.duiyue.com.cn {
+	redir https://park-studio.aiupopc.cn{uri} 302
+}
+
+# AIupOPC 校园版的旧地址：2026-10-10 起跳转到 edu.aiupopc.cn
+campus.duiyue.com.cn {
+	redir https://edu.aiupopc.cn{uri} 302
+}
+
+campus-admin.duiyue.com.cn {
+	redir https://edu-ops.aiupopc.cn{uri} 302
+}
+
+campus-api.duiyue.com.cn {
+	redir https://api.aiupopc.cn{uri} 307
+}
+
+campus-aigc.duiyue.com.cn {
+	redir https://edu-studio.aiupopc.cn{uri} 302
+}
+
+# AIupOPC 正式域名（冀ICP备2026006567号）：aiupopc.cn 品牌首页（/opt/aiupopc-home），api 为两个版本共用的
+# Token 超市，park-* 为园区/政府版（/opt/aiupopc），edu-* 为校园版（/opt/aiupopc-campus）
+
+aiupopc.cn {
+	encode zstd gzip
+	reverse_proxy aiupopc-home:80
+}
+
+www.aiupopc.cn, aiupopc.com, www.aiupopc.com {
+	redir https://aiupopc.cn{uri} 301
+}
+
+park.aiupopc.cn {
+	encode zstd gzip
+	reverse_proxy ruoyi-portal:80
+}
+
+park-ops.aiupopc.cn {
+	encode zstd gzip
+	reverse_proxy ruoyi-admin:80
+}
+
+park-studio.aiupopc.cn {
+	encode zstd gzip
+	reverse_proxy aigc-studio:8800
+}
+
+edu.aiupopc.cn {
+	encode zstd gzip
+	reverse_proxy campus-portal:80
+}
+
+edu-ops.aiupopc.cn {
+	encode zstd gzip
+	reverse_proxy campus-admin:80
+}
+
+edu-studio.aiupopc.cn {
+	encode zstd gzip
+	reverse_proxy aigc-studio:8800
+}
+
+park-api.aiupopc.cn, edu-api.aiupopc.cn {
+	redir https://api.aiupopc.cn{uri} 307
+}
+
+api.aiupopc.cn {
+	reverse_proxy newapi:3000
+}
+
+# AI 短剧工坊（AID Studio，/opt/aid）：已关停，两个地址暂时跳转到首页
+drama.aiupopc.cn {
+	# AI 短剧工坊已于 2026-10-11 关停，恢复时改回 reverse_proxy aid-nginx:80
+	redir https://aiupopc.cn 302
+}
+
+drama-ops.aiupopc.cn {
+	# AI 短剧工坊已于 2026-10-11 关停，恢复时改回 reverse_proxy aid-nginx:8090
+	redir https://aiupopc.cn 302
+}
