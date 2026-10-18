@@ -1,0 +1,362 @@
+<template>
+  <div>
+    <PageHero kicker="个人中心" :title="displayName" :desc="`账号：${userState.userName || '-'}`" />
+
+    <div class="container user-page">
+      <div class="card verify-banner" :class="{ 'verify-banner--done': verify?.status === '1' }">
+        <div class="verify-text">
+          <b>
+            学生认证
+            <el-tag v-if="verifyStatus" :type="verifyStatus.type" size="small" effect="light">{{ verifyStatus.label }}</el-tag>
+            <el-tag v-else type="info" size="small" effect="light">未认证</el-tag>
+          </b>
+          <span>{{ verifyHint }}</span>
+        </div>
+        <router-link to="/student-verify">
+          <el-button :type="verify?.status === '1' ? 'default' : 'primary'" plain>
+            {{ verify?.status === '1' ? '查看认证' : verify?.status === '0' ? '查看进度' : '去认证' }}
+          </el-button>
+        </router-link>
+      </div>
+
+      <div class="card user-card">
+        <el-tabs v-model="tab">
+          <el-tab-pane label="我的申请" name="opc">
+            <el-table v-loading="opc.loading.value" :data="opc.rows.value" empty-text="还没有提交申请">
+              <el-table-column prop="projectName" label="项目名称" min-width="160" show-overflow-tooltip />
+              <el-table-column label="产业方向" min-width="130">
+                <template #default="{ row }">{{ labelOf(opcIndustries, row.industry) }}</template>
+              </el-table-column>
+              <el-table-column label="参与方式" width="120">
+                <template #default="{ row }">{{ labelOf(opcSettleTypes, row.settleType) }}</template>
+              </el-table-column>
+              <el-table-column label="状态" width="100">
+                <template #default="{ row }">
+                  <el-tag :type="applyStatuses[row.status]?.type" effect="light">{{ applyStatuses[row.status]?.label || row.status }}</el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="auditRemark" label="审核意见" min-width="160" show-overflow-tooltip />
+              <el-table-column prop="createTime" label="提交时间" width="170" />
+              <el-table-column label="操作" width="80">
+                <template #default="{ row }">
+                  <el-button v-if="row.status === '0'" link type="danger" @click="cancel('加入申请', () => cancelOpcApply(row.applyId), opc.load)">取消</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <ListPager :list="opc" />
+            <div class="tab-more"><router-link to="/opc">去加入社区 →</router-link></div>
+          </el-tab-pane>
+
+          <el-tab-pane label="任务报名" name="job">
+            <el-table v-loading="job.loading.value" :data="job.rows.value" empty-text="还没有报名记录">
+              <el-table-column prop="jobTitle" label="任务" min-width="180" show-overflow-tooltip />
+              <el-table-column prop="company" label="发布方" min-width="150" show-overflow-tooltip />
+              <el-table-column label="状态" width="100">
+                <template #default="{ row }">
+                  <el-tag :type="jobApplyStatuses[row.status]?.type" effect="light">{{ jobApplyStatuses[row.status]?.label || row.status }}</el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="auditRemark" label="反馈" min-width="160" show-overflow-tooltip />
+              <el-table-column prop="createTime" label="报名时间" width="170" />
+              <el-table-column label="操作" width="80">
+                <template #default="{ row }">
+                  <el-button v-if="row.status === '0'" link type="danger" @click="cancel('报名', () => cancelJobApply(row.applyId), job.load)">撤回</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <ListPager :list="job" />
+            <div class="tab-more"><router-link to="/jobs">去任务广场 →</router-link></div>
+          </el-tab-pane>
+
+          <el-tab-pane label="我发布的任务" name="task">
+            <el-table v-loading="task.loading.value" :data="task.rows.value" empty-text="还没有发布过任务">
+              <el-table-column prop="title" label="任务" min-width="200" show-overflow-tooltip />
+              <el-table-column label="类型" width="90">
+                <template #default="{ row }">{{ labelOf(jobTypes, row.jobType) }}</template>
+              </el-table-column>
+              <el-table-column label="状态" width="100">
+                <template #default="{ row }">
+                  <el-tag :type="taskAuditStatuses[row.auditStatus]?.type" effect="light">
+                    {{ taskAuditStatuses[row.auditStatus]?.label || row.auditStatus }}
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="auditRemark" label="审核意见" min-width="160" show-overflow-tooltip />
+              <el-table-column prop="createTime" label="提交时间" width="170" />
+              <el-table-column label="操作" width="90">
+                <template #default="{ row }">
+                  <router-link v-if="row.auditStatus === '1'" :to="`/jobs/${row.jobId}`" class="table-link">查看</router-link>
+                  <el-button v-if="row.auditStatus === '0'" link type="danger" @click="cancel('任务', () => cancelTask(row.jobId), task.load)">撤回</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <ListPager :list="task" />
+            <div class="tab-more"><router-link to="/jobs">去任务广场发布 →</router-link></div>
+          </el-tab-pane>
+
+          <el-tab-pane label="合作申请" name="coop">
+            <el-table v-loading="coop.loading.value" :data="coop.rows.value" empty-text="还没有合作申请">
+              <el-table-column label="合作类型" width="140">
+                <template #default="{ row }">{{ labelOf(cooperationTypes, row.coopType) }}</template>
+              </el-table-column>
+              <el-table-column prop="orgName" label="单位名称" min-width="150" show-overflow-tooltip />
+              <el-table-column prop="content" label="内容" min-width="200" show-overflow-tooltip />
+              <el-table-column label="状态" width="100">
+                <template #default="{ row }">
+                  <el-tag :type="cooperationStatuses[row.status]?.type" effect="light">{{ cooperationStatuses[row.status]?.label || row.status }}</el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="auditRemark" label="处理意见" min-width="150" show-overflow-tooltip />
+              <el-table-column prop="createTime" label="提交时间" width="170" />
+              <el-table-column label="操作" width="80">
+                <template #default="{ row }">
+                  <el-button v-if="row.status === '0'" link type="danger" @click="cancel('合作申请', () => cancelCooperationApply(row.applyId), coop.load)">取消</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <ListPager :list="coop" />
+            <div class="tab-more"><router-link to="/cooperation">提交合作意向 →</router-link></div>
+          </el-tab-pane>
+
+          <el-tab-pane label="算力申请" name="compute">
+            <el-table v-loading="compute.loading.value" :data="compute.rows.value" empty-text="还没有算力申请">
+              <el-table-column prop="computeName" label="算力产品" min-width="180" />
+              <el-table-column prop="companyName" label="企业名称" min-width="150" show-overflow-tooltip />
+              <el-table-column label="数量 / 时长" width="130">
+                <template #default="{ row }">{{ row.quantity }} 台 / {{ row.durationMonths }} 月</template>
+              </el-table-column>
+              <el-table-column label="状态" width="100">
+                <template #default="{ row }">
+                  <el-tag :type="applyStatuses[row.status]?.type" effect="light">{{ applyStatuses[row.status]?.label || row.status }}</el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="auditRemark" label="审核意见" min-width="160" show-overflow-tooltip />
+              <el-table-column prop="createTime" label="提交时间" width="170" />
+              <el-table-column label="操作" width="80">
+                <template #default="{ row }">
+                  <el-button v-if="row.status === '0'" link type="danger" @click="cancel('算力申请', () => cancelComputeApply(row.applyId), compute.load)">取消</el-button>
+                </template>
+              </el-table-column>
+            </el-table>
+            <ListPager :list="compute" />
+            <div class="tab-more"><router-link to="/compute">去算力超市 →</router-link></div>
+          </el-tab-pane>
+
+          <el-tab-pane label="AI 账号与令牌" name="dev">
+            <TokenPanel v-if="tab === 'dev'" />
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ElMessage, ElMessageBox, ElPagination } from 'element-plus';
+import { computed, defineComponent, h, type PropType, type Ref, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
+import {
+  cancelComputeApply,
+  cancelCooperationApply,
+  cancelJobApply,
+  cancelOpcApply,
+  listMyComputeApply,
+  listMyCooperationApply,
+  listMyJobApply,
+  listMyOpcApply,
+  listMyTasks,
+  cancelTask,
+  getMyStudentAuth,
+  type StudentAuthItem
+} from '@/api/portal';
+import PageHero from '@/components/PageHero.vue';
+import TokenPanel from '@/components/TokenPanel.vue';
+import {
+  applyStatuses,
+  cooperationStatuses,
+  cooperationTypes,
+  jobApplyStatuses,
+  labelOf,
+  opcIndustries,
+  opcSettleTypes,
+  studentAuthStatuses,
+  taskAuditStatuses,
+  jobTypes
+} from '@/constants/dicts';
+import { userState } from '@/store/user';
+import type { ApiResult, PageResult } from '@/utils/request';
+
+const pageSize = 10;
+
+/** 学生认证状态：撤回过的按未认证处理 */
+const verify = ref<StudentAuthItem | null>(null);
+const verifyStatus = computed(() =>
+  verify.value && verify.value.status !== '3' ? studentAuthStatuses[verify.value.status] : undefined
+);
+const verifyHint = computed(() => {
+  switch (verify.value?.status) {
+    case '0':
+      return '正在审核，一般 1—2 个工作日出结果';
+    case '1':
+      return `${verify.value.school} · 已认证，AI 额度与接任务资格已开通`;
+    case '2':
+      return `未通过：${verify.value.auditRemark || '请查看原因后重新提交'}`;
+    default:
+      return '认证学生身份后可以领取 AI 额度、报名任务和挑战赛';
+  }
+});
+getMyStudentAuth()
+  .then(res => {
+    verify.value = res.data;
+  })
+  .catch(() => {
+    // 错误信息已由请求工具提示
+  });
+
+/** 「我的申请」分页列表，首次切到对应标签时才加载 */
+function usePagedList<T>(fetcher: (params: { pageNum: number; pageSize: number }) => Promise<ApiResult<PageResult<T>>>) {
+  const rows = ref([]) as Ref<T[]>;
+  const total = ref(0);
+  const pageNum = ref(1);
+  const loading = ref(false);
+  const loaded = ref(false);
+
+  const load = async () => {
+    loading.value = true;
+    try {
+      const res = await fetcher({ pageNum: pageNum.value, pageSize });
+      rows.value = res.data.rows || [];
+      total.value = res.data.total || 0;
+      loaded.value = true;
+    } catch {
+      // 错误信息已由请求工具提示
+    } finally {
+      loading.value = false;
+    }
+  };
+
+  return { rows, total, pageNum, loading, loaded, load };
+}
+
+type PagedList = ReturnType<typeof usePagedList<unknown>>;
+
+/** 列表分页条：超过一页才显示 */
+const ListPager = defineComponent({
+  props: { list: { type: Object as PropType<PagedList>, required: true } },
+  setup(props) {
+    return () =>
+      props.list.total.value > pageSize
+        ? h('div', { class: 'pager' }, [
+            h(ElPagination, {
+              currentPage: props.list.pageNum.value,
+              pageSize,
+              total: props.list.total.value,
+              layout: 'prev, pager, next',
+              'onUpdate:currentPage': (value: number) => {
+                props.list.pageNum.value = value;
+                props.list.load();
+              }
+            })
+          ])
+        : null;
+  }
+});
+
+// 支持 /user?tab=dev 这样的链接直达某个标签页（AIGC 创作台的「领取 AI 额度」会跳到这里）
+const route = useRoute();
+const tabNames = ['opc', 'job', 'task', 'coop', 'compute', 'dev'];
+const tab = ref(tabNames.includes(String(route.query.tab)) ? String(route.query.tab) : 'opc');
+const opc = usePagedList(listMyOpcApply);
+const job = usePagedList(listMyJobApply);
+const coop = usePagedList(listMyCooperationApply);
+const compute = usePagedList(listMyComputeApply);
+const task = usePagedList(listMyTasks);
+const lists: Record<string, PagedList> = { opc, job, task, coop, compute } as unknown as Record<string, PagedList>;
+
+const displayName = computed(() => userState.nickName || userState.userName || '我的账号');
+
+watch(
+  tab,
+  name => {
+    const list = lists[name];
+    if (list && !list.loaded.value) {
+      list.load();
+    }
+  },
+  { immediate: true }
+);
+
+const cancel = async (label: string, action: () => Promise<unknown>, reload: () => Promise<void>) => {
+  try {
+    await ElMessageBox.confirm(`确定取消这条${label}吗？`, '取消确认', { type: 'warning' });
+  } catch {
+    return;
+  }
+  try {
+    await action();
+    ElMessage.success('已取消');
+    reload();
+  } catch {
+    // 错误信息已由请求工具提示
+  }
+};
+</script>
+
+<style scoped>
+.user-page {
+  padding-bottom: 56px;
+}
+
+.verify-banner {
+  position: relative;
+  margin-top: -44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 18px 24px;
+  background: linear-gradient(120deg, var(--c-soft), #fff 70%);
+}
+
+.verify-banner--done {
+  background: linear-gradient(120deg, #effaf6, #fff 70%);
+}
+
+.verify-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.verify-text b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+
+.verify-text span {
+  font-size: 13px;
+  color: var(--portal-text-2);
+}
+
+.user-card {
+  position: relative;
+  padding: 8px 24px 24px;
+}
+
+.user-card:hover {
+  box-shadow: var(--portal-shadow);
+}
+
+.table-link {
+  color: var(--c-primary);
+}
+
+.tab-more {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--el-color-primary);
+}
+</style>

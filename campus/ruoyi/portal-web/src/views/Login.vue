@@ -1,0 +1,116 @@
+<template>
+  <div class="auth-page">
+    <div class="auth-side">
+      <router-link to="/" class="auth-brand"><img :src="logo" :alt="site.name" /></router-link>
+      <h2>AIupOPC 校园社区<br />用 AI，一个人也能是一家公司</h2>
+      <ul>
+        <li>学生认证后领取 AI 额度</li>
+        <li>岗位、实习与项目订单在线投递</li>
+        <li>模型超市、算力超市、智能体广场一站获取</li>
+      </ul>
+      <XaSkyline class="auth-skyline" :sun="false" :birds="false" :hills="false" />
+    </div>
+
+    <div class="auth-main">
+      <div class="auth-card">
+        <h1>登录</h1>
+        <p class="muted">欢迎回来，请登录你的账号</p>
+        <el-form ref="formRef" :model="form" :rules="rules" size="large" @keyup.enter="submit">
+          <el-form-item prop="username">
+            <el-input v-model="form.username" placeholder="账号" autocomplete="username" />
+          </el-form-item>
+          <el-form-item prop="password">
+            <el-input v-model="form.password" type="password" placeholder="密码" show-password autocomplete="current-password" />
+          </el-form-item>
+          <el-form-item v-if="captchaEnabled" prop="code">
+            <div class="captcha-row">
+              <el-input v-model="form.code" placeholder="验证码" />
+              <img v-if="captchaImg" :src="captchaImg" class="captcha-img" alt="验证码" title="看不清？点击刷新" @click="loadCaptcha" />
+            </div>
+          </el-form-item>
+          <el-button type="primary" class="auth-submit" :loading="submitting" @click="submit">登 录</el-button>
+        </el-form>
+        <div class="auth-links">
+          <span class="muted">还没有账号？</span>
+          <router-link :to="{ path: '/register', query: { redirect: route.query.redirect } }">立即注册</router-link>
+          <router-link to="/" class="back-home">返回首页</router-link>
+        </div>
+        <p class="auth-legal">
+          登录即表示你同意<router-link to="/agreement" target="_blank">《用户服务协议》</router-link>和<router-link to="/privacy" target="_blank">《隐私政策》</router-link>
+        </p>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
+import { onMounted, reactive, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { getCaptcha } from '@/api/auth';
+import logo from '@/assets/logo.svg';
+import XaSkyline from '@/components/XaSkyline.vue';
+import { site } from '@/config/site';
+import { login } from '@/store/user';
+
+const route = useRoute();
+const router = useRouter();
+const formRef = ref<FormInstance>();
+const submitting = ref(false);
+const captchaEnabled = ref(true);
+const captchaImg = ref('');
+
+const form = reactive({
+  username: typeof route.query.username === 'string' ? route.query.username : '',
+  password: '',
+  code: '',
+  uuid: ''
+});
+
+const rules: FormRules = {
+  username: [{ required: true, message: '请输入账号', trigger: 'blur' }],
+  password: [{ required: true, message: '请输入密码', trigger: 'blur' }],
+  code: [{ required: true, message: '请输入验证码', trigger: 'blur' }]
+};
+
+const loadCaptcha = async () => {
+  try {
+    const res = await getCaptcha();
+    captchaEnabled.value = res.data.captchaEnabled !== false;
+    if (captchaEnabled.value) {
+      captchaImg.value = 'data:image/gif;base64,' + res.data.img;
+      form.uuid = res.data.uuid;
+      form.code = '';
+    }
+  } catch {
+    // 错误信息已由请求工具提示
+  }
+};
+
+/** 只允许跳回站内地址 */
+const safeRedirect = () => {
+  const redirect = route.query.redirect;
+  return typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : '/';
+};
+
+const submit = async () => {
+  const valid = await formRef.value?.validate().catch(() => false);
+  if (!valid) {
+    return;
+  }
+  submitting.value = true;
+  try {
+    await login({ username: form.username, password: form.password, code: form.code, uuid: form.uuid });
+    ElMessage.success('登录成功');
+    router.replace(safeRedirect());
+  } catch {
+    if (captchaEnabled.value) {
+      loadCaptcha();
+    }
+  } finally {
+    submitting.value = false;
+  }
+};
+
+onMounted(loadCaptcha);
+</script>

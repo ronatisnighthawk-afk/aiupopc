@@ -1,0 +1,150 @@
+<template>
+  <div class="card card--lift model-card" @click="emit('detail', model)">
+    <div class="model-top">
+      <img v-if="isImage(model.icon)" :src="model.icon" class="model-icon" alt="" />
+      <div v-else class="model-icon model-icon--text" :style="{ background: colorOf(model.vendor || model.modelName) }">
+        {{ initialOf(model.vendor || model.modelName) }}
+      </div>
+      <div class="model-title">
+        <div class="model-name">{{ model.displayName || model.modelName }}</div>
+        <div class="model-id">{{ model.modelName }}</div>
+      </div>
+    </div>
+
+    <div class="model-meta">
+      <span v-if="model.vendor" class="tag">{{ model.vendor }}</span>
+      <span class="tag tag--type">{{ labelOf(modelTypes, model.modelType) || '模型' }}</span>
+      <span v-if="model.contextLength" class="tag tag--plain">{{ model.contextLength }}</span>
+    </div>
+
+    <p class="model-desc">{{ model.description || '暂无简介' }}</p>
+
+    <div class="model-tags">
+      <span v-for="tag in splitTags(model.tags).slice(0, 3)" :key="tag" class="mini-tag">{{ tag }}</span>
+    </div>
+
+    <div class="model-price">
+      <template v-if="model.inputPrice != null">
+        <span>输入 <b>{{ formatPrice(model.inputPrice) }}</b></span>
+        <span v-if="model.outputPrice != null">输出 <b>{{ formatPrice(model.outputPrice) }}</b></span>
+        <span class="muted">{{ model.priceUnit }}</span>
+      </template>
+      <span v-else class="muted">{{ model.priceNote || '价格以控制台为准' }}</span>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { ModelItem } from '@/api/portal';
+import { labelOf, modelTypes, splitTags } from '@/constants/dicts';
+import { colorOf, formatPrice, initialOf, isImage } from '@/utils/format';
+
+defineProps<{ model: ModelItem }>();
+const emit = defineEmits<{ (e: 'detail', model: ModelItem): void }>();
+</script>
+
+<style scoped>
+.model-card {
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.model-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.model-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.model-icon--text {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.model-title {
+  min-width: 0;
+}
+
+.model-name {
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.model-id {
+  font-family: var(--portal-mono);
+  font-size: 12px;
+  color: var(--portal-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.model-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag--type {
+  background: #e8f0ff;
+  color: var(--c-mint);
+}
+
+.tag--plain {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.model-desc {
+  margin: 0;
+  min-height: 42px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--portal-text-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.model-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 22px;
+}
+
+.model-price {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px dashed var(--portal-border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--portal-text-2);
+}
+
+.model-price b {
+  color: var(--c-primary);
+  font-size: 15px;
+}
+</style>

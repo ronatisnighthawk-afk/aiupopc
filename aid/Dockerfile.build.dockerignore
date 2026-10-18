@@ -1,0 +1,7 @@
+.git
+**/node_modules
+**/target
+frontend/web/.next
+frontend/web/out
+frontend/web/dist
+frontend/admin/dist

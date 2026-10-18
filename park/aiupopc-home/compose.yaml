@@ -1,0 +1,18 @@
+# AIupOPC 品牌首页（aiupopc.cn）：纯静态页面，介绍园区/政府版（park.*）与校园版（edu.*）两个版本。
+# 不开放宿主机端口：Caddy 通过共享的 edge 网络访问 aiupopc-home:80。改页面只需替换 site/ 里的文件，无需重启。
+name: aiupopc-home
+
+services:
+  home:
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./site:/usr/share/nginx/html:ro
+    networks:
+      edge:
+        aliases:
+          - aiupopc-home
+
+networks:
+  edge:
+    external: true

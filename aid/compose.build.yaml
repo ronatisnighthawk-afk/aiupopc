@@ -1,0 +1,18 @@
+# 只用于构建镜像：本机没有 buildx，直接 docker build 会退回旧构建器（不支持 RUN --mount 缓存），
+# docker compose build 走 Docker 内置的 BuildKit。用法见 deploy-aid.sh。
+name: aid-build
+
+services:
+  artifacts:
+    build:
+      context: ../src
+      dockerfile: ../build/Dockerfile.build
+      additional_contexts:
+        # AIupOPC 对上游的小补丁，构建时应用
+        patches: ./patches
+    image: aid/artifacts:latest
+  runtime:
+    build:
+      context: .
+      dockerfile: Dockerfile.runtime
+    image: aid/runtime:17-ffmpeg6-notosc

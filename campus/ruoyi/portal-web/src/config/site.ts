@@ -1,0 +1,44 @@
+/**
+ * 站点配置：名称、介绍、成长路径、联系方式、开发者控制台地址等。
+ * 改完重新构建门户镜像即可。API 控制台地址可在构建时用 .env.production.local 覆盖。
+ */
+const env = import.meta.env;
+
+export const site = {
+  name: 'AIupOPC 校园社区',
+  /** 页头分两行展示 */
+  nameLines: ['AIupOPC 校园社区', '大学生 AI 创业社区'],
+  slogan: '用 AI，一个人也能是一家公司',
+  description:
+    '面向高校学生的 AI 创业社区：学会 AI 工具、做出自己的作品、接到真实任务、参加挑战赛，一步步从学生成长为 OPC 超级个体。',
+  /** 首页展示的成长路径 */
+  journey: [
+    { step: '学', title: '学习地图', desc: '从认知到变现，三阶段带你入门 OPC' },
+    { step: '练', title: 'AI 工具箱', desc: '学生认证后领额度，模型、视频随便练' },
+    { step: '赛', title: '挑战赛', desc: '命题创作，拿奖金，作品直接进作品集' },
+    { step: '接', title: '任务广场', desc: '接企业和老师发布的真实任务，挣第一笔钱' },
+    { step: '创', title: '成为 OPC', desc: '注册一人公司，把手艺变成事业' }
+  ],
+  /** 赛道：内容、任务、比赛都按赛道归类 */
+  tracks: [
+    { key: 'campus', name: 'AI+校园生活', desc: '校园服务、社团运营、学习工具', icon: 'agent' },
+    { key: 'city', name: 'AI+数字城市', desc: '政务服务、城市数据、智慧交通', icon: 'compute' },
+    { key: 'culture', name: 'AI+文旅非遗', desc: '城市文旅、非遗文创、内容创作', icon: 'model' },
+    { key: 'business', name: 'AI+商业变现', desc: '电商、营销、私域，做出第一笔收入', icon: 'help' }
+  ],
+  contact: {
+    /** 留空则不展示 */
+    address: '',
+    email: '',
+    phone: ''
+  },
+  /** 网站底部展示的备案号（按部署域名在构建时用 VITE_APP_ICP 设置），设成空字符串则不展示 */
+  icp: env.VITE_APP_ICP ?? '冀ICP备2026006567号-2',
+  /** API 控制台（new-api），「获取 API Key」会跳转到这里 */
+  apiConsoleUrl: env.VITE_APP_API_CONSOLE_URL || 'http://localhost:3000',
+  /** OpenAI 兼容接口地址，展示给开发者 */
+  apiBaseUrl: env.VITE_APP_API_BASE_URL || 'http://localhost:3000/v1',
+  /** AIGC 创作台（用社区账号单点登录） */
+  studioUrl: env.VITE_APP_STUDIO_URL || '',
+  copyright: '© 2026 AIupOPC 校园社区'
+};

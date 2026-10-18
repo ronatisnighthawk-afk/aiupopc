@@ -1,0 +1,28 @@
+# AID 服务端运行环境：JDK 17 + FFmpeg（程序要求 ≥ 5.1，Ubuntu 24.04 自带 6.1）+ 中文字体。
+# 字体与官方安装器相同：Noto Sans SC 2.004（NotoSansSC-Regular.otf），按官方给出的 SHA256 校验。
+# 程序固定从 /opt/aid-ffmpeg/current/ 找 ffmpeg/ffprobe，从 /opt/aid-fonts/current/aid-cjk-font 找字体。
+FROM eclipse-temurin:17-jre-noble
+
+# 本机是阿里云 ECS：apt 与字体包都走内网镜像（公网镜像限速约 100KB/s）
+ARG MIRROR=mirrors.cloud.aliyuncs.com
+ARG FONT_URL=http://mirrors.cloud.aliyuncs.com/github/releases/googlefonts/noto-cjk/Sans2.004/18_NotoSansSC.zip
+ARG FONT_FILE_SHA256=faa6c9df652116dde789d351359f3d7e5d2285a2b2a1f04a2d7244df706d5ea9
+
+RUN sed -i "s|archive.ubuntu.com|${MIRROR}|g; s|security.ubuntu.com|${MIRROR}|g" /etc/apt/sources.list.d/ubuntu.sources \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg fontconfig unzip curl \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /opt/aid-ffmpeg/current /opt/aid-fonts/current \
+ && ln -s /usr/bin/ffmpeg /opt/aid-ffmpeg/current/ffmpeg \
+ && ln -s /usr/bin/ffprobe /opt/aid-ffmpeg/current/ffprobe \
+ && curl -fsSL -o /tmp/font.zip "$FONT_URL" \
+ && unzip -j -o /tmp/font.zip '*NotoSansSC-Regular.otf' -d /tmp/font \
+ && echo "$FONT_FILE_SHA256  /tmp/font/NotoSansSC-Regular.otf" | sha256sum -c - \
+ && cp /tmp/font/NotoSansSC-Regular.otf /opt/aid-fonts/current/aid-cjk-font \
+ && mkdir -p /usr/share/fonts/opentype/aid && cp /tmp/font/NotoSansSC-Regular.otf /usr/share/fonts/opentype/aid/ \
+ && rm -rf /tmp/font /tmp/font.zip \
+ && fc-cache -f > /dev/null \
+ && ffmpeg -hide_banner -version | head -1
+
+ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=Asia/Shanghai
+WORKDIR /app

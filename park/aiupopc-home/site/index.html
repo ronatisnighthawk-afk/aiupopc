@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>AIupOPC · AI+OPC 社区综合服务平台</title>
+<meta name="description" content="AIupOPC：AI+OPC 社区综合服务平台。园区/政府版服务产业园区与地方政府，校园版服务高校与学生创业者：服务入口、供需对接、AI 能力与 Token 资源、算力券与模型券闭环、运营监测驾驶舱。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.png" type="image/png">
+<style>
+:root {
+  --c-primary: #2a6df4;
+  --c-primary-deep: #1b4fd0;
+  --c-primary-dark: #12306f;
+  --c-mint: #10a88f;
+  --c-mint-deep: #0b7f6c;
+  --bg: #f5f7fb;
+  --text: #1d2129;
+  --text-2: #545e6b;
+  --text-3: #8a94a6;
+  --border: #e5e9f2;
+  --card: #ffffff;
+  --shadow: 0 14px 34px rgba(24, 48, 96, 0.08);
+  --display: 'HarmonyOS Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+a { color: inherit; text-decoration: none; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+/* 顶栏 */
+.top { position: absolute; inset: 0 0 auto 0; z-index: 2; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; font-family: var(--display); font-size: 21px; font-weight: 700; letter-spacing: 0.5px; }
+.brand svg { width: 36px; height: 36px; flex: none; }
+.top nav { display: flex; gap: 26px; font-size: 15px; color: rgba(255, 255, 255, 0.82); }
+.top nav a:hover { color: #fff; }
+
+/* 首屏 */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 150px 0 128px;
+  color: #fff;
+  background:
+    radial-gradient(900px 480px at 88% -8%, rgba(18, 194, 160, 0.38), transparent 62%),
+    radial-gradient(700px 420px at -5% 110%, rgba(42, 109, 244, 0.45), transparent 60%),
+    linear-gradient(135deg, #0b1d4d 0%, #12306f 45%, #1b4fd0 100%);
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  right: -60px;
+  bottom: -40px;
+  width: 520px;
+  height: 320px;
+  opacity: 0.16;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 320'%3E%3Cpath d='M20 280 150 170 250 230 420 70' fill='none' stroke='%23fff' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M340 62h86v86' fill='none' stroke='%23fff' stroke-width='22' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.hero h1 { margin: 0; font-family: var(--display); font-size: 46px; line-height: 1.28; letter-spacing: 1px; text-wrap: balance; }
+.hero h1 em {
+  font-style: normal;
+  background: linear-gradient(90deg, #8fe3d1, #ffd166);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero .lead { max-width: 700px; margin: 22px 0 0; font-size: 18px; color: rgba(255, 255, 255, 0.84); }
+.hero .tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.hero .tags span {
+  padding: 6px 14px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* 两个版本 */
+.editions { position: relative; z-index: 1; margin-top: -68px; }
+.editions .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.ed {
+  display: flex;
+  flex-direction: column;
+  padding: 34px 32px 30px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 24px;
+}
+.ed .badge { align-self: flex-start; padding: 4px 12px; font-size: 13px; font-weight: 600; border-radius: 999px; }
+.ed.park .badge { color: var(--c-primary-deep); background: #eaf1ff; }
+.ed.edu .badge { color: var(--c-mint-deep); background: #e3f6f1; }
+.ed h2 { margin: 14px 0 4px; font-family: var(--display); font-size: 28px; }
+.ed .for { margin: 0; color: var(--text-2); }
+.ed ul { display: grid; gap: 10px; margin: 22px 0 28px; padding: 0; list-style: none; }
+.ed li { position: relative; padding-left: 24px; color: var(--text-2); }
+.ed li::before { content: ''; position: absolute; left: 4px; top: 0.62em; width: 8px; height: 8px; border-radius: 50%; background: var(--c-primary); }
+.ed.edu li::before { background: var(--c-mint); }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 22px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 10px;
+  transition: transform 0.15s, background 0.15s, border-color 0.15s, color 0.15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn.primary { color: #fff; background: var(--c-primary); box-shadow: 0 8px 20px rgba(42, 109, 244, 0.28); }
+.btn.primary:hover { background: var(--c-primary-deep); }
+.ed.edu .btn.primary { background: var(--c-mint); box-shadow: 0 8px 20px rgba(16, 168, 143, 0.28); }
+.ed.edu .btn.primary:hover { background: var(--c-mint-deep); }
+.btn.ghost { color: var(--text); border: 1px solid var(--border); }
+.btn.ghost:hover { color: var(--c-primary); border-color: var(--c-primary); }
+.ed.edu .btn.ghost:hover { color: var(--c-mint-deep); border-color: var(--c-mint); }
+
+/* 平台能力 */
+.block { padding-top: 88px; }
+.block h3 { margin: 0; font-family: var(--display); font-size: 30px; text-align: center; }
+.block .sub { max-width: 640px; margin: 10px auto 0; color: var(--text-2); text-align: center; }
+.caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 38px; }
+.cap { padding: 24px 22px 22px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; }
+.cap .ic { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 14px; color: var(--c-primary-deep); background: #eaf1ff; border-radius: 11px; }
+.cap .ic svg { width: 22px; height: 22px; }
+.cap b { display: block; font-family: var(--display); font-size: 17px; }
+.cap p { margin: 8px 0 0; font-size: 14px; color: var(--text-2); }
+
+/* 预约演示 */
+.cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 88px;
+  padding: 44px 44px;
+  color: #fff;
+  border-radius: 24px;
+  background: linear-gradient(120deg, #12306f, #1b4fd0 55%, #10a88f);
+  scroll-margin-top: 24px;
+}
+.cta h3 { margin: 0; font-family: var(--display); font-size: 26px; text-align: left; }
+.cta p { margin: 8px 0 0; color: rgba(255, 255, 255, 0.82); }
+.cta .acts { flex: none; margin-top: 0; }
+.cta .btn.light { color: var(--c-primary-dark); background: #fff; }
+.cta .btn.line { color: #fff; border: 1px solid rgba(255, 255, 255, 0.5); }
+.cta .btn.line:hover { border-color: #fff; }
+
+footer { margin-top: 88px; padding: 28px 0 36px; font-size: 13px; color: var(--text-3); border-top: 1px solid var(--border); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; }
+footer a:hover { color: var(--c-primary); }
+
+@media (max-width: 860px) {
+  .hero { padding: 120px 0 104px; }
+  .hero h1 { font-size: 34px; }
+  .hero::after { width: 320px; height: 200px; }
+  .editions .wrap, .caps { grid-template-columns: 1fr; }
+  .cta { flex-direction: column; align-items: flex-start; padding: 32px 24px; }
+  .top nav { display: none; }
+}
+@media (max-width: 480px) {
+  .wrap { padding: 0 16px; }
+  .hero h1 { font-size: 25px; letter-spacing: 0; }
+  .hero .lead { font-size: 16px; }
+  .ed { padding: 26px 20px 24px; }
+  .ed h2 { font-size: 24px; }
+  .btn { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="AIupOPC 首页">
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stop-color="#1b4fd0"/>
+            <stop offset="1" stop-color="#12c2a0"/>
+          </linearGradient>
+        </defs>
+        <rect width="96" height="96" rx="24" fill="url(#lg)"/>
+        <path d="M19 67 37 49 50 60 73 36" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M58 33h17v17" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M29 17c.9 4.3 1.8 5.2 6.1 6.1-4.3.9-5.2 1.8-6.1 6.1-.9-4.3-1.8-5.2-6.1-6.1 4.3-.9 5.2-1.8 6.1-6.1Z" fill="#ffd166"/>
+      </svg>
+      AIupOPC
+    </a>
+    <nav aria-label="主导航">
+      <a href="#park">园区 / 政府版</a>
+      <a href="#edu">校园版</a>
+      <a href="#contact">预约演示</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>AI+OPC 社区综合服务平台<br><em>让每个超级个体长成一家公司</em></h1>
+    <p class="lead">订单驱动 · AI 赋能。为产业园区、地方政府与高校提供 OPC（一人公司）社区的建设与运营方案：服务入口、供需对接、AI 能力与 Token 资源、算力券与模型券闭环、运营监测，一套平台全部打通。</p>
+    <div class="tags">
+      <span>OPC 入驻与服务</span><span>产业供需对接</span><span>Token 超市</span><span>AIGC 创作</span><span>算力券 / 模型券</span><span>运营驾驶舱</span>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="editions" aria-label="产品版本">
+    <div class="wrap">
+      <article class="ed park" id="park">
+        <span class="badge">园区 / 政府版</span>
+        <h2>AIupOPC 社区</h2>
+        <p class="for">面向产业园区运营方与地方政府</p>
+        <ul>
+          <li>OPC 入驻审核、主体台账、服务大厅与政策申报一站办结</li>
+          <li>企业需求、内容任务、货盘与场景在线撮合，履约全程留痕</li>
+          <li>Token 超市、模型广场、算力超市、智能体广场与 AIGC 创作</li>
+          <li>算力券、模型券从申领到核销全闭环，政策资金看得见、管得住</li>
+          <li>运营监测驾驶舱：入驻、订单、资源消耗与产业成效一屏可视</li>
+        </ul>
+        <div class="acts">
+          <a class="btn primary" href="https://park.aiupopc.cn">在线体验</a>
+          <a class="btn ghost" href="https://park-studio.aiupopc.cn">AIGC 创作平台</a>
+        </div>
+      </article>
+
+      <article class="ed edu" id="edu">
+        <span class="badge">校园版</span>
+        <h2>AIupOPC 校园社区</h2>
+        <p class="for">面向高校与在校学生创业者</p>
+        <ul>
+          <li>学 → 练 → 赛 → 接 → 创，给学生一条完整的成长路径</li>
+          <li>完成学生认证即可领取 AI 额度，练手不花自己的钱</li>
+          <li>任务广场承接真实需求，作品集沉淀个人能力</li>
+          <li>AI 创作挑战赛与赛道活动常态化开展</li>
+          <li>AI 工具箱：Token 超市、主流模型调用与 AIGC 创作</li>
+        </ul>
+        <div class="acts">
+          <a class="btn primary" href="https://edu.aiupopc.cn">在线体验</a>
+          <a class="btn ghost" href="https://edu.aiupopc.cn/cooperation">院校合作</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" aria-labelledby="caps-title">
+    <div class="wrap">
+      <h3 id="caps-title">一套平台，六大能力</h3>
+      <p class="sub">两个版本共用同一套底座，按园区、政府或院校的需要组合上线</p>
+      <div class="caps">
+        <div class="cap">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg></span>
+          <b>综合服务门户</b>
+          <p>入驻、政策、服务、活动、AI 工具统一入口，创业者一站办结。</p>
+        </div>
+        <div class="cap">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg></span>
+          <b>产业供需对接</b>
+          <p>需求、任务、货盘与场景在线发布，撮合到履约全程留痕。</p>
+        </div>
+        <div class="cap">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg></span>
+          <b>AI 能力中心</b>
+          <p>主流大模型、智能体与 AIGC 创作工具一个账号调用，按量计费。</p>
+        </div>
+        <div class="cap">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v2M14 11v2M14 17v2"/></svg></span>
+          <b>Token 与券补闭环</b>
+          <p>算力券、模型券申领、发放、抵扣、核销、对账全流程在线。</p>
+        </div>
+        <div class="cap">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"/><path d="M15 9h4a1 1 0 0 1 1 1v11M8 8h3M8 12h3M8 16h3M3 21h18"/></svg></span>
+          <b>社区经营管理</b>
+          <p>入驻审核、主体台账、服务与订单、内容与活动，运营标准化。</p>
+        </div>
+        <div class="cap">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V11M10 20V5M16 20v-7M2 20h20"/></svg></span>
+          <b>运营监测驾驶舱</b>
+          <p>入驻、订单、资源消耗、政策兑现与产业成效一屏可视。</p>
+        </div>
+      </div>
+
+      <div class="cta" id="contact">
+        <div>
+          <h3>想在你的园区或学校落地？</h3>
+          <p>留下联系方式，我们安排演示，并按你的场景给出建设方案。</p>
+        </div>
+        <div class="acts">
+          <a class="btn light" href="https://park.aiupopc.cn/cooperation?type=8">预约演示</a>
+          <a class="btn line" href="https://edu.aiupopc.cn/cooperation">院校合作</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 AIupOPC · AI+OPC 社区综合服务平台</span>
+    <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">冀ICP备2026006567号-2</a>
+  </div>
+</footer>
+</body>
+</html>

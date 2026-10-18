@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Token 超市 · AIupOPC 校园社区</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root {
+        --primary: #1b4fd0;
+        --primary-2: #2a6df4;
+        --mint: #10a88f;
+        --text: #1d2129;
+        --text-2: #545e6b;
+        --text-3: #8a94a6;
+        --border: #e5e9f2;
+        --soft: #f2f6ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        color: var(--text);
+        background: #f5f7fb;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: 56px 0 64px;
+        color: #fff;
+        background:
+          radial-gradient(640px 300px at 88% -10%, rgba(143, 227, 209, 0.3), transparent 62%),
+          linear-gradient(118deg, #12306f 0%, var(--primary) 48%, var(--mint) 130%);
+      }
+
+      .hero-grid {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(ellipse 70% 90% at 75% 20%, #000 25%, transparent 75%);
+      }
+
+      .hero-inner {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 40px;
+        align-items: center;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 14px 6px 6px;
+        border-radius: 999px;
+        font-size: 13px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+
+      .brand img {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+      }
+
+      h1 {
+        margin: 20px 0 12px;
+        font-size: 44px;
+        line-height: 1.2;
+        letter-spacing: 1px;
+      }
+
+      .lead {
+        max-width: 560px;
+        margin: 0 0 28px;
+        font-size: 16px;
+        line-height: 1.85;
+        color: rgba(255, 255, 255, 0.86);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        height: 44px;
+        padding: 0 22px;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .btn-white {
+        color: var(--primary);
+        background: #fff;
+      }
+
+      .btn-ghost {
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .code {
+        padding: 20px 22px;
+        border-radius: 16px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        line-height: 1.8;
+        white-space: pre;
+        overflow: auto;
+        color: #d9e6ff;
+        background: rgba(6, 16, 40, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .code .k {
+        color: #8fe3d1;
+      }
+
+      .code .s {
+        color: #ffd166;
+      }
+
+      section {
+        padding: 48px 0 8px;
+      }
+
+      h2 {
+        margin: 0 0 6px;
+        font-size: 24px;
+      }
+
+      .sub {
+        margin: 0 0 22px;
+        color: var(--text-2);
+      }
+
+      .grid {
+        display: grid;
+        gap: 16px;
+      }
+
+      .grid-4 {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .card {
+        padding: 22px;
+        border-radius: 14px;
+        background: #fff;
+        border: 1px solid var(--border);
+      }
+
+      .card h3 {
+        margin: 12px 0 6px;
+        font-size: 17px;
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.75;
+        color: var(--text-2);
+      }
+
+      .icon {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        font-size: 22px;
+        background: var(--soft);
+      }
+
+      .models {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 14px;
+      }
+
+      .model {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        padding: 16px 18px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid var(--border);
+      }
+
+      .model b {
+        font-size: 15px;
+        word-break: break-all;
+      }
+
+      .model span {
+        font-size: 12px;
+        color: var(--text-3);
+      }
+
+      .tag {
+        align-self: flex-start;
+        padding: 1px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        color: var(--primary);
+        background: #eaf1ff;
+      }
+
+      .steps {
+        counter-reset: step;
+      }
+
+      .steps .card {
+        counter-increment: step;
+      }
+
+      .steps .card::before {
+        content: counter(step);
+        display: inline-grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, var(--primary), var(--mint));
+      }
+
+      .more {
+        margin-top: 16px;
+        font-size: 14px;
+        color: var(--primary-2);
+      }
+
+      footer {
+        margin-top: 48px;
+        padding: 22px 0 28px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-3);
+        border-top: 1px solid var(--border);
+      }
+
+      footer a {
+        color: var(--primary-2);
+      }
+
+      @media (max-width: 900px) {
+        .hero-inner,
+        .grid-3,
+        .grid-4 {
+          grid-template-columns: 1fr;
+        }
+
+        h1 {
+          font-size: 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hero">
+      <span class="hero-grid"></span>
+      <div class="wrap hero-inner">
+        <div>
+          <span class="brand"><img src="/favicon.svg" alt="" />AIupOPC 校园社区 · AI 工具箱</span>
+          <h1>Token 超市<br />一个令牌，调用主流大模型</h1>
+          <p class="lead">
+            OpenAI 兼容接口，文本、多模态、图像、视频模型统一接入、统一计费；学生认证后领取的额度直接抵扣，用量明细随时可查。
+          </p>
+          <div class="actions">
+            <a class="btn btn-white" id="console" target="_top" href="/dashboard">进入控制台</a>
+            <a class="btn btn-ghost" id="docs" target="_top" href="#">接入文档</a>
+            <a class="btn btn-ghost" id="portal" target="_top" href="#">返回社区门户</a>
+          </div>
+        </div>
+        <div class="code" id="sample"></div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <section>
+        <h2>为什么用 Token 超市</h2>
+        <p class="sub">不用分别和各家模型厂商签约、充值、对账</p>
+        <div class="grid grid-4">
+          <div class="card">
+            <span class="icon">🔌</span>
+            <h3>统一接口</h3>
+            <p>兼容 OpenAI 规范，现有代码只换接口地址和令牌即可切换模型。</p>
+          </div>
+          <div class="card">
+            <span class="icon">🧮</span>
+            <h3>按量计费</h3>
+            <p>按实际 Token 用量结算，无最低消费，每次调用都有明细。</p>
+          </div>
+          <div class="card">
+            <span class="icon">🎫</span>
+            <h3>额度抵扣</h3>
+            <p>学生认证后领取 AI 额度，调用时自动抵扣，练手不花自己的钱。</p>
+          </div>
+          <div class="card">
+            <span class="icon">🛡️</span>
+            <h3>统一管控</h3>
+            <p>令牌分项目管理，可限额、限模型、设有效期，用量异常及时发现。</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>可用模型</h2>
+        <p class="sub">model 参数填写下方模型标识；价格与说明见社区门户的模型广场</p>
+        <div class="models" id="models"><div class="model"><b>正在加载…</b></div></div>
+        <a class="more" id="models-more" target="_top" href="#">查看模型广场与价格 →</a>
+      </section>
+
+      <section class="steps">
+        <h2>三步接入</h2>
+        <p class="sub">整个过程不超过 5 分钟</p>
+        <div class="grid grid-3">
+          <div class="card">
+            <h3>登录控制台</h3>
+            <p>使用平台账号登录 Token 控制台。</p>
+          </div>
+          <div class="card">
+            <h3>创建令牌</h3>
+            <p>在「令牌管理」创建 API Key，可按项目设置额度与可用模型。</p>
+          </div>
+          <div class="card">
+            <h3>发起调用</h3>
+            <p>把接口地址换成本站地址、填入令牌，即可调用全部模型。</p>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        © 2026 AIupOPC 校园社区 · <a id="portal-foot" target="_top" href="#">返回社区门户</a>
+      </footer>
+    </div>
+
+    <script>
+      // 本页由 Token 平台首页以 iframe 方式嵌入，链接一律在顶层窗口打开
+      var portal = window.location.origin;
+      var api = (function () {
+        try {
+          return document.referrer ? new URL(document.referrer).origin : '';
+        } catch (e) {
+          return '';
+        }
+      })();
+      var apiHost = api || portal.replace('://aiup.', '://aiup-api.');
+      document.getElementById('console').href = apiHost + '/dashboard';
+      document.getElementById('docs').href = portal + '/developer';
+      document.getElementById('portal').href = portal + '/';
+      document.getElementById('portal-foot').href = portal + '/';
+      document.getElementById('models-more').href = portal + '/models';
+
+      function esc(text) {
+        return String(text || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      var types = { '1': '文本', '2': '多模态', '3': '图像', '4': '视频', '5': '语音', '6': '向量' };
+
+      fetch(portal + '/prod-api/portal/open/model/list')
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (res) {
+          var list = (res && res.data) || [];
+          var first = list.length ? list[0].modelName : 'model-name';
+          document.getElementById('sample').innerHTML =
+            '<span class="k">curl</span> ' + esc(apiHost) + '/v1/chat/completions \\\n' +
+            '  -H <span class="s">"Authorization: Bearer sk-你的令牌"</span> \\\n' +
+            '  -H <span class="s">"Content-Type: application/json"</span> \\\n' +
+            '  -d <span class="s">\'{"model": "' + esc(first) + '",\n' +
+            '       "messages": [{"role": "user", "content": "你好"}]}\'</span>';
+          document.getElementById('models').innerHTML = list.length
+            ? list
+                .map(function (m) {
+                  return (
+                    '<div class="model"><span class="tag">' + esc(types[m.modelType] || '模型') + '</span>' +
+                    '<b>' + esc(m.modelName) + '</b><span>' + esc(m.vendor || '') + '</span></div>'
+                  );
+                })
+                .join('')
+            : '<div class="model"><b>模型持续上架中</b></div>';
+        })
+        .catch(function () {
+          document.getElementById('models').innerHTML = '<div class="model"><b>模型列表暂时无法加载</b></div>';
+        });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+{
+  "name": "portal-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "对外门户：模型广场、智能体广场、算力资源、资讯中心",
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@noble/ciphers": "^2.4.0",
+    "axios": "1.20.0",
+    "dompurify": "^3.2.6",
+    "element-plus": "2.14.5",
+    "jsencrypt": "3.5.4",
+    "vue": "3.5.42",
+    "vue-router": "5.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.8",
+    "typescript": "^6.0.3",
+    "vite": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

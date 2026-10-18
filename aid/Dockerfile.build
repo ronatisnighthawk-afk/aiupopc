@@ -1,0 +1,40 @@
+# AID Studio 源码构建（AI 短剧工坊）：服务端 jar、后台管理端、用户端静态页，产物在 /out。
+# 构建上下文是 AID 源码目录（/opt/aid/src），本文件放在源码之外，保持上游代码原样，方便以后升级。
+# 国内构建：Maven 走阿里云，npm 走 npmmirror。
+
+FROM maven:3.9-eclipse-temurin-17 AS server
+WORKDIR /src
+ARG MAVEN_MIRROR=https://maven.aliyun.com/repository/public
+RUN printf '<settings><mirrors><mirror><id>cn</id><mirrorOf>*</mirrorOf><url>%s</url></mirror></mirrors></settings>' "$MAVEN_MIRROR" \
+    > /usr/share/maven/conf/settings.xml
+COPY . .
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp clean package -DskipTests \
+ && test -f aid-admin/target/aid-admin.jar
+
+FROM node:22-bookworm-slim AS admin
+WORKDIR /admin
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+ENV npm_config_registry=$NPM_REGISTRY NODE_OPTIONS=--max-old-space-size=2048
+COPY frontend/admin/package.json frontend/admin/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY frontend/admin/ ./
+RUN npm run build && test -f dist/index.html
+
+FROM node:22-bookworm-slim AS web
+WORKDIR /web
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+ENV npm_config_registry=$NPM_REGISTRY NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS=--max-old-space-size=2560
+COPY frontend/web/package.json frontend/web/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+COPY frontend/web/ ./
+# AIupOPC 补丁（build/patches/web.mjs，通过 compose 的 additional_contexts 传入），不改上游源码
+COPY --from=patches web.mjs /tmp/aiupopc-patches/web.mjs
+RUN node /tmp/aiupopc-patches/web.mjs
+# 与官方构建脚本一致：next build 静态导出后整理到 dist/public，必须有 index.html 与 200.html
+RUN npm run generate && test -f dist/public/index.html && test -f dist/public/200.html
+
+FROM alpine:3.20 AS out
+COPY --from=server /src/aid-admin/target/aid-admin.jar /out/aid-admin.jar
+COPY --from=admin /admin/dist /out/admin-dist
+COPY --from=web /web/dist/public /out/web-dist
+COPY version /out/version

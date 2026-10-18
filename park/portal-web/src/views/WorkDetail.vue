@@ -1,0 +1,181 @@
+<template>
+  <div class="container detail-page">
+    <el-breadcrumb separator="/" class="crumb">
+      <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+      <el-breadcrumb-item :to="{ path: '/works' }">作品展厅</el-breadcrumb-item>
+      <el-breadcrumb-item>作品详情</el-breadcrumb-item>
+    </el-breadcrumb>
+
+    <div v-loading="loading" class="work-detail">
+      <template v-if="work">
+        <div class="card work-main">
+          <WorkCover :title="work.title" :work-type="work.workType" :track="work.track" large />
+          <div class="work-content">
+            <div class="work-tags">
+              <span class="tag">{{ labelOf(workTypes, work.workType) }}</span>
+              <span v-if="work.track" class="tag tag--blue">{{ labelOf(trackOptions, work.track) }}</span>
+              <span v-for="tag in splitTags(work.tags || '')" :key="tag" class="mini-tag">{{ tag }}</span>
+            </div>
+            <h1>{{ work.title }}</h1>
+            <p class="work-desc">{{ work.description }}</p>
+            <div class="work-actions">
+              <a :href="work.linkUrl" target="_blank" rel="noopener noreferrer nofollow" class="el-button el-button--primary el-button--large">
+                打开作品 ↗
+              </a>
+              <span class="muted">{{ (work.viewCount || 0) + 1 }} 次浏览 · {{ formatDate(work.createTime) }} 提交</span>
+            </div>
+            <p class="muted link-note">作品链接由作者提供，打开后会离开本站。</p>
+          </div>
+        </div>
+
+        <router-link :to="`/u/${work.createBy}`" class="card author-card">
+          <span class="author-avatar">{{ initialOf(work.authorName) }}</span>
+          <span class="author-text">
+            <b>
+              {{ work.authorName }}
+              <el-tag v-if="work.authorVerified" type="success" size="small" effect="light">已入驻 OPC</el-tag>
+            </b>
+            <small>看 TA 的主页和更多作品 →</small>
+          </span>
+        </router-link>
+      </template>
+      <el-empty v-else-if="!loading" description="作品不存在或已下架">
+        <el-button @click="router.push('/works')">回作品展厅</el-button>
+      </el-empty>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { getWork, type WorkItem } from '@/api/portal';
+import WorkCover from '@/components/WorkCover.vue';
+import { labelOf, splitTags, trackOptions, workTypes } from '@/constants/dicts';
+import { formatDate, initialOf } from '@/utils/format';
+
+const route = useRoute();
+const router = useRouter();
+const loading = ref(true);
+const work = ref<WorkItem | null>(null);
+
+const load = async (id: string) => {
+  loading.value = true;
+  work.value = null;
+  try {
+    const res = await getWork(id);
+    work.value = res.data;
+  } catch {
+    // 不存在或已下架，显示空状态
+  } finally {
+    loading.value = false;
+  }
+};
+
+watch(
+  () => route.params.id as string,
+  id => id && load(id),
+  { immediate: true }
+);
+</script>
+
+<style scoped>
+.work-detail {
+  display: grid;
+  gap: 20px;
+  min-height: 300px;
+}
+
+.work-main {
+  overflow: hidden;
+  padding: 0;
+}
+
+.work-content {
+  padding: 24px 28px 26px;
+}
+
+.work-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.work-content h1 {
+  margin: 14px 0 12px;
+  font-size: 26px;
+}
+
+.work-desc {
+  margin: 0 0 22px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--portal-text-2);
+}
+
+.work-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+}
+
+.work-actions .el-button {
+  text-decoration: none;
+}
+
+.link-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.author-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+}
+
+.author-avatar {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, var(--c-primary), var(--c-mint));
+}
+
+.author-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.author-text b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.author-text small {
+  font-size: 13px;
+  color: var(--c-primary);
+}
+
+@media (max-width: 600px) {
+  .work-content {
+    padding: 20px 18px;
+  }
+
+  .work-content h1 {
+    font-size: 22px;
+  }
+}
+</style>

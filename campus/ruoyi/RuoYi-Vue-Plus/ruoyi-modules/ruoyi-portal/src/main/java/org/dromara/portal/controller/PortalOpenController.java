@@ -1,0 +1,178 @@
+package org.dromara.portal.controller;
+
+import cn.dev33.satoken.annotation.SaIgnore;
+import lombok.RequiredArgsConstructor;
+import org.dromara.common.core.domain.PageResult;
+import org.dromara.common.core.domain.R;
+import org.dromara.common.mybatis.core.page.PageQuery;
+import org.dromara.common.web.core.BaseController;
+import org.dromara.portal.domain.bo.PortalComputeBo;
+import org.dromara.portal.domain.bo.PortalJobBo;
+import org.dromara.portal.domain.bo.PortalModelBo;
+import org.dromara.portal.domain.bo.PortalWorkBo;
+import org.dromara.portal.domain.vo.PortalAgentVo;
+import org.dromara.portal.domain.vo.PortalComputeVo;
+import org.dromara.portal.domain.vo.PortalJobVo;
+import org.dromara.portal.domain.vo.PortalMemberVo;
+import org.dromara.portal.domain.vo.PortalModelVo;
+import org.dromara.portal.domain.vo.PortalNewsVo;
+import org.dromara.portal.domain.vo.PortalWorkVo;
+import org.dromara.portal.service.IPortalAgentService;
+import org.dromara.portal.service.IPortalComputeService;
+import org.dromara.portal.service.IPortalJobService;
+import org.dromara.portal.service.IPortalMemberService;
+import org.dromara.portal.service.IPortalModelService;
+import org.dromara.portal.service.IPortalNewsService;
+import org.dromara.portal.service.IPortalWorkService;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 门户公开接口（无需登录），只返回已上架的内容
+ */
+@SaIgnore
+@RequiredArgsConstructor
+@RestController
+@RequestMapping("/portal/open")
+public class PortalOpenController extends BaseController {
+
+    private final IPortalNewsService newsService;
+    private final IPortalModelService modelService;
+    private final IPortalAgentService agentService;
+    private final IPortalComputeService computeService;
+    private final IPortalJobService jobService;
+    private final IPortalMemberService memberService;
+    private final IPortalWorkService workService;
+
+    /**
+     * 首页聚合数据：推荐模型、智能体、算力资源、岗位和最新资讯
+     */
+    @GetMapping("/home")
+    public R<Map<String, Object>> home() {
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("models", modelService.queryRecommend(8));
+        data.put("agents", agentService.queryRecommend(8));
+        data.put("computes", computeService.queryRecommend(6));
+        data.put("news", newsService.queryLatest(6));
+        data.put("jobs", jobService.queryRecommend(6));
+        return R.ok(data);
+    }
+
+    /**
+     * 资讯列表
+     */
+    @GetMapping("/news/list")
+    public R<PageResult<PortalNewsVo>> newsList(String category, PageQuery pageQuery) {
+        return R.ok(newsService.queryPublishedPage(category, pageQuery));
+    }
+
+    /**
+     * 资讯详情
+     */
+    @GetMapping("/news/{newsId}")
+    public R<PortalNewsVo> newsDetail(@PathVariable Long newsId) {
+        PortalNewsVo vo = newsService.queryPublishedDetail(newsId);
+        return vo == null ? R.fail("资讯不存在或已下架") : R.ok(vo);
+    }
+
+    /**
+     * 模型列表
+     */
+    @GetMapping("/model/list")
+    public R<List<PortalModelVo>> modelList(PortalModelBo bo, String keyword) {
+        return R.ok(modelService.queryOnShelfList(bo, keyword));
+    }
+
+    /**
+     * 模型详情
+     */
+    @GetMapping("/model/{modelId}")
+    public R<PortalModelVo> modelDetail(@PathVariable Long modelId) {
+        PortalModelVo vo = modelService.queryOnShelfById(modelId);
+        return vo == null ? R.fail("模型不存在或已下架") : R.ok(vo);
+    }
+
+    /**
+     * 智能体列表
+     */
+    @GetMapping("/agent/list")
+    public R<List<PortalAgentVo>> agentList(String category, String keyword) {
+        return R.ok(agentService.queryOnShelfList(category, keyword));
+    }
+
+    /**
+     * 智能体详情
+     */
+    @GetMapping("/agent/{agentId}")
+    public R<PortalAgentVo> agentDetail(@PathVariable Long agentId) {
+        PortalAgentVo vo = agentService.queryOnShelfDetail(agentId);
+        return vo == null ? R.fail("智能体不存在或已下架") : R.ok(vo);
+    }
+
+    /**
+     * 算力资源列表
+     */
+    @GetMapping("/compute/list")
+    public R<List<PortalComputeVo>> computeList(PortalComputeBo bo, String keyword) {
+        return R.ok(computeService.queryOnShelfList(bo, keyword));
+    }
+
+    /**
+     * 算力资源详情
+     */
+    @GetMapping("/compute/{computeId}")
+    public R<PortalComputeVo> computeDetail(@PathVariable Long computeId) {
+        PortalComputeVo vo = computeService.queryOnShelfById(computeId);
+        return vo == null ? R.fail("算力资源不存在或已下架") : R.ok(vo);
+    }
+
+    /**
+     * 岗位与项目订单列表
+     */
+    @GetMapping("/job/list")
+    public R<PageResult<PortalJobVo>> jobList(PortalJobBo bo, String keyword, PageQuery pageQuery) {
+        return R.ok(jobService.queryPublishedPage(bo, keyword, pageQuery));
+    }
+
+    /**
+     * 岗位详情
+     */
+    @GetMapping("/job/{jobId}")
+    public R<PortalJobVo> jobDetail(@PathVariable Long jobId) {
+        PortalJobVo vo = jobService.queryPublishedDetail(jobId);
+        return vo == null ? R.fail("岗位不存在或已下线") : R.ok(vo);
+    }
+
+    /**
+     * 成员公开主页
+     */
+    @GetMapping("/member/{userId}")
+    public R<PortalMemberVo> member(@PathVariable Long userId) {
+        PortalMemberVo vo = memberService.queryPublic(userId);
+        return vo == null ? R.fail("这个主页不存在或已隐藏") : R.ok(vo);
+    }
+
+    /**
+     * 作品广场（可按赛道、类型、作者筛选）
+     */
+    @GetMapping("/work/list")
+    public R<PageResult<PortalWorkVo>> workList(PortalWorkBo bo, PageQuery pageQuery) {
+        return R.ok(workService.queryPublishedPage(bo, pageQuery));
+    }
+
+    /**
+     * 作品详情
+     */
+    @GetMapping("/work/{workId}")
+    public R<PortalWorkVo> workDetail(@PathVariable Long workId) {
+        PortalWorkVo vo = workService.queryPublishedDetail(workId);
+        return vo == null ? R.fail("作品不存在或已下架") : R.ok(vo);
+    }
+
+}
