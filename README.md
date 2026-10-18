@@ -10,3 +10,5 @@ AI+OPC 社区综合服务平台（To-G），线上地址 https://aiupopc.cn ，�
 | `docs/` | 部署与平台总结（不含任何密码） |
 
 密钥、密码、ACCESS.txt 只存在服务器 `/opt/*/secrets.env`，不入库。部署方式见 `docs/`。
+
+上游基线（便于日后对照升级）：`park/RuoYi-Vue-Plus` 基于 dromara/RuoYi-Vue-Plus 提交 4d1448b，`park/plus-ui` 基于 JavaLionLi/plus-ui 提交 259325b；两者原来的 .git 记录保存在 `C:\Users\huawei\AIupOPC-upstream-git\`，不入库。
