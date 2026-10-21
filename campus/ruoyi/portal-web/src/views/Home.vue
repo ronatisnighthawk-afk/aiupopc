@@ -72,6 +72,17 @@
       </div>
     </section>
 
+    <section class="community-section base-section">
+      <div class="container">
+        <div class="community-heading"><div><p class="section-kicker">生态合作</p><h2>天猫校园 OPC 创业实践基地</h2></div><router-link to="/about" class="more-link">了解社区 ↗</router-link></div>
+        <div class="base-grid">
+          <article><span>01</span><h3>基地带来什么</h3><p>阿里巴巴·青橙计划「天猫校园 OPC 创业实践基地」，2026 年 10 月签署合作协议：AI 导师与集中培训、1000+ 高校真实业务场景、AI 工具与算力链接、实践认定与证明。</p></article>
+          <article><span>02</span><h3>社区提供什么</h3><p>学生认证与 AI 额度、任务广场与作品集、AIGC 创作台。线上线下一起，把创业实践真正跑起来。</p></article>
+          <article><span>03</span><h3>怎么参与</h3><p>完成学生认证，领取额度做出第一件作品；基地的集中培训、实训营与大赛会在「政策与社区动态」发布。</p></article>
+        </div>
+      </div>
+    </section>
+
     <section class="container growth-section" id="journey">
       <details class="growth-map"><summary><span><small>刚开始也没关系</small><b>从学习到作品，找到自己的下一步。</b></span><span class="growth-summary-action">展开成长地图 <span aria-hidden="true">+</span></span></summary>
         <div class="growth-stages"><article v-for="stage in learnStages" :key="stage.no"><span>{{ stage.no }}</span><h3>{{ stage.title }}</h3><p>{{ stage.desc }}</p><router-link :to="stage.to" class="more-link">{{ stage.linkText }} →</router-link></article></div>
@@ -327,5 +338,12 @@ onMounted(() => { void loadHome(); void loadWorks(); });
   .join-inner h2 { font-size: 24px; }
 }
 @media (max-width: 360px) { .creator-copy h1 { font-size: 32px; } .creator-image > img { height: 245px; } }
+.base-section { padding-top: 0; }
+.base-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.base-grid article { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+.base-grid article > span { font-size: 12px; letter-spacing: 1px; color: var(--primary); }
+.base-grid h3 { margin: 8px 0; font-size: 17px; }
+.base-grid p { margin: 0; font-size: 13px; line-height: 1.9; color: var(--text-secondary); }
+@media (max-width: 760px) { .base-grid { grid-template-columns: minmax(0, 1fr); } }
 </style>
 

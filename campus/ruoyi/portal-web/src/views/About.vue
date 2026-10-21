@@ -61,6 +61,18 @@
       </div>
     </section>
 
+    <section class="section section--white">
+      <div class="container partner-band card">
+        <p class="partner-kicker">生态合作</p>
+        <h2>天猫校园 OPC 创业实践基地</h2>
+        <p>
+          AIupOPC 校园社区参与阿里巴巴·青橙计划「天猫校园 OPC 创业实践基地」建设，合作协议于 2026 年 10 月签署，合作期三年。
+          基地由校方、天猫校园与社区共建：校方提供场地与组织，天猫校园提供 AI 导师、每学年集中培训、1000+ 高校真实业务场景、AI 工具与算力链接，以及实践认定与证明；
+          校园社区作为基地的数字化创业环境，承担学生认证、AI 额度、任务与作品、AIGC 创作等线上环节。通过基地项目，社区还接入阿里云的 AI 资源（含千问办公）。
+        </p>
+      </div>
+    </section>
+
     <section class="section">
       <div class="container contact-band card">
         <div>
@@ -258,4 +270,9 @@ const hasContact = computed(() => !!(site.contact.email || site.contact.phone ||
     width: 100%;
   }
 }
+.partner-band { padding: 32px 36px; }
+.partner-band .partner-kicker { margin: 0 0 6px; font-size: 12px; letter-spacing: 1px; color: var(--primary); }
+.partner-band h2 { margin: 0 0 12px; font-size: 24px; }
+.partner-band > p { margin: 0; max-width: 880px; font-size: 14px; line-height: 1.95; color: var(--text-secondary); }
+@media (max-width: 640px) { .partner-band { padding: 22px 18px; } }
 </style>
