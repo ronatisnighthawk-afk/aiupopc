@@ -12,7 +12,7 @@
           </div>
           <router-link to="/student-verify" class="verify-entry">学生认证 <span>了解认证与 AI 额度</span><span aria-hidden="true">→</span></router-link>
           <p class="creator-definition">OPC 是 One Person Company，一人公司。<br />先学会创作，再把自己的能力放进更大的可能。</p>
-          <div class="creator-partners"><span>生态合作伙伴</span><img src="/partners/partner-alibaba.png" alt="Alibaba" /><img src="/partners/partner-qingcheng.png" alt="阿里巴巴青橙计划" /><img src="/partners/partner-tmall-campus.png" alt="天猫校园" /><img src="/partners/partner-qwen-office.png" alt="千问办公" /></div>
+          <div class="creator-partners"><span>生态合作伙伴</span><img src="/partners/v2/partner-alibaba.png" alt="Alibaba" /><img src="/partners/v2/partner-qingcheng.png" alt="阿里巴巴青橙计划" /><img src="/partners/v2/partner-tmall-campus.png" alt="天猫校园" /><img src="/partners/v2/partner-qwen-office.png" alt="千问办公" /></div>
         </div>
         <figure class="creator-image">
           <img src="/campus-creator-scene.webp" width="1448" height="1086" alt="年轻创作者在工作台前讨论设计稿的概念场景" fetchpriority="high" />
@@ -75,7 +75,7 @@
 
     <section class="community-section base-section">
       <div class="container">
-        <div class="community-heading"><div><p class="section-kicker">生态合作</p><h2>天猫校园 OPC 创业实践基地</h2><div class="base-logos"><img src="/partners/partner-alibaba.png" alt="Alibaba" /><img src="/partners/partner-qingcheng.png" alt="阿里巴巴青橙计划" /><img src="/partners/partner-tmall-campus.png" alt="天猫校园" /><img src="/partners/partner-qwen-office.png" alt="千问办公" /></div></div><router-link to="/about" class="more-link">了解社区 ↗</router-link></div>
+        <div class="community-heading"><div><p class="section-kicker">生态合作</p><h2>天猫校园 OPC 创业实践基地</h2><div class="base-logos"><img src="/partners/v2/partner-alibaba.png" alt="Alibaba" /><img src="/partners/v2/partner-qingcheng.png" alt="阿里巴巴青橙计划" /><img src="/partners/v2/partner-tmall-campus.png" alt="天猫校园" /><img src="/partners/v2/partner-qwen-office.png" alt="千问办公" /></div></div><router-link to="/about" class="more-link">了解社区 ↗</router-link></div>
         <div class="base-grid">
           <article><span>01</span><h3>基地带来什么</h3><p>阿里巴巴·青橙计划「天猫校园 OPC 创业实践基地」，2026 年 10 月签署合作协议：AI 导师与集中培训、1000+ 高校真实业务场景、AI 工具与算力链接、实践认定与证明。</p></article>
           <article><span>02</span><h3>社区提供什么</h3><p>学生认证与 AI 额度、任务广场与作品集、AIGC 创作台，并接入阿里云千问办公等 AI 工具。线上线下一起，把创业实践真正跑起来。</p></article>

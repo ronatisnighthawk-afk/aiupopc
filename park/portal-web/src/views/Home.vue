@@ -72,7 +72,7 @@
         <SectionTitle seal="03" title="好工具，让想法更快落地" desc="选模型、接 API、找算力，也可以直接打开创作台。" />
         <div class="resource-grid"><router-link v-for="item in markets" :key="item.title" :to="item.to" class="resource-col"><div class="resource-head"><XaIcon :name="item.icon" /><h3>{{ item.title }}</h3></div><p>{{ item.desc }}</p><ul><li v-for="row in item.rows.slice(0, 3)" :key="row.name"><span>{{ row.name }}</span><em>{{ row.note }}</em></li><li v-if="!item.rows.length" class="muted">{{ item.empty }}</li></ul><span class="more-link">进入{{ item.title }} →</span></router-link></div>
         <div v-if="site.studioUrl" class="studio-band"><div class="studio-symbol"><XaIcon name="bulb" /></div><div class="studio-text"><span>把想法变成画面</span><h3>AIGC 创作台</h3><p>文生视频、图生视频与分镜创作，用社区账号登录。</p></div><a :href="site.studioUrl" target="_blank" rel="noopener" class="action-button action-button--outline">打开创作台 ↗</a></div>
-        <div class="eco-row"><span>生态合作伙伴</span><img src="/partners/partner-alibaba.png" alt="Alibaba" /><img src="/partners/partner-qingcheng.png" alt="阿里巴巴青橙计划" /><img src="/partners/partner-tmall-campus.png" alt="天猫校园" /><img src="/partners/partner-qwen-office.png" alt="千问办公" /><p>接入阿里云 AI 资源（含千问办公）；校园社区为阿里巴巴·青橙计划「天猫校园 OPC 创业实践基地」合作伙伴。</p></div>
+        <div class="eco-row"><span>生态合作伙伴</span><img src="/partners/v2/partner-alibaba.png" alt="Alibaba" /><img src="/partners/v2/partner-qingcheng.png" alt="阿里巴巴青橙计划" /><img src="/partners/v2/partner-tmall-campus.png" alt="天猫校园" /><img src="/partners/v2/partner-qwen-office.png" alt="千问办公" /><p>接入阿里云 AI 资源（含千问办公）；校园社区为阿里巴巴·青橙计划「天猫校园 OPC 创业实践基地」合作伙伴。</p></div>
       </div>
     </section>
 
