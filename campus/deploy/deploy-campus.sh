@@ -25,6 +25,13 @@ set -a
 . ./secrets.env
 # Token 平台两个版本共用：用园区版那套 new-api 的管理员系统令牌开通校园账号（用户名前缀 edu，与园区版区分）
 NEWAPI_ADMIN_TOKEN=$(grep '^NEWAPI_ADMIN_TOKEN=' /opt/aiupopc/secrets.env | cut -d= -f2- || true)
+# 短信服务（阿里云）两个版本共用，同样从园区版的 secrets.env 读取；没填时门户走测试模式
+SMS_ACCESS_KEY_ID=$(grep '^SMS_ACCESS_KEY_ID=' /opt/aiupopc/secrets.env | cut -d= -f2- || true)
+SMS_ACCESS_KEY_SECRET=$(grep '^SMS_ACCESS_KEY_SECRET=' /opt/aiupopc/secrets.env | cut -d= -f2- || true)
+SMS_SIGNATURE=$(grep '^SMS_SIGNATURE=' /opt/aiupopc/secrets.env | cut -d= -f2- || true)
+SMS_TEMPLATE_ID=$(grep '^SMS_TEMPLATE_ID=' /opt/aiupopc/secrets.env | cut -d= -f2- || true)
+PORTAL_SMS_MOCK=true
+[ -n "$SMS_ACCESS_KEY_ID" ] && PORTAL_SMS_MOCK=false
 set +a
 [ -n "$NEWAPI_ADMIN_TOKEN" ] || { echo "  /opt/aiupopc/secrets.env 里没有 NEWAPI_ADMIN_TOKEN，先部署园区版" >&2; exit 1; }
 
@@ -69,6 +76,11 @@ API_RESPONSE_PUBLIC_KEY=${API_RESPONSE_PUBLIC_KEY}
 NEWAPI_ADMIN_TOKEN=${NEWAPI_ADMIN_TOKEN}
 NEWAPI_ACCOUNT_SECRET=${NEWAPI_ACCOUNT_SECRET}
 SSO_SECRET=${SSO_SECRET}
+SMS_ACCESS_KEY_ID=${SMS_ACCESS_KEY_ID:-}
+SMS_ACCESS_KEY_SECRET=${SMS_ACCESS_KEY_SECRET:-}
+SMS_SIGNATURE=${SMS_SIGNATURE:-}
+SMS_TEMPLATE_ID=${SMS_TEMPLATE_ID:-}
+PORTAL_SMS_MOCK=${PORTAL_SMS_MOCK}
 EOF
   cat > ruoyi/plus-ui/.env.production.local <<EOF
 VITE_APP_RSA_PUBLIC_KEY = '${API_REQUEST_PUBLIC_KEY}'

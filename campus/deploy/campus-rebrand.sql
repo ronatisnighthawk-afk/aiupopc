@@ -40,3 +40,6 @@ create table if not exists portal_newapi_account (
     primary key (user_id),
     unique key uk_newapi_user (newapi_user_id)
 ) engine=innodb comment = '门户用户的 Token 平台账号';
+
+-- 门户（pc 客户端）开放短信验证码登录，2026-10-21
+update sys_client set grant_type = 'password,sms,social' where client_id = 'e5cd7e4891bf95d1d19206ce24a7b32e';

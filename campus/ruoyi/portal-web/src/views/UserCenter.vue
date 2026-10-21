@@ -19,6 +19,18 @@
         </router-link>
       </div>
 
+      <div class="card account-card">
+        <div class="account-text">
+          <b>账号安全</b>
+          <span v-if="userState.phoneNumber">手机号 {{ userState.phoneNumber }} · 可用手机号登录、找回密码</span>
+          <span v-else>还没有绑定手机号，绑定后可以用手机号登录、找回密码</span>
+        </div>
+        <el-button :type="userState.phoneNumber ? 'default' : 'primary'" plain @click="bindVisible = true">
+          {{ userState.phoneNumber ? '更换手机号' : '绑定手机号' }}
+        </el-button>
+      </div>
+      <BindPhoneDialog v-model="bindVisible" />
+
       <nav class="workspace-links" aria-label="常用操作">
         <router-link to="/jobs" class="workspace-link">去任务广场<span aria-hidden="true">↗</span></router-link>
         <router-link to="/portfolio" class="workspace-link">管理能力主页与作品<span aria-hidden="true">↗</span></router-link>
@@ -175,6 +187,7 @@ import {
   getMyStudentAuth,
   type StudentAuthItem
 } from '@/api/portal';
+import BindPhoneDialog from '@/components/BindPhoneDialog.vue';
 import PageHero from '@/components/PageHero.vue';
 import TokenPanel from '@/components/TokenPanel.vue';
 import {
@@ -190,6 +203,8 @@ import {
   jobTypes
 } from '@/constants/dicts';
 import { userState } from '@/store/user';
+
+const bindVisible = ref(false);
 import type { ApiResult, PageResult } from '@/utils/request';
 
 const pageSize = 10;
@@ -338,4 +353,9 @@ const cancel = async (label: string, action: () => Promise<unknown>, reload: () 
   .workspace-link { flex-basis: 100%; min-width: 0; padding: 14px 16px; }
   .user-card { padding: 20px 16px; }
 }
+.account-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; padding: 18px 24px; background: #fff; }
+.account-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.account-text b { font-size: 15px; }
+.account-text span { font-size: 13px; color: var(--portal-text-2); }
+@media (max-width: 640px) { .account-card { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; } }
 </style>

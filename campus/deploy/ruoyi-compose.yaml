@@ -59,7 +59,7 @@ services:
       SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       SPRING_DATA_REDIS_HOST: campus-redis
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
-      SPRING_APPLICATION_JSON: '{"api-decrypt":{"publicKey":"${API_RESPONSE_PUBLIC_KEY}","privateKey":"${API_REQUEST_PRIVATE_KEY}"},"sa-token":{"jwt-secret-key":"${JWT_SECRET}"},"springdoc":{"api-docs":{"enabled":false}},"portal":{"newapi":{"base-url":"http://newapi:3000","usd-to-cny":6.8,"admin-user-id":1,"admin-token":"${NEWAPI_ADMIN_TOKEN}","account-secret":"${NEWAPI_ACCOUNT_SECRET}","username-prefix":"edu"},"sso":{"secret":"${SSO_SECRET}"}}}'
+      SPRING_APPLICATION_JSON: '{"api-decrypt":{"publicKey":"${API_RESPONSE_PUBLIC_KEY}","privateKey":"${API_REQUEST_PRIVATE_KEY}"},"sa-token":{"jwt-secret-key":"${JWT_SECRET}"},"springdoc":{"api-docs":{"enabled":false}},"portal":{"newapi":{"base-url":"http://newapi:3000","usd-to-cny":6.8,"admin-user-id":1,"admin-token":"${NEWAPI_ADMIN_TOKEN}","account-secret":"${NEWAPI_ACCOUNT_SECRET}","username-prefix":"edu"},"sso":{"secret":"${SSO_SECRET}"},"sms":{"mock":${PORTAL_SMS_MOCK:-true},"template-id":"${SMS_TEMPLATE_ID:-}"}},"sms":{"blends":{"config1":{"access-key-id":"${SMS_ACCESS_KEY_ID:-}","access-key-secret":"${SMS_ACCESS_KEY_SECRET:-}","signature":"${SMS_SIGNATURE:-}"}}}}'
     depends_on:
       campus-mysql:
         condition: service_healthy

@@ -114,6 +114,12 @@ public class PasswordAuthStrategy implements IAuthStrategy {
         SysUserVo user = userMapper.lambda()
             .eq(SysUser::getUserName, username)
             .voOne();
+        // 门户用户也可以用绑定的手机号 + 密码登录
+        if (ObjectUtil.isNull(user) && username.matches("^1[3-9]\\d{9}$")) {
+            user = userMapper.lambda()
+                .eq(SysUser::getPhoneNumber, username)
+                .voOne();
+        }
         if (ObjectUtil.isNull(user)) {
             log.info("登录用户：{} 不存在.", username);
             throw new UserException("user.not.exists", username);

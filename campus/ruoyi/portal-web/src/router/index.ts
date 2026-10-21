@@ -31,6 +31,7 @@ const router = createRouter({
     { path: '/news/:id', name: 'news-detail', component: () => import('@/views/NewsDetail.vue'), meta: { title: '资讯详情' } },
     { path: '/login', name: 'login', component: () => import('@/views/Login.vue'), meta: { title: '登录', bare: true } },
     { path: '/register', name: 'register', component: () => import('@/views/Register.vue'), meta: { title: '注册', bare: true } },
+    { path: '/reset-password', name: 'reset-password', component: () => import('@/views/ResetPassword.vue'), meta: { title: '找回密码', bare: true } },
     { path: '/agreement', name: 'agreement', component: () => import('@/views/Legal.vue'), props: { kind: 'agreement' }, meta: { title: '用户服务协议' } },
     { path: '/privacy', name: 'privacy', component: () => import('@/views/Legal.vue'), props: { kind: 'privacy' }, meta: { title: '隐私政策' } },
     { path: '/works', name: 'works', component: () => import('@/views/Works.vue'), meta: { title: '作品广场' } },

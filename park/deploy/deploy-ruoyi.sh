@@ -43,6 +43,11 @@ EOF
 echo "  new-api 管理员系统令牌已就绪"
 
 echo "[2] 后端 .env 与前端构建参数"
+# 短信服务（阿里云）：SMS_ACCESS_KEY_ID / SMS_ACCESS_KEY_SECRET / SMS_SIGNATURE / SMS_TEMPLATE_ID 填在 secrets.env 里；
+# 没填时门户走测试模式（验证码不发短信，直接返回给页面）
+PORTAL_SMS_MOCK=true
+[ -n "${SMS_ACCESS_KEY_ID:-}" ] && PORTAL_SMS_MOCK=false
+echo "  短信：$([ "$PORTAL_SMS_MOCK" = true ] && echo 测试模式（未配置阿里云短信） || echo 阿里云短信 ${SMS_SIGNATURE:-})"
 (
   umask 077
   cat > .env <<EOF
@@ -54,6 +59,11 @@ API_RESPONSE_PUBLIC_KEY=${API_RESPONSE_PUBLIC_KEY}
 NEWAPI_ADMIN_TOKEN=${NEWAPI_ADMIN_TOKEN}
 NEWAPI_ACCOUNT_SECRET=${NEWAPI_ACCOUNT_SECRET}
 SSO_SECRET=${SSO_SECRET}
+SMS_ACCESS_KEY_ID=${SMS_ACCESS_KEY_ID:-}
+SMS_ACCESS_KEY_SECRET=${SMS_ACCESS_KEY_SECRET:-}
+SMS_SIGNATURE=${SMS_SIGNATURE:-}
+SMS_TEMPLATE_ID=${SMS_TEMPLATE_ID:-}
+PORTAL_SMS_MOCK=${PORTAL_SMS_MOCK}
 EOF
   cat > plus-ui/.env.production.local <<EOF
 VITE_APP_RSA_PUBLIC_KEY = '${API_REQUEST_PUBLIC_KEY}'

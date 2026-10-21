@@ -155,3 +155,6 @@ update sys_dept set dept_name = 'AIupOPC 社区', leader = null, phone = null, e
 update sys_dept set dept_name = '运营中心', phone = null, email = null where dept_id = 1761000000000000101;
 update sys_dept set dept_name = '服务中心', phone = null, email = null where dept_id = 1761000000000000102;
 update sys_dept set dept_name = '社区运营部', phone = null, email = null where dept_id = 1761000000000000103;
+
+-- 门户（pc 客户端）开放短信验证码登录，2026-10-21
+update sys_client set grant_type = 'password,sms,social' where client_id = 'e5cd7e4891bf95d1d19206ce24a7b32e';
