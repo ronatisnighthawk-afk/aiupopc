@@ -99,12 +99,12 @@ def captcha():
     """图形验证码是数学题图片，测试直接从 Redis 读答案"""
     res = api("GET", "/auth/code")
     uuid = res["data"]["uuid"]
-    answer = redis("GET captcha_codes:" + uuid).strip().strip('"')
+    answer = redis("GET global:captcha_codes:" + uuid).strip().strip('"')
     return uuid, answer
 
 
 def clear_limits():
-    for pattern in ("rate_limit:*", "portal:sms:*"):
+    for pattern in ("*rate_limit*", "*portal:sms:*"):
         keys = [k for k in redis("--scan --pattern '%s'" % pattern).split("\n") if k]
         if keys:
             redis("DEL " + " ".join(keys))
@@ -119,7 +119,7 @@ def send_code(phone):
 def cleanup():
     sql("delete from sys_user where user_name in ('%s','%s') or phone_number in ('%s','%s')" % (PHONE_A, PHONE_B, PHONE_A, PHONE_B))
     sql("delete from sys_logininfor where user_name in ('%s','%s')" % (PHONE_A, PHONE_B))
-    redis("DEL captcha_codes:%s captcha_codes:%s" % (PHONE_A, PHONE_B))
+    redis("DEL global:captcha_codes:%s global:captcha_codes:%s" % (PHONE_A, PHONE_B))
     clear_limits()
 
 
