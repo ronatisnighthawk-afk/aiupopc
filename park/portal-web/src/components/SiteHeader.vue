@@ -4,7 +4,7 @@
       <router-link to="/" class="brand" @click="closeMenu">
         <img :src="logo" class="brand-logo" :alt="site.name" />
         <span class="brand-text">
-          <b>AIup<span>OPC</span></b>
+          <b><i class="brand-ai">AI</i>up<span>OPC</span></b>
           <em>创新社区</em>
         </span>
         <span class="edition">园区社区</span>
@@ -171,6 +171,8 @@ const onCommand = async (command: string) => {
 .brand-text { display: flex; flex-direction: column; gap: 2px; line-height: 1.25; }
 .brand-text b { font-size: 22px; letter-spacing: -.7px; color: var(--portal-text); line-height: 1.2; }
 .brand-text b span { font-weight: 450; }
+/* 「AI」用衬线字体：无衬线里大写 I 和小写 l 分不清，会被读成 Alup */
+.brand-text b .brand-ai { font-style: normal; font-family: Georgia, "Times New Roman", "Noto Serif", "Songti SC", SimSun, serif; font-weight: 700; letter-spacing: -.2px; color: var(--c-primary); }
 .brand-text em { display: none; }
 .edition { font-size: 11px; color: var(--portal-text-2); padding-left: 12px; border-left: 1px solid #b6c0bd; white-space: nowrap; }
 .nav { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0; min-width: 0; }

@@ -42,6 +42,8 @@ h1, h2, h3, strong { font-weight: 600; }
 .brand img { display: block; flex-shrink: 0; }
 .brand-word { font-size: 24px; font-weight: 650; letter-spacing: -.8px; line-height: 1.2; }
 .brand-word > span { font-weight: 450; }
+/* 「AI」用衬线字体：无衬线里大写 I 和小写 l 分不清，会被读成 Alup */
+.brand-ai { font-style: normal; font-family: Georgia, "Times New Roman", "Noto Serif", "Songti SC", SimSun, serif; font-weight: 700; letter-spacing: -.2px; color: var(--blue); }
 .brand-edition { font-size: 12px; line-height: 1; letter-spacing: .8px; margin-left: 6px; padding-left: 16px; border-left: 1px solid #b6c0bd; color: var(--muted); }
 .site-navigation { display: flex; align-items: center; gap: 30px; margin-left: auto; }
 .site-navigation a { font-size: 13px; font-weight: 500; padding: 14px 0; }

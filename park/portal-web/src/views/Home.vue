@@ -16,7 +16,7 @@
 
         <div class="hero-side">
           <figure class="hero-visual">
-            <img src="/park-creator-scene.png" width="1536" height="1024" alt="创业者围绕产品原型讨论设计的概念场景" fetchpriority="high" />
+            <img src="/park-creator-scene.webp" width="1536" height="1024" alt="创业者围绕产品原型讨论设计的概念场景" fetchpriority="high" />
             <figcaption><span>创作场景示意 · 非真实用户案例</span><span>AI 生成</span></figcaption>
           </figure>
           <div class="related-demand" aria-labelledby="related-demand-title">

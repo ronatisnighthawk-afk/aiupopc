@@ -14,9 +14,9 @@
           <p class="creator-definition">OPC 是 One Person Company，一人公司。<br />先学会创作，再把自己的能力放进更大的可能。</p>
         </div>
         <figure class="creator-image">
-          <img src="/campus-creator-scene.png" width="1448" height="1086" alt="年轻创作者在工作台前讨论设计稿的概念场景" fetchpriority="high" />
+          <img src="/campus-creator-scene.webp" width="1448" height="1086" alt="年轻创作者在工作台前讨论设计稿的概念场景" fetchpriority="high" />
           <span class="image-note">从“我想试试”，到“这是我做的”。</span>
-          <figcaption>创作场景示意 · 非真实用户案例</figcaption>
+          <figcaption>创作场景示意 · 非真实用户案例 · AI 生成</figcaption>
         </figure>
       </div>
     </section>
