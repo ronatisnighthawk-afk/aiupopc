@@ -149,7 +149,7 @@ watch(() => route.params.id, load, { immediate: true });
 
 .job-salary {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--c-primary);
 }
 

@@ -47,7 +47,7 @@
         </template>
         <b v-else class="price-ask">咨询报价</b>
       </div>
-      <el-button type="primary" round :disabled="compute.stockStatus === '2'" @click="emit('apply', compute)">
+      <el-button type="primary" :disabled="compute.stockStatus === '2'" @click="emit('apply', compute)">
         {{ compute.stockStatus === '2' ? '已售罄' : '在线申请' }}
       </el-button>
     </div>
@@ -94,12 +94,12 @@ const unitSuffix = computed(() => (props.compute.priceUnit || '元/月').replace
   padding: 2px 8px;
   border-radius: 6px;
   background: #f1f5f9;
-  color: #475569;
+  color: var(--portal-text-2);
 }
 
 .badge--cn {
-  background: #fef2f2;
-  color: #b91c1c;
+  background: var(--teal-soft);
+  color: var(--brand-teal);
 }
 
 .spec-grid {
@@ -108,7 +108,7 @@ const unitSuffix = computed(() => (props.compute.priceUnit || '元/月').replace
   gap: 12px;
   padding: 14px;
   border-radius: 10px;
-  background: #f5f9ff;
+  background: var(--surface-subtle);
 }
 
 .spec {
@@ -155,7 +155,8 @@ const unitSuffix = computed(() => (props.compute.priceUnit || '元/月').replace
   margin: 0 2px;
 }
 
-.price-ask {
-  font-size: 18px !important;
+.compute-price .price-ask {
+  font-size: 18px;
 }
+@media (max-width: 640px) { .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; } .compute-foot { flex-wrap: wrap; } }
 </style>

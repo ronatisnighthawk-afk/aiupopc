@@ -1,8 +1,9 @@
 <template>
   <div class="app-shell">
+    <a href="#main-content" class="skip-link">跳转到主要内容</a>
     <div v-if="site.demoNotice && !route.meta.bare" class="demo-notice">{{ site.demoNotice }}</div>
     <SiteHeader v-if="!route.meta.bare" />
-    <main class="app-main">
+    <main id="main-content" class="app-main" tabindex="-1">
       <router-view />
     </main>
     <SiteFooter v-if="!route.meta.bare && !route.meta.hideFooter" />

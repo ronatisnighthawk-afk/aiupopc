@@ -84,11 +84,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
-import logo from '@/assets/logo.svg';
 import PageHero from '@/components/PageHero.vue';
 import SectionTitle from '@/components/SectionTitle.vue';
 import XaIcon from '@/components/XaIcon.vue';
 import { site } from '@/config/site';
+
+const logo = '/brand-symbol.svg';
 
 const router = useRouter();
 
@@ -128,7 +129,7 @@ const hasContact = computed(() => !!(site.contact.email || site.contact.phone ||
   background: var(--portal-card);
   border: 1px solid var(--portal-border);
   border-radius: var(--portal-radius);
-  box-shadow: var(--portal-shadow);
+  box-shadow: none;
 }
 
 .about-card img {
@@ -164,7 +165,7 @@ const hasContact = computed(() => !!(site.contact.email || site.contact.phone ||
   margin: 0 auto 12px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 8px;
   font-size: 24px;
   color: var(--c-primary);
   background: var(--c-soft);
@@ -206,7 +207,7 @@ const hasContact = computed(() => !!(site.contact.email || site.contact.phone ||
   justify-content: space-between;
   gap: 28px;
   padding: 30px 34px;
-  background: linear-gradient(120deg, var(--c-soft), #fff 62%);
+  background: var(--surface-subtle);
 }
 
 .contact-band h2 {

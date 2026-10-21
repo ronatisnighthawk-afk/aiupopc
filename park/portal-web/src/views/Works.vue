@@ -1,9 +1,9 @@
 <template>
   <div>
     <PageHero
-      kicker="OPC 作品展厅"
-      title="看看社区里的超级个体做了什么"
-      desc="短视频、设计、小程序、智能体……每件作品都经过社区审核。企业可以按作品找到合适的承接方。"
+      kicker="让作品替你介绍自己"
+      title="从作品，发现下一个合作机会"
+      desc="短视频、设计、小程序与智能体。浏览社区公开作品，也把你的能力展示给需要它的人。"
     >
       <el-button size="large" class="hero-btn" @click="goSubmit">提交我的作品</el-button>
     </PageHero>
@@ -12,29 +12,33 @@
       <div class="filter-bar">
         <div class="filter-row">
           <span class="filter-label">方向</span>
-          <span class="chip" :class="{ active: !filters.track }" @click="setFilter('track', '')">全部</span>
-          <span
+          <button type="button" class="chip" :aria-pressed="!filters.track" :class="{ active: !filters.track }" @click="setFilter('track', '')">全部</button>
+          <button
             v-for="item in trackOptions"
             :key="item.value"
             class="chip"
+            type="button"
+            :aria-pressed="filters.track === item.value"
             :class="{ active: filters.track === item.value }"
             @click="setFilter('track', item.value)"
           >
             {{ item.label }}
-          </span>
+          </button>
         </div>
         <div class="filter-row">
           <span class="filter-label">类型</span>
-          <span class="chip" :class="{ active: !filters.workType }" @click="setFilter('workType', '')">全部</span>
-          <span
+          <button type="button" class="chip" :aria-pressed="!filters.workType" :class="{ active: !filters.workType }" @click="setFilter('workType', '')">全部</button>
+          <button
             v-for="item in workTypes"
             :key="item.value"
             class="chip"
+            type="button"
+            :aria-pressed="filters.workType === item.value"
             :class="{ active: filters.workType === item.value }"
             @click="setFilter('workType', item.value)"
           >
             {{ item.label }}
-          </span>
+          </button>
           <span class="muted result-count">共 {{ total }} 件作品</span>
         </div>
       </div>
@@ -111,18 +115,12 @@ onMounted(load);
 </script>
 
 <style scoped>
-.hero-btn {
-  margin-top: 24px;
-  border: none;
-  font-weight: 600;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
+.hero-btn { margin-top: 24px; color: #fff; border: 1px solid var(--primary); background: var(--primary); font-weight: 500; }
 
 .works-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 28px;
 }
 
 .empty-card {

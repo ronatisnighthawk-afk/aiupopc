@@ -11,6 +11,7 @@
         <div class="card job-head">
           <div class="job-head-main">
             <div class="job-head-tags">
+              <ContentSampleBadge :text="[job.title, job.tags, job.company].filter(Boolean).join(' ')" />
               <span class="tag" :class="{ 'tag--blue': job.jobType === '2', 'tag--gold': job.jobType === '3' }">
                 {{ labelOf(jobTypes, job.jobType) || '岗位' }}
               </span>
@@ -65,6 +66,7 @@
 import DOMPurify from 'dompurify';
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
+import ContentSampleBadge from '@/components/ContentSampleBadge.vue';
 import { getJob, type JobItem } from '@/api/portal';
 import JobApplyDialog from '@/components/JobApplyDialog.vue';
 import XaIcon from '@/components/XaIcon.vue';
@@ -139,7 +141,7 @@ watch(() => route.params.id, load, { immediate: true });
 
 .job-salary {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--c-primary);
 }
 

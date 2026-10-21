@@ -13,86 +13,14 @@ defineProps<{ title: string; workType: string; track?: string | null; large?: bo
 </script>
 
 <style scoped>
-.work-cover {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  aspect-ratio: 16 / 10;
-  padding: 14px 16px;
-  color: #fff;
-  background: linear-gradient(135deg, #4b5563, #1f2937);
-}
-
-/* 装饰：右上角两个半透明的圆 */
-.work-cover::before,
-.work-cover::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.12);
-}
-
-.work-cover::before {
-  width: 58%;
-  aspect-ratio: 1;
-  top: -22%;
-  right: -14%;
-}
-
-.work-cover::after {
-  width: 30%;
-  aspect-ratio: 1;
-  top: 30%;
-  right: 18%;
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.work-cover--t1 {
-  background: linear-gradient(135deg, #2a6df4, #0f9b8a);
-}
-
-.work-cover--t2 {
-  background: linear-gradient(135deg, #3b2fc9, #2a6df4);
-}
-
-.work-cover--t3 {
-  background: linear-gradient(135deg, #0f9b8a, #6aa84f);
-}
-
-.work-cover--t4 {
-  background: linear-gradient(135deg, #ff7a45, #e8457a);
-}
-
-.work-cover-type {
-  position: relative;
-  z-index: 1;
-  align-self: flex-start;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.work-cover-title {
-  position: relative;
-  z-index: 1;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-size: 18px;
-  line-height: 1.4;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
-}
-
-.work-cover--large {
-  aspect-ratio: 16 / 7;
-  padding: 22px 26px;
-}
-
-.work-cover--large .work-cover-title {
-  font-size: 26px;
-}
+.work-cover { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; aspect-ratio: 16 / 10; padding: 26px; color: #f8f5ed; background: #2b548b; border-radius: 5px; }
+.work-cover--t1, .work-cover--tcampus { background: #2565b2; }
+.work-cover--t2, .work-cover--tcity { background: #dd9979; color: #4c362d; }
+.work-cover--t3, .work-cover--tculture { background: #d6e5cd; color: #345341; }
+.work-cover--t4, .work-cover--tbusiness { background: #243b4c; color: #f8f5ed; }
+.work-cover-type { align-self: flex-start; padding-bottom: 7px; border-bottom: 1px solid currentColor; font-size: 11px; opacity: .8; }
+.work-cover-title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 26px; font-weight: 500; line-height: 1.5; letter-spacing: -.6px; }
+.work-cover--large { aspect-ratio: 16 / 6; padding: 28px; }
+.work-cover--large .work-cover-title { font-size: 28px; max-width: 80%; }
+@media (max-width: 640px) { .work-cover--large { aspect-ratio: 16 / 9; padding: 20px; } .work-cover--large .work-cover-title { font-size: 24px; } }
 </style>

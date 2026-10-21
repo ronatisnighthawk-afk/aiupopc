@@ -20,8 +20,9 @@
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { getSsoTicket } from '@/api/portal';
-import logo from '@/assets/logo.svg';
 import { site } from '@/config/site';
+
+const logo = '/brand-symbol.svg';
 
 const route = useRoute();
 const error = ref('');
@@ -65,10 +66,10 @@ onMounted(async () => {
   max-width: 420px;
   padding: 36px 32px;
   text-align: center;
-  border-radius: 18px;
+  border-radius: 8px;
   background: #fff;
   border: 1px solid var(--portal-border);
-  box-shadow: var(--portal-shadow);
+  box-shadow: none;
 }
 
 .sso-card img {

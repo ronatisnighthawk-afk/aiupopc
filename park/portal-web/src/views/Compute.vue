@@ -140,9 +140,9 @@ onMounted(async () => {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep));
+  background: var(--primary);
 }
 
 .step b {

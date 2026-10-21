@@ -10,7 +10,7 @@
             <span class="muted">{{ agent.description }}</span>
           </div>
         </div>
-        <el-button v-if="agent?.appUrl" round @click="openInNewWindow">新窗口打开</el-button>
+        <el-button v-if="agent?.appUrl" @click="openInNewWindow">新窗口打开</el-button>
       </div>
     </div>
 
@@ -90,11 +90,11 @@ onMounted(async () => {
 .run-icon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
   font-size: 22px;
-  background: #f4f8ff;
+  background: var(--surface-subtle);
   flex-shrink: 0;
 }
 
@@ -130,4 +130,6 @@ onMounted(async () => {
 .run-body :deep(.el-empty) {
   margin: auto;
 }
+
+.run-body { height: calc(100dvh - 76px - 73px); } @media (max-width: 640px) { .run-bar-inner { min-height: 80px; gap: 12px; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; } .run-body { height: calc(100dvh - 68px - 100px); } }
 </style>

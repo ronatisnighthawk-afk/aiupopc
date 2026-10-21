@@ -19,7 +19,13 @@
         </router-link>
       </div>
 
+      <nav class="workspace-links" aria-label="常用操作">
+        <router-link to="/market" class="workspace-link">发现产业需求<span aria-hidden="true">↗</span></router-link>
+        <router-link to="/portfolio" class="workspace-link">管理能力主页与作品<span aria-hidden="true">↗</span></router-link>
+        <router-link to="/developer" class="workspace-link">使用 Token 与 API<span aria-hidden="true">↗</span></router-link>
+      </nav>
       <div class="card user-card">
+        <div class="workspace-heading"><h2>我的事务</h2><p>申请、承接、发布与资源使用进度</p></div>
         <el-tabs v-model="tab">
           <el-tab-pane label="我的入驻" name="settle">
             <el-table v-loading="opc.loading.value" :data="opc.rows.value" empty-text="还没有提交入驻申请">
@@ -308,73 +314,33 @@ const cancel = async (label: string, action: () => Promise<unknown>, reload: () 
 </script>
 
 <style scoped>
-.user-page {
-  padding-bottom: 56px;
-}
-
-.verify-banner {
-  position: relative;
-  margin-top: -44px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-  padding: 18px 24px;
-  background: linear-gradient(120deg, var(--c-soft), #fff 70%);
-}
-
-.verify-banner--done {
-  background: linear-gradient(120deg, #effaf6, #fff 70%);
-}
-
-.verify-text {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.verify-text b {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-}
-
-.verify-text span {
-  font-size: 13px;
-  color: var(--portal-text-2);
-}
-
-.user-card {
-  position: relative;
-  padding: 8px 24px 24px;
-}
-
-.user-card:hover {
-  box-shadow: var(--portal-shadow);
-}
-
-.table-link {
-  color: var(--c-primary);
-}
-
-.tab-more {
-  display: flex;
-  gap: 20px;
-  margin-top: 16px;
-  font-size: 14px;
-  color: var(--el-color-primary);
-}
-
-.dev-guide {
-  padding: 8px 0;
-  line-height: 2;
-  color: var(--portal-text-2);
-}
-
-.dev-link {
-  margin-left: 16px;
-  color: var(--el-color-primary);
+.user-page { padding-bottom: 56px; min-width: 0; }
+.verify-banner { position: relative; margin-top: -24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; padding: 24px; background: #fff; border-left: 3px solid var(--primary); }
+.verify-banner--done { background: #fff; border-left-color: var(--success); }
+.verify-text { display: flex; flex-direction: column; gap: 8px; }
+.verify-text b { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 16px; }
+.verify-text > span { font-size: 14px; line-height: 1.7; color: var(--portal-text-2); }
+.workspace-links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.workspace-link { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex: 1; padding: 16px 20px; min-width: 180px; background: #fff; border: 1px solid var(--portal-border); border-radius: 8px; font-size: 14px; }
+.workspace-link > span { color: var(--primary); }
+.workspace-link:hover { border-color: var(--primary); color: var(--primary); }
+.user-card { position: relative; min-width: 0; padding: 24px; }
+.workspace-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+.workspace-heading h2 { margin: 0; font-size: 20px; }
+.workspace-heading p { margin: 0; font-size: 13px; color: var(--portal-text-3); }
+.user-card :deep(.el-tabs__nav-wrap::after) { height: 1px; background: var(--portal-border); }
+.user-card :deep(.el-tabs__item) { height: 48px; font-weight: 500; }
+.user-card :deep(.el-tabs__header) { margin-bottom: 24px; }
+.table-link { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.tab-more { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 24px; font-size: 14px; color: var(--primary); }
+.tab-more a:hover { text-decoration: underline; }
+.dev-guide { padding: 8px 0; line-height: 2; color: var(--portal-text-2); }
+.dev-link { margin-left: 16px; color: var(--primary); }
+@media (max-width: 640px) {
+  .verify-banner { align-items: flex-start; flex-direction: column; padding: 20px; gap: 16px; }
+  .verify-banner .el-button { min-height: 44px; }
+  .workspace-links { gap: 8px; }
+  .workspace-link { flex-basis: 100%; min-width: 0; padding: 14px 16px; }
+  .user-card { padding: 20px 16px; }
 }
 </style>

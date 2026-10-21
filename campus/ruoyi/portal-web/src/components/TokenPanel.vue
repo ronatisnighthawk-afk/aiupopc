@@ -133,7 +133,7 @@ onMounted(async () => {
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--c-soft);
 }
 
@@ -203,4 +203,6 @@ h4 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.stat { border-radius: 6px; border-left: 2px solid var(--portal-border); background: var(--surface-subtle); } .stat b { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--portal-text); } .row code { overflow-wrap: anywhere; word-break: break-all; }
 </style>

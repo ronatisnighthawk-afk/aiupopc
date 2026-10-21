@@ -57,7 +57,7 @@
             <li>把模型卡片上的模型标识作为 <code>model</code> 参数传入</li>
           </ol>
         </div>
-        <el-button type="primary" round @click="openConsole">打开 API 控制台</el-button>
+        <el-button type="primary" @click="openConsole">打开 API 控制台</el-button>
       </div>
     </div>
 
@@ -199,7 +199,7 @@ onMounted(async () => {
 }
 
 .detail-price b {
-  color: #ea580c;
+  color: var(--brand-teal);
 }
 
 .code-title {

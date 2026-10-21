@@ -110,144 +110,29 @@ watch(
 </script>
 
 <style scoped>
-.member-hero {
-  color: #fff;
-  padding: 48px 0 44px;
-  background:
-    radial-gradient(640px 300px at 88% -10%, rgba(120, 214, 255, 0.3), transparent 62%),
-    linear-gradient(118deg, var(--c-primary-dark) 0%, var(--c-primary-deep) 45%, var(--c-mint) 130%);
-}
-
-.member-hero-inner {
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  min-height: 96px;
-}
-
-.member-avatar {
-  width: 88px;
-  height: 88px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  border-radius: 50%;
-  font-size: 34px;
-  font-weight: 700;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
-
-.member-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.member-info h1 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin: 4px 0 10px;
-  font-size: 28px;
-}
-
-.badge {
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.member-bio {
-  margin: 0 0 12px;
-  line-height: 1.7;
-  color: rgba(255, 255, 255, 0.86);
-}
-
-.member-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.hero-chip {
-  padding: 2px 12px;
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
-
-.hero-chip--ghost {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-}
-
-.member-link {
-  font-size: 14px;
-  color: #fff;
-  opacity: 0.9;
-  word-break: break-all;
-}
-
-.member-stat {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex-shrink: 0;
-  padding: 12px 18px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-.member-stat b {
-  font-size: 28px;
-}
-
-.member-stat span {
-  font-size: 12px;
-  opacity: 0.85;
-}
-
-.member-missing h1 {
-  margin: 0 0 12px;
-  font-size: 24px;
-}
-
-.member-works {
-  padding-top: 28px;
-  padding-bottom: 56px;
-}
-
-.member-works h2 {
-  margin: 0 0 18px;
-  font-size: 20px;
-}
-
-.works-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
-}
-
+.member-hero { color: var(--portal-text); padding: 40px 0; background: #fff; border-bottom: 1px solid var(--portal-border); }
+.member-hero-inner { display: flex; align-items: flex-start; gap: 24px; min-height: 96px; }
+.member-avatar { width: 80px; height: 80px; display: grid; place-items: center; flex-shrink: 0; border-radius: 50%; font-size: 30px; font-weight: 600; color: var(--primary); background: var(--primary-soft); }
+.member-info { flex: 1; min-width: 0; }
+.member-info h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 12px; font-size: 28px; line-height: 1.4; }
+.badge { padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; color: var(--brand-teal); background: var(--teal-soft); }
+.member-bio { margin: 0 0 16px; line-height: 1.8; color: var(--portal-text-2); }
+.member-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.hero-chip { padding: 3px 8px; border-radius: 4px; font-size: 12px; color: var(--primary); background: var(--primary-soft); }
+.hero-chip--ghost { color: var(--portal-text-2); background: var(--surface-subtle); border: 1px solid var(--portal-border); }
+.member-link { font-size: 14px; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; word-break: break-all; }
+.member-stat { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding: 12px 32px; border-left: 1px solid var(--portal-border); }
+.member-stat b { font-size: 28px; font-variant-numeric: tabular-nums; }
+.member-stat span { font-size: 12px; color: var(--portal-text-3); }
+.member-missing h1 { margin: 0 0 12px; font-size: 24px; }
+.member-works { padding-top: 32px; padding-bottom: 56px; }
+.member-works h2 { margin: 0 0 24px; font-size: 20px; }
+.works-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 20px; }
 @media (max-width: 700px) {
-  .member-hero-inner {
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .member-avatar {
-    width: 72px;
-    height: 72px;
-    font-size: 28px;
-  }
-
-  .member-info h1 {
-    font-size: 24px;
-  }
+  .member-hero { padding: 28px 0; }
+  .member-hero-inner { flex-direction: column; gap: 20px; }
+  .member-avatar { width: 64px; height: 64px; font-size: 26px; }
+  .member-info h1 { font-size: 24px; }
+  .member-stat { padding: 0; border: 0; align-items: baseline; flex-direction: row; gap: 12px; }
 }
 </style>

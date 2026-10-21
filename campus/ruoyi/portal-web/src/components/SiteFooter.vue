@@ -1,17 +1,17 @@
 <template>
   <footer class="site-footer">
-    <XaSkyline class="footer-skyline" :sun="false" :birds="false" :hills="false" />
     <div class="footer-body">
       <div class="container footer-inner">
         <div class="footer-brand">
-          <div class="footer-logo"><img :src="logo" :alt="site.name" /></div>
-          <p>{{ site.description }}</p>
+          <router-link to="/" class="footer-logo"><img :src="logo" alt="" /><span>{{ site.name }}</span></router-link>
+          <p>把学习、AI 工具、作品与任务放在一起。<br />让每一次创作，都成为探索自己的下一步。</p>
         </div>
         <div class="footer-col">
           <h4>成长路径</h4>
           <router-link to="/opc">OPC 成长路线</router-link>
           <router-link to="/jobs">任务广场</router-link>
           <router-link to="/works">作品广场</router-link>
+          <router-link to="/student-verify">学生认证</router-link>
           <router-link to="/news">政策风向标</router-link>
           <router-link to="/about">关于社区</router-link>
         </div>
@@ -20,7 +20,8 @@
           <router-link to="/models">模型超市</router-link>
           <router-link to="/agents">智能体广场</router-link>
           <router-link to="/developer">开发者中心</router-link>
-          <a v-if="site.studioUrl" :href="site.studioUrl" target="_blank" rel="noopener">AIGC 创作台 ↗</a>
+          <router-link to="/compute">算力资源</router-link>
+          <router-link v-if="site.studioUrl" to="/sso?target=studio">AIGC 创作台 ↗</router-link>
           <router-link to="/cooperation">企业合作</router-link>
         </div>
         <div class="footer-col">
@@ -42,97 +43,23 @@
 </template>
 
 <script setup lang="ts">
-import logo from '@/assets/logo.svg';
-import XaSkyline from '@/components/XaSkyline.vue';
 import { site } from '@/config/site';
+const logo = '/brand-symbol.svg';
+
 </script>
 
 <style scoped>
-.site-footer {
-  margin-top: 24px;
-  font-size: 14px;
-}
-
-.footer-skyline {
-  height: 96px;
-  margin-bottom: -1px;
-  color: #12306f;
-}
-
-.footer-body {
-  color: rgba(255, 255, 255, 0.72);
-  background: linear-gradient(180deg, #12306f 0%, #0a1733 100%);
-}
-
-.footer-inner {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1.5fr;
-  gap: 36px;
-  padding-top: 36px;
-  padding-bottom: 36px;
-}
-
-.footer-logo {
-  display: inline-flex;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.footer-logo img {
-  display: block;
-  height: 56px;
-}
-
-.footer-brand p {
-  max-width: 340px;
-  margin: 16px 0 0;
-  line-height: 1.8;
-}
-
-.footer-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  line-height: 1.6;
-}
-
-.footer-col h4 {
-  margin: 0 0 6px;
-  font-family: var(--portal-display);
-  font-size: 16px;
-  color: #fff;
-}
-
-.footer-col a:hover {
-  color: #8fe3d1;
-}
-
-.footer-bottom a:hover {
-  color: #8fe3d1;
-}
-
-.footer-bottom {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  padding: 16px 20px;
-  text-align: center;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.45);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-@media (max-width: 860px) {
-  .footer-inner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .footer-inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+.site-footer { margin-top: 0; font-size: 14px; }
+.footer-body { color: var(--text-secondary); background: var(--page-bg); border-top: 1px solid var(--border); }
+.footer-inner { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 40px; padding-top: 48px; padding-bottom: 48px; }
+.footer-logo { display: inline-flex; gap: 12px; align-items: center; color: var(--text-primary); font-size: 19px; font-weight: 600; }
+.footer-logo img { display: block; height: 38px; width: 38px; }
+.footer-brand p { max-width: 340px; margin: 20px 0 0; line-height: 1.85; font-size: 13px; }
+.footer-col { display: flex; flex-direction: column; gap: 10px; line-height: 1.6; }
+.footer-col h4 { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+.footer-col a { font-size: 12px; }
+.footer-col a:hover, .footer-bottom a:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 4px; }
+.footer-bottom { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; padding: 20px 24px; text-align: center; font-size: 11px; color: var(--text-muted); border-top: 1px solid var(--border); }
+@media (max-width: 860px) { .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
+@media (max-width: 560px) { .footer-inner { gap: 28px 20px; padding-top: 36px; padding-bottom: 36px; } .footer-brand { grid-column: 1 / -1; } .footer-brand p { max-width: none; } .footer-col a { padding: 4px 0; } .footer-bottom { justify-content: flex-start; text-align: left; padding: 20px; } }
 </style>

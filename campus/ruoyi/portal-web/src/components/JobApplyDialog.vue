@@ -144,7 +144,7 @@ const submit = async () => {
   margin-bottom: 20px;
   padding: 14px 16px;
   border-radius: 10px;
-  background: #f5f9ff;
+  background: var(--surface-subtle);
   border: 1px solid var(--portal-border);
 }
 

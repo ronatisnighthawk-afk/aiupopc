@@ -1,9 +1,9 @@
 <template>
   <div>
     <PageHero
-      kicker="订单驱动 · 精准撮合 · 履约留痕"
+      kicker="从一个项目开始，找到下一步"
       title="供需大厅"
-      desc="园区企业与产业方的 AI 需求、内容创作、电商服务、商品货盘与产业场景在线发布，平台审核上架，入驻 OPC 报名承接、按约交付。"
+      desc="按类型和方向找到适合你的项目。看清需求，再带上方案、报价思路与作品报名承接。"
     >
       <el-button size="large" class="hero-publish" @click="openPublish">发布需求</el-button>
     </PageHero>
@@ -12,35 +12,40 @@
       <div class="filter-bar">
         <div class="filter-row">
           <span class="filter-label">类型</span>
-          <span class="chip" :class="{ active: !filters.jobType }" @click="setFilter('jobType', '')">全部</span>
-          <span
+          <button type="button" class="chip" :aria-pressed="!filters.jobType" :class="{ active: !filters.jobType }" @click="setFilter('jobType', '')">全部</button>
+          <button
             v-for="item in jobTypes"
             :key="item.value"
             class="chip"
+            type="button"
+            :aria-pressed="filters.jobType === item.value"
             :class="{ active: filters.jobType === item.value }"
             @click="setFilter('jobType', item.value)"
           >
             {{ item.label }}
-          </span>
+          </button>
         </div>
         <div class="filter-row">
           <span class="filter-label">方向</span>
-          <span class="chip" :class="{ active: !filters.track }" @click="setFilter('track', '')">全部</span>
-          <span
+          <button type="button" class="chip" :aria-pressed="!filters.track" :class="{ active: !filters.track }" @click="setFilter('track', '')">全部</button>
+          <button
             v-for="item in trackOptions"
             :key="item.value"
             class="chip"
+            type="button"
+            :aria-pressed="filters.track === item.value"
             :class="{ active: filters.track === item.value }"
             @click="setFilter('track', item.value)"
           >
             {{ item.label }}
-          </span>
+          </button>
         </div>
         <div class="filter-row">
           <span class="filter-label">搜索</span>
           <el-input
             v-model="filters.keyword"
             placeholder="需求名称、发布方或关键字"
+            aria-label="搜索需求名称、发布方或关键字"
             clearable
             class="search-input"
             @keyup.enter="search"
@@ -71,7 +76,7 @@
 
         <aside class="jobs-aside">
           <div class="card aside-card">
-            <h3>怎么承接需求</h3>
+            <h3>找到项目之后</h3>
             <ul class="career-list">
               <li v-for="item in howToSteps" :key="item.title">
                 <span class="career-icon"><XaIcon :name="item.icon" /></span>
@@ -83,7 +88,7 @@
             </ul>
           </div>
           <div class="card aside-card aside-card--accent">
-            <h3>有需求要找人做？</h3>
+            <h3>有需求，找人一起做</h3>
             <p>园区企业、产业方、机构都可以发布需求。平台审核后上架，按赛道推送给入驻 OPC。</p>
             <el-button type="primary" @click="openPublish">发布需求</el-button>
           </div>
@@ -170,13 +175,7 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.hero-publish {
-  margin-top: 24px;
-  border: none;
-  font-weight: 600;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
+.hero-publish { margin-top: 24px; color: #fff; background: var(--primary); border-color: var(--primary); font-weight: 500; }
 
 .search-input {
   width: 320px;
@@ -185,8 +184,8 @@ onMounted(() => {
 
 .jobs-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  gap: 28px;
   align-items: start;
 }
 
@@ -203,7 +202,11 @@ onMounted(() => {
 }
 
 .aside-card {
-  padding: 20px 22px;
+  padding: 22px 20px;
+  background: transparent;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--portal-border);
 }
 
 .aside-card:hover {
@@ -224,8 +227,9 @@ onMounted(() => {
 }
 
 .aside-card--accent {
-  border-top: 3px solid var(--c-primary);
-  background: linear-gradient(180deg, #fff7f5, #fff);
+  border: 0;
+  border-radius: 8px;
+  background: var(--teal-soft);
 }
 
 .career-list {
@@ -242,15 +246,14 @@ onMounted(() => {
 }
 
 .career-icon {
-  width: 34px;
-  height: 34px;
+  width: 24px;
+  height: 28px;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border-radius: 8px;
-  font-size: 18px;
+  font-size: 19px;
   color: var(--c-mint);
-  background: #e8f0ff;
+  background: transparent;
 }
 
 .career-list b {

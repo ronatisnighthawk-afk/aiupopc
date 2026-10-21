@@ -300,7 +300,7 @@ onMounted(() => {
 .portfolio-page {
   display: grid;
   gap: 20px;
-  margin-top: -56px;
+  margin-top: -24px;
   padding-bottom: 56px;
   position: relative;
   z-index: 2;
@@ -359,7 +359,7 @@ onMounted(() => {
   gap: 16px;
   padding: 12px;
   border: 1px solid var(--portal-border);
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .my-work-cover {
@@ -393,7 +393,7 @@ onMounted(() => {
 .reject {
   margin: 8px 0 0;
   font-size: 13px;
-  color: #c45656;
+  color: var(--danger);
 }
 
 .small {
@@ -429,4 +429,6 @@ onMounted(() => {
     width: 100%;
   }
 }
+
+.profile-layout { min-width: 0; } .section-card { min-width: 0; } .section-card .el-form { max-width: 760px; } .my-work-head, .my-work-actions { flex-wrap: wrap; }
 </style>

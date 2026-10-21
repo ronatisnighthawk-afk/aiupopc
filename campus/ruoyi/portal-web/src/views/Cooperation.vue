@@ -209,19 +209,9 @@ const submit = async () => {
   margin-top: 26px;
 }
 
-.hero-btn {
-  color: var(--c-primary-deep);
-  background: #fff;
-  border-color: #fff;
-  font-weight: 600;
-}
+.hero-btn { color: #fff; border: 1px solid var(--primary); background: var(--primary); font-weight: 500; }
 
-.hero-btn:hover,
-.hero-btn:focus {
-  color: var(--c-primary-deep);
-  background: #fff2ea;
-  border-color: #fff2ea;
-}
+.hero-btn:hover, .hero-btn:focus-visible { color: #fff; background: var(--primary-hover); border-color: var(--primary-hover); }
 
 .coop-card {
   display: flex;
@@ -241,15 +231,15 @@ const submit = async () => {
   height: 46px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 24px;
   color: var(--c-primary);
-  background: #eaf1ff;
+  background: var(--primary-soft);
 }
 
 .coop-card:nth-child(even) .coop-icon {
   color: var(--c-mint);
-  background: #e8f0ff;
+  background: var(--primary-soft);
 }
 
 .coop-card h3 {
@@ -281,7 +271,7 @@ const submit = async () => {
   align-items: baseline;
   gap: 20px;
   padding-bottom: 18px;
-  border-bottom: 1px dashed var(--portal-border);
+  border-bottom: 1px solid var(--portal-border);
 }
 
 .partner-group h4 {
@@ -303,7 +293,7 @@ const submit = async () => {
   padding: 6px 14px;
   border-radius: 6px;
   font-size: 14px;
-  background: #f5f9ff;
+  background: var(--surface-subtle);
   border: 1px solid var(--portal-border);
 }
 
@@ -338,9 +328,9 @@ const submit = async () => {
   place-items: center;
   flex-shrink: 0;
   border-radius: 50%;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, var(--c-primary), var(--c-primary-deep));
+  background: var(--primary);
 }
 
 .coop-steps b {
@@ -394,4 +384,6 @@ const submit = async () => {
     gap: 10px;
   }
 }
+
+.coop-form-card { max-width: 760px; } @media (max-width: 640px) { .coop-form-card { padding: 24px 16px; } .demo-card { flex-wrap: wrap; } }
 </style>

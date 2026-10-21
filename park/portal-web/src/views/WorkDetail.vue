@@ -146,9 +146,9 @@ watch(
   flex-shrink: 0;
   border-radius: 50%;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, var(--c-primary), var(--c-mint));
+  background: var(--brand-teal);
 }
 
 .author-text {
@@ -178,4 +178,6 @@ watch(
     font-size: 22px;
   }
 }
+
+.work-detail { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } .author-card { min-width: 0; } .author-text { min-width: 0; } .author-text b { flex-wrap: wrap; } @media (max-width: 900px) { .work-detail { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -158,11 +158,12 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { getOpenStats, type PublicStats } from '@/api/portal';
-import logo from '@/assets/logo.svg';
 import PageHero from '@/components/PageHero.vue';
 import SectionTitle from '@/components/SectionTitle.vue';
 import XaIcon from '@/components/XaIcon.vue';
 import { site } from '@/config/site';
+
+const logo = '/brand-symbol.svg';
 
 const router = useRouter();
 const stats = ref<PublicStats | null>(null);
@@ -269,23 +270,11 @@ onMounted(async () => {
   margin-top: 26px;
 }
 
-.hero-btn {
-  border: none;
-  font-weight: 600;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
+.hero-btn { color: #fff; border: 1px solid var(--primary); background: var(--primary); font-weight: 500; }
 
-.hero-btn--ghost {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-}
+.hero-btn--ghost { color: var(--portal-text); background: #fff; border: 1px solid var(--control-border); }
 
-.hero-btn--ghost:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.26);
-}
+.hero-btn--ghost:hover { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); }
 
 .about-intro {
   display: grid;
@@ -301,10 +290,10 @@ onMounted(async () => {
   gap: 10px;
   padding: 36px 24px;
   text-align: center;
-  border-radius: 20px;
+  border-radius: 10px;
   background: #fff;
   border: 1px solid var(--portal-border);
-  box-shadow: var(--portal-shadow);
+  box-shadow: none;
 }
 
 .about-card img {
@@ -341,7 +330,7 @@ onMounted(async () => {
   flex-direction: column;
   gap: 4px;
   padding: 14px 16px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--c-soft);
 }
 
@@ -366,7 +355,7 @@ onMounted(async () => {
   grid-template-columns: 140px 1fr;
   align-items: stretch;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 8px;
   border: 1px solid var(--portal-border);
   background: #fff;
 }
@@ -375,7 +364,7 @@ onMounted(async () => {
   display: grid;
   place-items: center;
   padding: 14px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
 }
 
@@ -388,7 +377,7 @@ onMounted(async () => {
 }
 
 .arch-layer--ai .arch-name {
-  background: linear-gradient(135deg, var(--c-primary-deep), var(--c-mint));
+  background: var(--brand-teal);
 }
 
 .arch-layer--base .arch-name {
@@ -407,11 +396,11 @@ onMounted(async () => {
   border-radius: 8px;
   font-size: 14px;
   background: var(--c-soft);
-  border: 1px solid #e1e9f8;
+  border: 1px solid var(--portal-border);
 }
 
 .arch-layer--ai .arch-items span {
-  background: #e9f7f3;
+  background: var(--teal-soft);
   border-color: #cdeee5;
 }
 
@@ -427,10 +416,10 @@ onMounted(async () => {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   font-size: 23px;
   color: var(--c-primary-deep);
-  background: #eaf1ff;
+  background: var(--primary-soft);
 }
 
 .cap-card h3 {
@@ -454,7 +443,7 @@ onMounted(async () => {
   padding: 26px 28px;
   color: #fff;
   border: none;
-  background: linear-gradient(120deg, #0b1a3d, #12306f 55%, #0f5c63);
+  background: var(--nav-bg);
 }
 
 .cockpit h3 {
@@ -486,7 +475,7 @@ onMounted(async () => {
 
 .match-table {
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 8px;
   border: 1px solid var(--portal-border);
 }
 
@@ -505,7 +494,7 @@ onMounted(async () => {
 }
 
 .match-row--head {
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
   background: var(--c-primary-deep);
 }
@@ -522,11 +511,11 @@ onMounted(async () => {
 
 .match-cap i {
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-style: normal;
   font-size: 13px;
   color: var(--c-mint-deep);
-  background: #e6f7f3;
+  background: var(--teal-soft);
 }
 
 .value-card {
@@ -538,9 +527,9 @@ onMounted(async () => {
   margin-bottom: 10px;
   padding: 4px 12px;
   border-radius: 8px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, var(--c-primary-deep), var(--c-mint));
+  background: var(--brand-teal);
 }
 
 .value-card ul {
@@ -595,7 +584,7 @@ onMounted(async () => {
   justify-content: space-between;
   gap: 24px;
   padding: 30px 34px;
-  background: linear-gradient(120deg, var(--c-soft), #fff 70%);
+  background: var(--surface-subtle);
 }
 
 .contact-band h2 {

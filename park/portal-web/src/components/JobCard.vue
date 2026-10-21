@@ -6,6 +6,7 @@
         <span class="job-salary">{{ job.salary || '面议' }}</span>
       </div>
       <div class="job-tags">
+        <span v-if="site.demoNotice" class="sample-marker">示例需求</span>
         <span class="tag" :class="jobTypeClass(job.jobType)">
           {{ labelOf(jobTypes, job.jobType) || '需求' }}
         </span>
@@ -26,6 +27,7 @@
 
 <script setup lang="ts">
 import type { JobItem } from '@/api/portal';
+import { site } from '@/config/site';
 import { jobTypeClass, jobTypes, labelOf, splitTags, trackOptions } from '@/constants/dicts';
 import { formatDate } from '@/utils/format';
 
@@ -35,14 +37,16 @@ defineProps<{ job: JobItem }>();
 <style scoped>
 .mini-tag--track {
   color: var(--c-mint-deep);
-  background: #e9f7f4;
+  background: var(--teal-soft);
 }
 
 .job-card {
   display: flex;
   align-items: center;
   gap: 24px;
-  padding: 18px 22px;
+  padding: 20px 24px;
+  background: #fffdf9;
+  border-radius: 8px;
 }
 
 .job-main {
@@ -59,20 +63,22 @@ defineProps<{ job: JobItem }>();
 .job-title-row h3 {
   margin: 0;
   min-width: 0;
-  font-size: 17px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .job-card:hover h3 {
   color: var(--c-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .job-salary {
   flex-shrink: 0;
   font-size: 16px;
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
   color: var(--c-primary);
 }
 
@@ -85,7 +91,7 @@ defineProps<{ job: JobItem }>();
 }
 
 .job-side {
-  width: 220px;
+  width: 180px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -95,12 +101,12 @@ defineProps<{ job: JobItem }>();
   font-size: 13px;
 }
 
+.sample-marker { color: #88533f; font-size: 10px; padding-right: 2px; white-space: nowrap; }
+
 .job-side b {
   max-width: 100%;
   font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {
@@ -108,7 +114,10 @@ defineProps<{ job: JobItem }>();
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
+    padding: 18px;
   }
+
+  .job-title-row { flex-wrap: wrap; gap: 8px; }
 
   .job-side {
     width: auto;

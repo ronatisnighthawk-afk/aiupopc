@@ -1,11 +1,11 @@
 <template>
   <footer class="site-footer">
-    <XaSkyline class="footer-skyline" :sun="false" :birds="false" :hills="false" />
     <div class="footer-body">
       <div class="container footer-inner">
         <div class="footer-brand">
-          <div class="footer-logo"><img :src="logo" :alt="site.name" /></div>
-          <p>{{ site.description }}</p>
+          <router-link to="/" class="footer-logo"><img :src="logo" alt="" /><span>{{ site.name }}</span></router-link>
+          <p>把手艺变成作品，让作品连接业务。<br />AI 工具、产业需求与创业服务，<br />在社区里找到你的下一步。</p>
+          <a class="home-link" href="https://aiupopc.cn/" target="_blank" rel="noopener">AIupOPC 创新社区官网 ↗</a>
         </div>
         <div class="footer-col">
           <h4>社区服务</h4>
@@ -13,7 +13,8 @@
           <router-link to="/policy">政策服务</router-link>
           <router-link to="/market">供需大厅</router-link>
           <router-link to="/activities">活动培训</router-link>
-          <router-link to="/cases">成果案例</router-link>
+          <router-link to="/cases">社区案例</router-link>
+          <router-link to="/works">作品展厅</router-link>
         </div>
         <div class="footer-col">
           <h4>AI 能力中心</h4>
@@ -45,97 +46,24 @@
 </template>
 
 <script setup lang="ts">
-import logo from '@/assets/logo.svg';
-import XaSkyline from '@/components/XaSkyline.vue';
 import { site } from '@/config/site';
+const logo = '/brand-symbol.svg';
+
 </script>
 
 <style scoped>
-.site-footer {
-  margin-top: 24px;
-  font-size: 14px;
-}
-
-.footer-skyline {
-  height: 96px;
-  margin-bottom: -1px;
-  color: #12306f;
-}
-
-.footer-body {
-  color: rgba(255, 255, 255, 0.72);
-  background: linear-gradient(180deg, #12306f 0%, #0a1733 100%);
-}
-
-.footer-inner {
-  display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1.2fr;
-  gap: 36px;
-  padding-top: 36px;
-  padding-bottom: 36px;
-}
-
-.footer-logo {
-  display: inline-flex;
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.footer-logo img {
-  display: block;
-  height: 56px;
-}
-
-.footer-brand p {
-  max-width: 340px;
-  margin: 16px 0 0;
-  line-height: 1.8;
-}
-
-.footer-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  line-height: 1.6;
-}
-
-.footer-col h4 {
-  margin: 0 0 6px;
-  font-family: var(--portal-display);
-  font-size: 16px;
-  color: #fff;
-}
-
-.footer-col a:hover {
-  color: #8fe3d1;
-}
-
-.footer-bottom a:hover {
-  color: #8fe3d1;
-}
-
-.footer-bottom {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  padding: 16px 20px;
-  text-align: center;
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.45);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-@media (max-width: 860px) {
-  .footer-inner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 560px) {
-  .footer-inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
+.site-footer { margin-top: 0; font-size: 14px; }
+.footer-body { color: #bdcedb; background: var(--nav-bg); }
+.footer-inner { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 40px; padding-top: 48px; padding-bottom: 48px; }
+.footer-logo { display: inline-flex; gap: 12px; align-items: center; color: #fff; font-size: 20px; font-weight: 600; }
+.footer-logo img { display: block; height: 38px; width: 38px; }
+.footer-brand p { max-width: 340px; margin: 20px 0 0; line-height: 1.85; font-size: 13px; }
+.home-link { display: inline-block; margin-top: 20px; color: #a4d7ce; font-size: 12px; }
+.home-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer-col { display: flex; flex-direction: column; gap: 10px; line-height: 1.6; }
+.footer-col h4 { margin: 0 0 10px; font-size: 14px; color: #fff; }
+.footer-col a:hover, .footer-bottom a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.footer-bottom { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 24px; padding: 20px 24px; text-align: center; font-size: 12px; color: #a5bccd; border-top: 1px solid #2b455a; }
+@media (max-width: 860px) { .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; } }
+@media (max-width: 560px) { .footer-inner { gap: 28px 20px; padding-top: 36px; padding-bottom: 36px; } .footer-brand { grid-column: 1 / -1; } .footer-brand p { max-width: none; } .footer-col a { padding: 4px 0; } .footer-bottom { justify-content: flex-start; text-align: left; padding: 20px; } }
 </style>

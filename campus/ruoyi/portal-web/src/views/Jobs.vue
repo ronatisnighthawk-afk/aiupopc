@@ -1,9 +1,9 @@
 <template>
   <div>
     <PageHero
-      kicker="接任务 · 攒作品 · 挣第一笔钱"
+      kicker="校园任务 · 从一次尝试开始"
       title="任务广场"
-      desc="企业、老师和同学发布的真实任务：短视频、小程序、设计、智能体……完成学生认证就能报名，按约交付、验收结算。"
+      desc="按方向和要求寻找任务，了解发布内容与参与条件，再决定下一步。标有“样例”的内容用于了解任务形式，不代表当前真实订单。"
     >
       <el-button size="large" class="hero-publish" @click="openPublish">发布任务</el-button>
     </PageHero>
@@ -159,13 +159,7 @@ onMounted(load);
 </script>
 
 <style scoped>
-.hero-publish {
-  margin-top: 24px;
-  border: none;
-  font-weight: 600;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
+.hero-publish { margin-top: 24px; color: #fff; background: var(--primary); border-color: var(--primary); font-weight: 500; }
 
 .search-input {
   width: 320px;
@@ -213,8 +207,8 @@ onMounted(load);
 }
 
 .aside-card--accent {
-  border-top: 3px solid var(--c-primary);
-  background: linear-gradient(180deg, #fff7f5, #fff);
+  border-top: 2px solid var(--brand-coral);
+  background: var(--coral-soft);
 }
 
 .career-list {
@@ -239,7 +233,7 @@ onMounted(load);
   border-radius: 8px;
   font-size: 18px;
   color: var(--c-mint);
-  background: #e8f0ff;
+  background: var(--primary-soft);
 }
 
 .career-list b {

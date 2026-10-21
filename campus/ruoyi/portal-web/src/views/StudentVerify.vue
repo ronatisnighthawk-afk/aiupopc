@@ -284,7 +284,7 @@ onMounted(() => {
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 24px;
   align-items: start;
-  margin-top: -56px;
+  margin-top: -24px;
   padding-bottom: 56px;
   position: relative;
   z-index: 2;
@@ -324,12 +324,12 @@ onMounted(() => {
 }
 
 .state-card--1 {
-  background: linear-gradient(120deg, #effaf6, #fff 60%);
+  background: var(--surface-subtle);
 }
 
-.reject-reason {
+.state-card .reject-reason {
   font-weight: 600;
-  color: #c45656 !important;
+  color: var(--danger);
 }
 
 .state-info {
@@ -338,7 +338,7 @@ onMounted(() => {
   gap: 12px 36px;
   margin: 18px 0 0;
   padding-top: 16px;
-  border-top: 1px dashed var(--portal-border);
+  border-top: 1px solid var(--portal-border);
 }
 
 .state-info dt {
@@ -387,7 +387,7 @@ onMounted(() => {
 
 .track-group :deep(.el-radio-button__inner) {
   border-left: var(--el-border);
-  border-radius: 999px !important;
+  border-radius: 6px;
 }
 
 .submit-btn {
@@ -458,7 +458,7 @@ onMounted(() => {
 @media (max-width: 960px) {
   .verify-layout {
     grid-template-columns: minmax(0, 1fr);
-    margin-top: -40px;
+    margin-top: -24px;
   }
 }
 

@@ -100,7 +100,7 @@ watch(() => route.params.id, load, { immediate: true });
   margin-top: 20px;
   font-size: 16px;
   line-height: 1.9;
-  color: #1e293b;
+  color: var(--portal-text);
   word-break: break-word;
 }
 
@@ -114,4 +114,6 @@ watch(() => route.params.id, load, { immediate: true });
     padding: 24px 20px;
   }
 }
+
+.article-content :deep(a) { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; } .article-content :deep(table) { display: block; max-width: 100%; overflow-x: auto; } @media (max-width: 640px) { .article-action { flex-direction: column; align-items: flex-start; padding: 20px; } }
 </style>

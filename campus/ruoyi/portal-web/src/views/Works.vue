@@ -1,9 +1,9 @@
 <template>
   <div>
     <PageHero
-      kicker="作品广场"
-      title="看看同学们做了什么"
-      desc="短视频、设计、小程序、智能体……每件作品都经过社区审核。做出好东西，就放到这里让更多人看见。"
+      kicker="作品，是最好的自我介绍"
+      title="作品广场"
+      desc="看看公开的创作，整理自己的作品。标题与标签中的样例标识会原样保留；文字封面取自作品标题。"
     >
       <el-button size="large" class="hero-btn" @click="goSubmit">提交我的作品</el-button>
     </PageHero>
@@ -111,18 +111,12 @@ onMounted(load);
 </script>
 
 <style scoped>
-.hero-btn {
-  margin-top: 24px;
-  border: none;
-  font-weight: 600;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
+.hero-btn { margin-top: 24px; color: #fff; border: 1px solid var(--primary); background: var(--primary); font-weight: 500; }
 
 .works-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 32px 28px;
 }
 
 .empty-card {

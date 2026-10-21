@@ -197,9 +197,9 @@ const copy = async (text: string) => {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin-top: -44px;
+  margin-top: -24px;
   padding: 20px 26px;
-  box-shadow: var(--portal-shadow);
+  box-shadow: none;
 }
 
 .dev-endpoint-main {
@@ -252,9 +252,9 @@ const copy = async (text: string) => {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, var(--c-mint), var(--c-mint-deep));
+  background: var(--brand-teal);
 }
 
 .dev-steps b {
@@ -297,7 +297,7 @@ const copy = async (text: string) => {
 
 .dev-tabs button.active {
   color: var(--c-primary);
-  background: #eaf1ff;
+  background: var(--primary-soft);
   font-weight: 600;
 }
 
@@ -332,7 +332,7 @@ const copy = async (text: string) => {
 
 .pack-card--hot {
   border-color: var(--c-primary);
-  box-shadow: 0 14px 30px rgba(27, 79, 208, 0.12);
+  box-shadow: none;
 }
 
 .pack-flag {
@@ -340,10 +340,10 @@ const copy = async (text: string) => {
   top: 16px;
   right: 16px;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   color: #fff;
-  background: linear-gradient(90deg, var(--c-accent), #ffb547);
+  background: var(--brand-teal);
 }
 
 .pack-card h3 {
@@ -402,7 +402,7 @@ const copy = async (text: string) => {
 
 .pack-card--hot {
   border-color: var(--c-primary);
-  box-shadow: 0 14px 30px rgba(27, 79, 208, 0.12);
+  box-shadow: none;
 }
 
 .pack-flag {
@@ -410,10 +410,10 @@ const copy = async (text: string) => {
   top: 16px;
   right: 16px;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   color: #fff;
-  background: linear-gradient(90deg, var(--c-accent), #ffb547);
+  background: var(--brand-teal);
 }
 
 .pack-card h3 {
@@ -472,7 +472,7 @@ const copy = async (text: string) => {
 
 .pack-card--hot {
   border-color: var(--c-primary);
-  box-shadow: 0 14px 30px rgba(27, 79, 208, 0.12);
+  box-shadow: none;
 }
 
 .pack-flag {
@@ -480,10 +480,10 @@ const copy = async (text: string) => {
   top: 16px;
   right: 16px;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 12px;
   color: #fff;
-  background: linear-gradient(90deg, var(--c-accent), #ffb547);
+  background: var(--brand-teal);
 }
 
 .pack-card h3 {

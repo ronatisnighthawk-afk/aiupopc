@@ -177,22 +177,11 @@ const registerSteps = [
   margin-top: 26px;
 }
 
-.hero-btn {
-  border: none;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
+.hero-btn { color: #fff; border: 1px solid var(--primary); background: var(--primary); font-weight: 500; }
 
-.hero-btn--ghost {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-}
+.hero-btn--ghost { color: var(--portal-text); background: #fff; border: 1px solid var(--control-border); }
 
-.hero-btn--ghost:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.26);
-}
+.hero-btn--ghost:hover { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); }
 
 .trait-card,
 .reason-card,
@@ -206,7 +195,7 @@ const registerSteps = [
   margin-bottom: 14px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
+  border-radius: 8px;
   font-size: 23px;
   color: var(--c-primary);
   background: var(--c-soft);
@@ -262,11 +251,11 @@ const registerSteps = [
   height: 52px;
   display: grid;
   place-items: center;
-  border-radius: 16px;
+  border-radius: 8px;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, var(--c-primary), var(--c-mint));
+  background: var(--brand-teal);
 }
 
 .route-body h3 {
@@ -300,7 +289,7 @@ const registerSteps = [
 .apply-band {
   padding: 46px 0;
   color: #fff;
-  background: linear-gradient(120deg, var(--c-primary-dark), var(--c-primary-deep) 55%, var(--c-mint) 130%);
+  background: var(--nav-bg);
 }
 
 .apply-band-inner {

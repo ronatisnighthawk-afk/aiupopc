@@ -3,6 +3,7 @@
     <div class="job-main">
       <div class="job-title-row">
         <h3>{{ job.title }}</h3>
+        <ContentSampleBadge :text="[job.title, job.tags, job.company].filter(Boolean).join(' ')" />
         <span class="job-salary">{{ job.salary || '面议' }}</span>
       </div>
       <div class="job-tags">
@@ -26,6 +27,7 @@
 
 <script setup lang="ts">
 import type { JobItem } from '@/api/portal';
+import ContentSampleBadge from '@/components/ContentSampleBadge.vue';
 import { jobTypes, studentTracks, labelOf, splitTags } from '@/constants/dicts';
 import { formatDate } from '@/utils/format';
 
@@ -35,14 +37,16 @@ defineProps<{ job: JobItem }>();
 <style scoped>
 .mini-tag--track {
   color: var(--c-mint-deep);
-  background: #e9f7f4;
+  background: var(--teal-soft);
 }
 
 .job-card {
   display: flex;
   align-items: center;
   gap: 24px;
-  padding: 18px 22px;
+  padding: 22px 24px;
+  border-radius: 6px;
+  background: #fff;
 }
 
 .job-main {
@@ -53,16 +57,15 @@ defineProps<{ job: JobItem }>();
 .job-title-row {
   display: flex;
   align-items: baseline;
-  gap: 16px;
+  gap: 10px 14px;
+  flex-wrap: wrap;
 }
 
 .job-title-row h3 {
   margin: 0;
   min-width: 0;
-  font-size: 17px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 16px;
+  overflow-wrap: anywhere;
 }
 
 .job-card:hover h3 {
@@ -72,8 +75,10 @@ defineProps<{ job: JobItem }>();
 .job-salary {
   flex-shrink: 0;
   font-size: 16px;
-  font-weight: 700;
-  color: var(--c-primary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--portal-text);
+  margin-left: auto;
 }
 
 .job-tags {
@@ -85,22 +90,20 @@ defineProps<{ job: JobItem }>();
 }
 
 .job-side {
-  width: 220px;
+  width: 165px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
   text-align: right;
-  font-size: 13px;
+  font-size: 11px;
 }
 
 .job-side b {
   max-width: 100%;
-  font-size: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 12px;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 640px) {
@@ -109,6 +112,9 @@ defineProps<{ job: JobItem }>();
     align-items: stretch;
     gap: 10px;
   }
+
+  .job-title-row { flex-wrap: wrap; gap: 8px; }
+  .job-salary { margin-left: 0; }
 
   .job-side {
     width: auto;

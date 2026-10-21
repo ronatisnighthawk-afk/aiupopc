@@ -237,29 +237,17 @@ onMounted(loadMine);
   margin-top: 26px;
 }
 
-.hero-btn {
-  border: none;
-  font-weight: 600;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
+.hero-btn { color: #fff; border: 1px solid var(--primary); background: var(--primary); font-weight: 500; }
 
-.hero-btn--ghost {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-}
+.hero-btn--ghost { color: var(--portal-text); background: #fff; border: 1px solid var(--control-border); }
 
-.hero-btn--ghost:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.26);
-}
+.hero-btn--ghost:hover { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); }
 
 .status-card {
   position: relative;
-  margin-top: -40px;
+  margin-top: -24px;
   padding: 20px 24px;
-  box-shadow: var(--portal-shadow);
+  box-shadow: none;
 }
 
 .status-main {
@@ -302,10 +290,10 @@ onMounted(loadMine);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  border-radius: 14px;
+  border-radius: 8px;
   font-size: 23px;
   color: var(--c-primary-deep);
-  background: #eaf1ff;
+  background: var(--primary-soft);
 }
 
 .trait-card h3,
@@ -359,7 +347,7 @@ onMounted(loadMine);
 .benefit-card .trait-icon {
   margin-bottom: 0;
   color: var(--c-mint-deep);
-  background: #e6f7f3;
+  background: var(--teal-soft);
 }
 
 .mode-card ul {
@@ -398,9 +386,9 @@ onMounted(loadMine);
   place-items: center;
   margin-bottom: 12px;
   border-radius: 50%;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, var(--c-primary-deep), var(--c-mint));
+  background: var(--brand-teal);
 }
 
 .flow b {
@@ -437,7 +425,7 @@ onMounted(loadMine);
 .apply-band {
   padding: 46px 0;
   color: #fff;
-  background: linear-gradient(120deg, var(--c-primary-dark), var(--c-primary-deep) 55%, var(--c-mint) 130%);
+  background: var(--nav-bg);
 }
 
 .apply-band-inner {
@@ -475,4 +463,6 @@ onMounted(loadMine);
     align-items: flex-start;
   }
 }
+
+@media (max-width: 640px) { .flow { grid-template-columns: minmax(0, 1fr); } }
 </style>

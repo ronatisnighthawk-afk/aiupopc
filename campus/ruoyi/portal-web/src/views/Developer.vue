@@ -148,9 +148,9 @@ const copy = async (text: string) => {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  margin-top: -44px;
+  margin-top: -24px;
   padding: 20px 26px;
-  box-shadow: var(--portal-shadow);
+  box-shadow: none;
 }
 
 .dev-endpoint-main {
@@ -203,9 +203,9 @@ const copy = async (text: string) => {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
-  background: linear-gradient(135deg, var(--c-mint), var(--c-mint-deep));
+  background: var(--brand-teal);
 }
 
 .dev-steps b {
@@ -248,7 +248,7 @@ const copy = async (text: string) => {
 
 .dev-tabs button.active {
   color: var(--c-primary);
-  background: #eaf1ff;
+  background: var(--primary-soft);
   font-weight: 600;
 }
 

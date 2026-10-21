@@ -1,5 +1,5 @@
 <template>
-  <div class="card card--lift model-card" @click="emit('detail', model)">
+  <div class="card card--lift model-card" role="button" tabindex="0" :aria-label="`查看 ${model.displayName || model.modelName} 详情`" @click="emit('detail', model)" @keydown.enter="emit('detail', model)" @keydown.space.prevent="emit('detail', model)">
     <div class="model-top">
       <img v-if="isImage(model.icon)" :src="model.icon" class="model-icon" alt="" />
       <div v-else class="model-icon model-icon--text" :style="{ background: colorOf(model.vendor || model.modelName) }">
@@ -62,7 +62,7 @@ const emit = defineEmits<{ (e: 'detail', model: ModelItem): void }>();
 .model-icon {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 8px;
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -72,7 +72,7 @@ const emit = defineEmits<{ (e: 'detail', model: ModelItem): void }>();
   place-items: center;
   color: #fff;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .model-title {
@@ -103,13 +103,13 @@ const emit = defineEmits<{ (e: 'detail', model: ModelItem): void }>();
 }
 
 .tag--type {
-  background: #e8f0ff;
+  background: var(--primary-soft);
   color: var(--c-mint);
 }
 
 .tag--plain {
   background: #f1f5f9;
-  color: #475569;
+  color: var(--portal-text-2);
 }
 
 .model-desc {
@@ -134,7 +134,7 @@ const emit = defineEmits<{ (e: 'detail', model: ModelItem): void }>();
 .model-price {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px dashed var(--portal-border);
+  border-top: 1px solid var(--portal-border);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;

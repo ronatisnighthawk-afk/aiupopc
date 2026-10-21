@@ -17,8 +17,8 @@
 
     <div class="agent-foot">
       <span class="muted">{{ agent.viewCount || 0 }} 次体验</span>
-      <el-button v-if="agent.appUrl" type="primary" size="small" round @click="emit('open', agent)">立即体验</el-button>
-      <el-button v-else size="small" round disabled>即将上线</el-button>
+      <el-button v-if="agent.appUrl" type="primary" size="small" @click="emit('open', agent)">立即体验</el-button>
+      <el-button v-else size="small" disabled>即将上线</el-button>
     </div>
   </div>
 </template>
@@ -50,7 +50,7 @@ const emit = defineEmits<{ (e: 'open', agent: AgentItem): void }>();
 .agent-icon {
   width: 52px;
   height: 52px;
-  border-radius: 14px;
+  border-radius: 8px;
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -59,7 +59,7 @@ const emit = defineEmits<{ (e: 'open', agent: AgentItem): void }>();
   display: grid;
   place-items: center;
   font-size: 28px;
-  background: #f4f8ff;
+  background: var(--surface-subtle);
 }
 
 .agent-title {
@@ -101,7 +101,7 @@ const emit = defineEmits<{ (e: 'open', agent: AgentItem): void }>();
 .agent-foot {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px dashed var(--portal-border);
+  border-top: 1px solid var(--portal-border);
   display: flex;
   align-items: center;
   justify-content: space-between;

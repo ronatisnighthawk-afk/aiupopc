@@ -132,7 +132,7 @@ onMounted(load);
   border-radius: 4px;
   font-size: 12px;
   color: #fff;
-  background: #ef4444;
+  background: var(--danger);
   flex-shrink: 0;
 }
 

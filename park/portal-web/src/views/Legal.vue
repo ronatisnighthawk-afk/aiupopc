@@ -89,7 +89,7 @@ const LegalRow = defineComponent({
 
 .legal-tabs a {
   padding: 8px 20px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: 15px;
   color: var(--portal-text-2);
   background: #fff;
@@ -108,7 +108,7 @@ const LegalRow = defineComponent({
   padding: 36px 44px;
   border-radius: var(--portal-radius);
   background: var(--portal-card);
-  box-shadow: var(--portal-shadow);
+  box-shadow: none;
   color: var(--portal-text-2);
   font-size: 15px;
   line-height: 1.9;

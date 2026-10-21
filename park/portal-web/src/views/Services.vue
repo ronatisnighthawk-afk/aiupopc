@@ -1,9 +1,9 @@
 <template>
   <div>
     <PageHero
-      kicker="一站受理 · 专业服务商承接 · 进度可查"
+      kicker="把琐事交给社区，把时间留给手艺"
       title="服务大厅"
-      desc="开办、财税、法务、知识产权、融资、空间、算力与人才，入驻 OPC 的非核心事务都可以在这里一键申请，由社区遴选的服务商承接。"
+      desc="从开办公司到日常经营，按需要选择服务、提交申请，再到个人中心查看办理进度。"
     >
       <div class="hero-actions">
         <el-button size="large" class="hero-btn" @click="router.push('/user?tab=coop')">查看我的服务申请</el-button>
@@ -12,8 +12,8 @@
 
     <section class="section">
       <div class="container">
-        <SectionTitle seal="服" title="服务目录" desc="选择需要的服务，提交后运营人员 1 个工作日内联系你" />
-        <div class="grid grid-4">
+        <SectionTitle seal="服" title="你需要哪一种支持？" desc="选择服务、说明需求，由社区协助对接。" />
+        <div class="service-directory">
           <div v-for="item in site.services" :key="item.value" class="card card--lift service-card">
             <span class="service-icon"><XaIcon :name="item.icon" /></span>
             <h3>{{ item.title }}</h3>
@@ -26,7 +26,7 @@
 
     <section class="section section--white">
       <div class="container">
-        <SectionTitle seal="流" title="服务流程" desc="线上受理、线下办结，每一步都有记录" center />
+        <SectionTitle seal="流" title="从申请到办结，进度有处可查" desc="线上说明需求，按约对接办理。" />
         <ol class="flow">
           <li v-for="(step, index) in flow" :key="step.title">
             <span class="flow-no">{{ index + 1 }}</span>
@@ -105,46 +105,50 @@ onMounted(() => {
   margin-top: 24px;
 }
 
-.hero-btn {
-  border: none;
-  font-weight: 600;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
+.hero-btn { color: #fff; border: 1px solid var(--primary); background: var(--primary); font-weight: 500; }
 
 .service-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 24px 22px;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  padding: 28px 0;
+  border: 0;
+  border-top: 1px solid var(--portal-border);
+  background: transparent;
+  border-radius: 0;
 }
 
+.service-directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }
+
 .service-icon {
-  width: 52px;
-  height: 52px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
-  border-radius: 14px;
-  font-size: 26px;
-  color: var(--c-primary-deep);
-  background: #eaf1ff;
+  grid-row: 1 / 3;
+  font-size: 27px;
+  color: var(--brand-teal);
 }
 
 .service-card h3 {
-  margin: 6px 0 0;
-  font-size: 18px;
+  margin: 0;
+  font-size: 17px;
+  align-self: center;
 }
 
 .service-card p {
-  flex: 1;
+  grid-column: 2;
   margin: 0;
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--portal-text-2);
 }
 
 .service-card .el-button {
-  align-self: flex-start;
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  padding-inline: 12px;
 }
 
 .flow {
@@ -158,9 +162,8 @@ onMounted(() => {
 
 .flow li {
   position: relative;
-  padding: 22px;
-  border-radius: var(--portal-radius);
-  background: var(--c-soft);
+  padding: 20px 0;
+  border-top: 1px solid var(--portal-border);
 }
 
 .flow-no {
@@ -169,10 +172,10 @@ onMounted(() => {
   display: grid;
   place-items: center;
   margin-bottom: 12px;
-  border-radius: 50%;
-  font-weight: 700;
-  color: #fff;
-  background: linear-gradient(135deg, var(--c-primary-deep), var(--c-mint));
+  border-radius: 6px;
+  font-weight: 600;
+  color: var(--brand-teal);
+  background: var(--teal-soft);
 }
 
 .flow b {
@@ -192,8 +195,7 @@ onMounted(() => {
   gap: 32px;
   padding: 32px 36px;
   border-radius: var(--portal-radius);
-  background: linear-gradient(110deg, #eef4ff, #fff 70%);
-  border: 1px solid var(--portal-border);
+  background: var(--teal-soft);
 }
 
 .provider h2 {
@@ -209,6 +211,7 @@ onMounted(() => {
 }
 
 @media (max-width: 860px) {
+  .service-directory { grid-template-columns: minmax(0, 1fr); }
   .flow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -219,4 +222,6 @@ onMounted(() => {
     padding: 24px 20px;
   }
 }
+
+@media (max-width: 640px) { .service-card { grid-template-columns: 32px minmax(0, 1fr); gap: 8px 12px; padding-block: 22px; } .service-icon { width: 32px; height: 32px; font-size: 24px; } .service-card .el-button { grid-column: 2; grid-row: 3; justify-self: start; margin-top: 4px; } .flow { gap: 12px; } .flow li { padding-top: 16px; } .flow p { font-size: 12px; } }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHero :kicker="config.kicker" :title="config.title" :desc="config.desc">
+    <PageHero :kicker="config.kicker" :title="channel === 'cases' ? '社区案例' : config.title" :desc="channel === 'cases' ? (site.demoNotice ? '以下案例为示例数据，用于了解平台内容，不代表实际交付成果。' : '浏览社区发布的案例与作品，了解项目与成长方向。') : config.desc">
       <div v-if="config.action" class="hero-actions">
         <el-button size="large" class="hero-btn" @click="openApply()">{{ config.action.label }}</el-button>
       </div>
@@ -50,6 +50,7 @@
               </div>
               <p>{{ item.summary }}</p>
               <div class="muted news-foot">
+                <span v-if="site.demoNotice && channel === 'cases'" class="case-sample">示例案例</span>
                 <span>{{ formatDate(item.publishTime) }}</span>
                 <span v-if="item.source">{{ item.source }}</span>
                 <span>{{ item.viewCount || 0 }} 次浏览</span>
@@ -113,6 +114,7 @@ import PageHero from '@/components/PageHero.vue';
 import ServiceApplyDialog from '@/components/ServiceApplyDialog.vue';
 import WorkCard from '@/components/WorkCard.vue';
 import { useLoginGate } from '@/composables/useLoginGate';
+import { site } from '@/config/site';
 import { labelOf, newsCategories } from '@/constants/dicts';
 import { formatDate } from '@/utils/format';
 
@@ -260,12 +262,7 @@ watch(
   margin-top: 24px;
 }
 
-.hero-btn {
-  border: none;
-  font-weight: 600;
-  color: var(--c-primary-deep);
-  background: #fff;
-}
+.hero-btn { color: #fff; border: 1px solid var(--primary); background: var(--primary); font-weight: 500; }
 
 .camp {
   padding-top: 32px;
@@ -290,7 +287,7 @@ watch(
 .stage-no {
   font-family: var(--portal-display);
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--c-primary);
   opacity: 0.4;
 }
@@ -330,7 +327,7 @@ watch(
   flex-direction: column;
   gap: 12px;
   padding: 22px;
-  background: linear-gradient(160deg, #f2f7ff, #fff 70%);
+  background: var(--surface-subtle);
 }
 
 .aside-card h3 {
@@ -395,7 +392,7 @@ watch(
   border-radius: 4px;
   font-size: 12px;
   color: #fff;
-  background: #ef4444;
+  background: var(--danger);
   flex-shrink: 0;
 }
 

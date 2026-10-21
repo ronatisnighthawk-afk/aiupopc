@@ -10,6 +10,7 @@
         <span class="muted">{{ work.viewCount || 0 }} 次浏览</span>
       </div>
       <div class="work-tags">
+        <span v-if="site.demoNotice" class="work-sample">示例作品</span>
         <span v-if="work.track" class="mini-tag mini-tag--track">{{ labelOf(trackOptions, work.track) }}</span>
         <span v-for="tag in splitTags(work.tags || '').slice(0, 2)" :key="tag" class="mini-tag">{{ tag }}</span>
       </div>
@@ -19,6 +20,7 @@
 
 <script setup lang="ts">
 import type { WorkItem } from '@/api/portal';
+import { site } from '@/config/site';
 import WorkCover from '@/components/WorkCover.vue';
 import { labelOf, splitTags, trackOptions } from '@/constants/dicts';
 
@@ -31,13 +33,15 @@ defineProps<{ work: WorkItem }>();
   flex-direction: column;
   overflow: hidden;
   padding: 0;
+  background: #fffdf9;
+  border-radius: 8px;
 }
 
 .work-body {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 14px 14px;
+  padding: 16px 18px 18px;
 }
 
 .work-meta {
@@ -49,12 +53,16 @@ defineProps<{ work: WorkItem }>();
 }
 
 .work-author {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   font-weight: 600;
   color: var(--portal-text);
 }
+
+.work-sample { color: #88533f; font-size: 10px; padding-top: 2px; }
 
 .verified {
   width: 16px;
@@ -77,6 +85,6 @@ defineProps<{ work: WorkItem }>();
 
 .mini-tag--track {
   color: var(--c-mint-deep);
-  background: #e9f7f4;
+  background: var(--teal-soft);
 }
 </style>

@@ -1,34 +1,34 @@
 <template>
   <div class="auth-page">
     <div class="auth-side">
-      <router-link to="/" class="auth-brand"><img :src="logo" :alt="site.name" /></router-link>
+      <router-link to="/" class="auth-brand"><img :src="logo" alt="" /><span>{{ site.name }}</span></router-link>
       <h2>注册账号<br />开启 AI 时代的创业之路</h2>
       <ul>
         <li>免费注册，加入 {{ site.name }}</li>
         <li>申请入驻、承接需求、办理服务，进度随时可查</li>
         <li>获取 API Key，调用模型广场的全部大模型</li>
       </ul>
-      <XaSkyline class="auth-skyline" :sun="false" :birds="false" :hills="false" />
     </div>
 
     <div class="auth-main">
       <div class="auth-card">
+        <router-link to="/" class="auth-mobile-brand"><img :src="logo" alt="" /><span>{{ site.name }}</span></router-link>
         <h1>注册</h1>
         <p class="muted">创建一个新账号</p>
-        <el-form ref="formRef" :model="form" :rules="rules" size="large" @keyup.enter="submit">
-          <el-form-item prop="username">
+        <el-form ref="formRef" :model="form" :rules="rules" label-position="top" size="large" @keyup.enter="submit">
+          <el-form-item prop="username" label="账号">
             <el-input v-model="form.username" placeholder="账号（2-30 个字符）" autocomplete="username" />
           </el-form-item>
-          <el-form-item prop="password">
+          <el-form-item prop="password" label="密码">
             <el-input v-model="form.password" type="password" placeholder="密码（5-30 个字符）" show-password autocomplete="new-password" />
           </el-form-item>
-          <el-form-item prop="confirmPassword">
+          <el-form-item prop="confirmPassword" label="确认密码">
             <el-input v-model="form.confirmPassword" type="password" placeholder="确认密码" show-password autocomplete="new-password" />
           </el-form-item>
-          <el-form-item v-if="captchaEnabled" prop="code">
+          <el-form-item v-if="captchaEnabled" prop="code" label="验证码">
             <div class="captcha-row">
               <el-input v-model="form.code" placeholder="验证码" />
-              <img v-if="captchaImg" :src="captchaImg" class="captcha-img" alt="验证码" title="看不清？点击刷新" @click="loadCaptcha" />
+              <img v-if="captchaImg" :src="captchaImg" class="captcha-img" alt="验证码" title="看不清？点击刷新" @click="loadCaptcha" @keydown.enter="loadCaptcha" @keyup.enter.stop @keydown.space.prevent="loadCaptcha" role="button" tabindex="0" aria-label="刷新验证码" />
             </div>
           </el-form-item>
           <div class="auth-agree">
@@ -52,9 +52,9 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
 import { onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { getCaptcha, register } from '@/api/auth';
-import logo from '@/assets/logo.svg';
-import XaSkyline from '@/components/XaSkyline.vue';
 import { site } from '@/config/site';
+
+const logo = '/brand-symbol.svg';
 
 const route = useRoute();
 const router = useRouter();
