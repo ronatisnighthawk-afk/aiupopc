@@ -12,6 +12,7 @@
           </div>
           <router-link to="/student-verify" class="verify-entry">学生认证 <span>了解认证与 AI 额度</span><span aria-hidden="true">→</span></router-link>
           <p class="creator-definition">OPC 是 One Person Company，一人公司。<br />先学会创作，再把自己的能力放进更大的可能。</p>
+          <div class="creator-partners"><span>生态合作伙伴</span><img src="/partners/partner-alibaba.png" alt="Alibaba" /><img src="/partners/partner-qingcheng.png" alt="阿里巴巴青橙计划" /><img src="/partners/partner-tmall-campus.png" alt="天猫校园" /><img src="/partners/partner-qwen-office.png" alt="千问办公" /></div>
         </div>
         <figure class="creator-image">
           <img src="/campus-creator-scene.webp" width="1448" height="1086" alt="年轻创作者在工作台前讨论设计稿的概念场景" fetchpriority="high" />
@@ -74,10 +75,10 @@
 
     <section class="community-section base-section">
       <div class="container">
-        <div class="community-heading"><div><p class="section-kicker">生态合作</p><h2>天猫校园 OPC 创业实践基地</h2></div><router-link to="/about" class="more-link">了解社区 ↗</router-link></div>
+        <div class="community-heading"><div><p class="section-kicker">生态合作</p><h2>天猫校园 OPC 创业实践基地</h2><div class="base-logos"><img src="/partners/partner-alibaba.png" alt="Alibaba" /><img src="/partners/partner-qingcheng.png" alt="阿里巴巴青橙计划" /><img src="/partners/partner-tmall-campus.png" alt="天猫校园" /><img src="/partners/partner-qwen-office.png" alt="千问办公" /></div></div><router-link to="/about" class="more-link">了解社区 ↗</router-link></div>
         <div class="base-grid">
           <article><span>01</span><h3>基地带来什么</h3><p>阿里巴巴·青橙计划「天猫校园 OPC 创业实践基地」，2026 年 10 月签署合作协议：AI 导师与集中培训、1000+ 高校真实业务场景、AI 工具与算力链接、实践认定与证明。</p></article>
-          <article><span>02</span><h3>社区提供什么</h3><p>学生认证与 AI 额度、任务广场与作品集、AIGC 创作台。线上线下一起，把创业实践真正跑起来。</p></article>
+          <article><span>02</span><h3>社区提供什么</h3><p>学生认证与 AI 额度、任务广场与作品集、AIGC 创作台，并接入阿里云千问办公等 AI 工具。线上线下一起，把创业实践真正跑起来。</p></article>
           <article><span>03</span><h3>怎么参与</h3><p>完成学生认证，领取额度做出第一件作品；基地的集中培训、实训营与大赛会在「政策与社区动态」发布。</p></article>
         </div>
       </div>
@@ -338,7 +339,12 @@ onMounted(() => { void loadHome(); void loadWorks(); });
   .join-inner h2 { font-size: 24px; }
 }
 @media (max-width: 360px) { .creator-copy h1 { font-size: 32px; } .creator-image > img { height: 245px; } }
-.base-section { padding-top: 0; }
+.base-section { padding: 48px 0; background: #f3f7fb; }
+.base-logos { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; margin-top: 14px; }
+.base-logos img { display: block; height: 26px; width: auto; }
+.creator-partners { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 20px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+.creator-partners > span { font-size: 11px; letter-spacing: 1px; color: var(--text-muted); }
+.creator-partners img { display: block; height: 22px; width: auto; }
 .base-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .base-grid article { padding: 24px; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
 .base-grid article > span { font-size: 12px; letter-spacing: 1px; color: var(--primary); }
