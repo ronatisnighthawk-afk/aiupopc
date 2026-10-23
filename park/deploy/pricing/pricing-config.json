@@ -1,0 +1,15 @@
+{
+ "_说明": "Token 超市自动定价配置（auto_pricing.py 读取）。discount = 官方价的折扣；model_discount 可给单个模型另设折扣；listing = 各渠道 ID 要上架的模型，定好价后自动加进渠道（只加不删）；sources = 渠道类型对应的官方价来源（17 阿里百炼，43 DeepSeek）；max_change = 最低档单价单次变化超过这个比例先挂起。qwen3.7-plus 等百炼账号关掉「仅使用免费额度」后再加进 listing。",
+ "discount": 0.8,
+ "model_discount": {},
+ "max_change": 0.5,
+ "sources": {"17": "bailian", "43": "deepseek"},
+ "bailian_region": "华北2（北京）",
+ "min_models": {"bailian": 100, "deepseek": 2},
+ "listing": {
+  "1": ["deepseek-flash", "deepseek-v4-pro"],
+  "2": ["qwen3.8-max-0902", "qwen3.8-flash", "qwen3.8-max", "qwen3-coder-flash", "kimi-k2.7-code",
+        "qwen3-vl-plus", "qwen3.5-ocr", "qwen3.8-omni-flash", "qwen3.7-text-embedding", "qwen3.7-text-rerank",
+        "qwen-image-3.0", "qwen-image-3.0-pro", "wan2.7-image"]
+ }
+}

@@ -61,7 +61,7 @@ public class PortalModelServiceImpl implements IPortalModelService {
     private static final Pattern IMAGE = Pattern.compile("seedream|image|flux|dall-e|imagen|sdxl|midjourney");
     private static final Pattern EMBEDDING = Pattern.compile("embed|bge|rerank");
     private static final Pattern AUDIO = Pattern.compile("tts|asr|whisper|audio|speech");
-    private static final Pattern MULTIMODAL = Pattern.compile("-vl|vision|omni|4o");
+    private static final Pattern MULTIMODAL = Pattern.compile("-vl|vision|omni|ocr|4o");
 
     /**
      * 表达式计价的第一档：tier("档位名", p * 输入单价 + c * 输出单价 + ...)，单价为美元/百万 tokens。
@@ -281,11 +281,12 @@ public class PortalModelServiceImpl implements IPortalModelService {
      */
     static String guessModelType(String modelName) {
         String name = modelName.toLowerCase(Locale.ROOT);
-        if (VIDEO.matcher(name).find()) {
-            return "4";
-        }
+        // 先判图片：万相系列图片模型（wan2.7-image）也带 wan2
         if (IMAGE.matcher(name).find()) {
             return "3";
+        }
+        if (VIDEO.matcher(name).find()) {
+            return "4";
         }
         if (EMBEDDING.matcher(name).find()) {
             return "6";

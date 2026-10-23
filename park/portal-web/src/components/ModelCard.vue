@@ -27,7 +27,7 @@
       <template v-if="model.inputPrice != null">
         <span>输入 <b>{{ formatPrice(model.inputPrice) }}</b></span>
         <span v-if="model.outputPrice != null">输出 <b>{{ formatPrice(model.outputPrice) }}</b></span>
-        <span class="muted">{{ model.priceUnit }}</span>
+        <span class="muted" :title="tiered ? model.priceNote : undefined">{{ model.priceUnit }}<template v-if="tiered"> 起（阶梯价）</template></span>
       </template>
       <span v-else class="muted">{{ model.priceNote || '价格以控制台为准' }}</span>
     </div>
@@ -35,12 +35,15 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { ModelItem } from '@/api/portal';
 import { labelOf, modelTypes, splitTags } from '@/constants/dicts';
 import { colorOf, formatPrice, initialOf, isImage } from '@/utils/format';
 
-defineProps<{ model: ModelItem }>();
+const props = defineProps<{ model: ModelItem }>();
 const emit = defineEmits<{ (e: 'detail', model: ModelItem): void }>();
+/** 按输入长度或时段分档计价：卡片上显示的是最低档单价 */
+const tiered = computed(() => (props.model.priceNote || '').startsWith('阶梯计价'));
 </script>
 
 <style scoped>

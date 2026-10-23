@@ -74,7 +74,8 @@
           <template v-if="current.inputPrice != null">
             输入 <b>{{ formatPrice(current.inputPrice) }}</b>
             <template v-if="current.outputPrice != null">，输出 <b>{{ formatPrice(current.outputPrice) }}</b></template>
-            <span class="muted">（{{ current.priceUnit }}）</span>
+            <span class="muted">（{{ current.priceUnit }}<template v-if="(current.priceNote || '').startsWith('阶梯计价')"> 起</template>）</span>
+            <div v-if="(current.priceNote || '').startsWith('阶梯计价')" class="muted">{{ current.priceNote }}</div>
           </template>
           <span v-else class="muted">{{ current.priceNote || '价格以控制台为准' }}</span>
         </div>
