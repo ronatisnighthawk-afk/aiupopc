@@ -1,0 +1,226 @@
+{
+ "deepseek-flash": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.0588235294,
+  "CompletionRatio": 4.0,
+  "CacheRatio": 0.02,
+  "CreateCacheRatio": 1
+ },
+ "glm-5.3-flash": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.0470588235,
+  "CompletionRatio": 3.5,
+  "CacheRatio": 0.2875,
+  "CreateCacheRatio": 1
+ },
+ "glm-5.2": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.4705882353,
+  "CompletionRatio": 3.5,
+  "CacheRatio": 0.25,
+  "CreateCacheRatio": 1
+ },
+ "qwen3.8-flash": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.0470588235,
+  "CompletionRatio": 3.375,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1.25
+ },
+ "deepseek-v4-pro": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.2647058824,
+  "CompletionRatio": 3.0,
+  "CacheRatio": 0.033333,
+  "CreateCacheRatio": 1
+ },
+ "glm-5.3": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.4705882353,
+  "CompletionRatio": 3.5,
+  "CacheRatio": 0.25,
+  "CreateCacheRatio": 1
+ },
+ "qwen3.6-flash": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.0705882353,
+  "CompletionRatio": 6.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1.25
+ },
+ "kimi-k2.7-code": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.3823529412,
+  "CompletionRatio": 4.153846,
+  "CacheRatio": 0.2,
+  "CreateCacheRatio": 1
+ },
+ "kimi-k3": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 1.1764705882,
+  "CompletionRatio": 5.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1
+ },
+ "qwen3.7-text-embedding": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.0317176471,
+  "CompletionRatio": 1,
+  "CacheRatio": 1,
+  "CreateCacheRatio": 1
+ },
+ "mimo-v2.6-flash": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.0588235294,
+  "CompletionRatio": 2.0,
+  "CacheRatio": 0.02,
+  "CreateCacheRatio": 1.0
+ },
+ "qwen3.7-plus": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.1176470588,
+  "CompletionRatio": 4.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1.25
+ },
+ "glm-5.1": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.3529411765,
+  "CompletionRatio": 4.0,
+  "CacheRatio": 0.216667,
+  "CreateCacheRatio": 1
+ },
+ "qwen3.8-max": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.7058823529,
+  "CompletionRatio": 3.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1.25
+ },
+ "mimo-v2.6-pro": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.1764705882,
+  "CompletionRatio": 2.0,
+  "CacheRatio": 0.008333,
+  "CreateCacheRatio": 1.0
+ },
+ "kimi-k2.6": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.3823529412,
+  "CompletionRatio": 4.153846,
+  "CacheRatio": 0.169231,
+  "CreateCacheRatio": 1
+ },
+ "qwen3.7-max": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.7058823529,
+  "CompletionRatio": 3.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1.25
+ },
+ "qwen3.6-plus": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.1176470588,
+  "CompletionRatio": 6.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1.25
+ },
+ "MiniMax-M3": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.2470588235,
+  "CompletionRatio": 4.0,
+  "CacheRatio": 0.2,
+  "CreateCacheRatio": 1.25
+ },
+ "kimi-k2.5": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.3823529412,
+  "CompletionRatio": 4.153846,
+  "CacheRatio": 0.169231,
+  "CreateCacheRatio": 1
+ },
+ "glm-5": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.2352941176,
+  "CompletionRatio": 4.5,
+  "CacheRatio": 0.25,
+  "CreateCacheRatio": 1
+ },
+ "glm-4.7": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.1764705882,
+  "CompletionRatio": 4.666667,
+  "CacheRatio": 0.2,
+  "CreateCacheRatio": 1
+ },
+ "MiniMax-M2.7": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.1235294118,
+  "CompletionRatio": 4.0,
+  "CacheRatio": 0.2,
+  "CreateCacheRatio": 1.25
+ },
+ "qwen3.8-max-preview": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.7058823529,
+  "CompletionRatio": 3.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1.25
+ },
+ "MiniMax-M2.7-highspeed": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.2470588235,
+  "CompletionRatio": 4.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 0.625
+ },
+ "kimi-for-coding": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.3823529412,
+  "CompletionRatio": 4.153846,
+  "CacheRatio": 0.2,
+  "CreateCacheRatio": 1
+ },
+ "MiniMax-M2.5": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.1235294118,
+  "CompletionRatio": 4.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1.25
+ },
+ "mimo-v2.5-pro": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.1764705882,
+  "CompletionRatio": 2.0,
+  "CacheRatio": 0.008333,
+  "CreateCacheRatio": 1.0
+ },
+ "mimo-v2.5": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.0588235294,
+  "CompletionRatio": 2.0,
+  "CacheRatio": 0.02,
+  "CreateCacheRatio": 1.0
+ },
+ "MiniMax-M2.5-highspeed": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.2470588235,
+  "CompletionRatio": 4.0,
+  "CacheRatio": 0.05,
+  "CreateCacheRatio": 0.625
+ },
+ "kimi-for-coding-highspeed": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.7647058824,
+  "CompletionRatio": 4.153846,
+  "CacheRatio": 0.2,
+  "CreateCacheRatio": 1.25
+ },
+ "qwen3.8-max-0902": {
+  "billing_setting.billing_mode": "ratio",
+  "ModelRatio": 0.7058823529,
+  "CompletionRatio": 3.0,
+  "CacheRatio": 0.1,
+  "CreateCacheRatio": 1.25
+ }
+}
