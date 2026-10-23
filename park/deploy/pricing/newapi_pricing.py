@@ -63,6 +63,33 @@ def main():
     elif cmd == "apply":
         target = json.load(open(sys.argv[2], encoding="utf-8"))
         print("patched", patch(target, current(list(target))), "models")
+    elif cmd == "channels":
+        # channel overview without credentials
+        data = call("GET", "/api/channel/?p=1&page_size=100")
+        items = data.get("items", data) if isinstance(data, dict) else data
+        for c in items:
+            print(json.dumps({k: c.get(k) for k in ("id", "name", "type", "status", "base_url", "group",
+                                                    "models", "model_mapping", "tag", "priority")},
+                             ensure_ascii=False))
+    elif cmd == "upstream":
+        # model ids the upstream of a channel offers (GET /v1/models through the channel)
+        data = call("GET", f"/api/channel/fetch_models/{sys.argv[2]}")
+        names = sorted(data if isinstance(data, list) else data.get("models", []))
+        print(len(names), "upstream models")
+        print("\n".join(names))
+    elif cmd == "test":
+        # one tiny request through the channel: test <channel_id> <model>
+        q = urllib.parse.urlencode({"model": sys.argv[3]})
+        req = urllib.request.Request(f"{BASE}/api/channel/test/{sys.argv[2]}?{q}",
+                                     headers={"Authorization": "Bearer " + token(), "New-Api-User": "1",
+                                              "User-Agent": "aiupopc-pricing"})
+        with urllib.request.urlopen(req, timeout=90) as r:
+            d = json.load(r)
+        print(sys.argv[3], "OK" if d.get("success") else "FAIL", d.get("time", ""), (d.get("message") or "")[:200])
+    elif cmd == "set-channel":
+        # set-channel <channel_id> '<json fields>'  e.g. '{"models": "a,b", "priority": 1}'
+        call("PUT", "/api/channel/", {"id": int(sys.argv[2]), **json.loads(sys.argv[3])})
+        print("channel", sys.argv[2], "updated")
     elif cmd == "restore":
         backup = json.load(open(sys.argv[2], encoding="utf-8"))
         target = {e["model_name"]: e.get("configured") or {} for e in backup.get("entries", [])}
