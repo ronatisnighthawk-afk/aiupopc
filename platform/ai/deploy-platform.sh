@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # 部署公共 AI 平台：前台 ai.aiupopc.cn + 运营后台 ai-ops.aiupopc.cn，独立的后端、数据库、账号与密钥（/opt/aiupopc-platform）。
-# 园区版、校园版只在门户上区分：AI 办公的产品、咨询线索、推广渠道和兑换码都由这里统一管理，两版门户经平台内部接口调用；
+# 园区版、校园版只在门户上区分：AI 办公的产品、咨询线索、推广渠道和兑换码，以及模型、智能体、算力目录和算力申请都由这里统一管理，
+# 两版门户的目录浏览由门户 nginx 直接转到平台，需要登录的提交经平台内部接口调用；
 # 同属平台层的 Token 超市在 /opt/aiupopc-platform/newapi（deploy-token.sh 部署，管理令牌也由它生成），AIGC 在 /opt/aiupopc-platform/aigc。
 # 先部署平台，再部署园区版、校园版（两版的部署脚本要读这里生成的调用密钥）。
 # 代码与园区版同源。本地在仓库根目录打包：
 #   tar -czf platform-src.tgz --exclude=node_modules --exclude=target --exclude=dist --exclude=dist-platform --exclude=.git \
 #     -C portal/park RuoYi-Vue-Plus plus-ui portal-web server.Dockerfile web.Dockerfile \
 #     -C ../../platform/ai compose.yaml platform.Dockerfile portal-nginx.conf admin-nginx.conf platform-init.sql \
-#       office-products-aliyun.sql model-descriptions.sql
+#       office-products-aliyun.sql model-descriptions.sql platform-capabilities.sql
 # 传到服务器 /tmp/platform-src.tgz，本脚本和两个 e2e 测试放 /opt/aiupopc-platform/，然后：
 #   bash /opt/aiupopc-platform/deploy-platform.sh [要构建的服务...]
 #   不带参数构建全部（platform-server platform-admin platform-portal）；例如只改了前台：deploy-platform.sh platform-portal
@@ -168,9 +169,12 @@ log "[5] 数据库（首次启动会导入表结构、产品目录与平台菜�
 docker compose up -d platform-mysql platform-redis
 wait_healthy platform-mysql
 wait_healthy platform-redis
-# 与园区版、校园版共用的 AI 办公与兑换码结构补丁，可重复执行
+# 与园区版、校园版共用的结构补丁（AI 办公与兑换码、算力申请来源），可重复执行
 db < RuoYi-Vue-Plus/script/sql/portal-office.sql
-log "  AI 办公结构补丁已执行"
+db < RuoYi-Vue-Plus/script/sql/portal-capabilities.sql
+# 运营后台显示三站共用的智能体广场、算力超市、算力申请（平台库首次初始化时隐藏过）
+db < platform-capabilities.sql
+log "  结构与菜单补丁已执行"
 
 log "[6] 启动"
 docker compose up -d

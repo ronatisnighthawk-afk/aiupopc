@@ -16,6 +16,7 @@
         <div class="dev-endpoint-actions">
           <el-button @click="copy(site.apiBaseUrl)">复制地址</el-button>
           <el-button type="primary" @click="goKey">获取 API Key</el-button>
+          <a :href="site.tokenConsoleUrl" target="_blank" rel="noopener" class="el-button el-button--primary is-plain">进入模型聚合平台 ↗</a>
         </div>
       </div>
 
@@ -191,8 +192,13 @@ const copy = async (text: string) => {
 
 .dev-endpoint-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   flex-shrink: 0;
+}
+
+.dev-endpoint-actions .el-button + .el-button {
+  margin-left: 0;
 }
 
 .dev-section {

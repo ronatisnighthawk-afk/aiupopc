@@ -38,6 +38,21 @@ public class PortalComputeApplyVo implements Serializable {
 
     private String purpose;
 
+    /**
+     * 来源站点（提交时访问的域名）
+     */
+    private String sourceHost;
+
+    /**
+     * 来源版本（park / edu，空为平台自己的用户）
+     */
+    private String extSource;
+
+    /**
+     * 来源版本里的用户ID
+     */
+    private Long extUserId;
+
     private String status;
 
     private String auditRemark;

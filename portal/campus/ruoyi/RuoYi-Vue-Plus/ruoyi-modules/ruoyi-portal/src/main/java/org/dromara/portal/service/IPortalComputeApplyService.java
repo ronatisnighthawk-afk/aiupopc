@@ -35,9 +35,18 @@ public interface IPortalComputeApplyService {
     Boolean audit(Long applyId, String status, String auditRemark);
 
     /**
-     * 门户用户提交申请
+     * 门户用户提交申请（园区版、校园版转给公共 AI 平台）
      */
     Boolean submit(PortalComputeApplyBo bo);
+
+    /**
+     * 平台收下其他版本门户转来的申请
+     *
+     * @param source     来源版本（park / edu）
+     * @param extUserId  来源版本里的用户ID
+     * @param sourceHost 提交时访问的域名
+     */
+    Boolean submitExternal(String source, Long extUserId, String sourceHost, PortalComputeApplyBo bo);
 
     /**
      * 门户用户查询自己的申请
@@ -45,8 +54,18 @@ public interface IPortalComputeApplyService {
     PageResult<PortalComputeApplyVo> queryMyPage(Long userId, PageQuery pageQuery);
 
     /**
+     * 其他版本门户用户的申请
+     */
+    PageResult<PortalComputeApplyVo> queryExternalPage(String source, Long extUserId, PageQuery pageQuery);
+
+    /**
      * 门户用户取消自己待审核的申请
      */
     Boolean cancel(Long applyId, Long userId);
+
+    /**
+     * 其他版本门户用户取消自己待审核的申请
+     */
+    Boolean cancelExternal(String source, Long extUserId, Long applyId);
 
 }

@@ -63,6 +63,21 @@ public class PortalComputeApply extends BaseEntity {
     private String purpose;
 
     /**
+     * 来源站点（提交时访问的域名，如 ai.aiupopc.cn、park.aiupopc.cn）
+     */
+    private String sourceHost;
+
+    /**
+     * 来源版本（park 园区版 / edu 校园版）：两版门户的申请由门户后端转到公共 AI 平台；空为平台自己的用户
+     */
+    private String extSource;
+
+    /**
+     * 来源版本里的用户ID
+     */
+    private Long extUserId;
+
+    /**
      * 状态（0待审核 1已通过 2已驳回 3已取消）
      */
     private String status;

@@ -30,6 +30,7 @@
             <el-dropdown-menu>
               <el-dropdown-item command="dev">Token 与 API</el-dropdown-item>
               <el-dropdown-item command="office">我的咨询</el-dropdown-item>
+              <el-dropdown-item command="compute">算力申请</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -68,7 +69,9 @@ const menuOpen = ref(false);
 const navItems = [
   { path: '/', label: '首页' },
   { path: '/office', label: 'AI 办公' },
-  { path: '/models', label: '模型 API' },
+  { path: '/models', label: '模型聚合' },
+  { path: '/compute', label: '算力超市' },
+  { path: '/agents', label: '智能体' },
   // AIGC 创作台在单独的地址，经 /sso 单点登录进入（没配地址时不显示）
   ...(site.studioUrl ? [{ path: '/sso?target=studio', label: 'AIGC 创作' }] : []),
   { path: '/contact', label: '企业采购' }
@@ -233,7 +236,8 @@ const onCommand = async (command: string) => {
   left: 0;
 }
 
-@media (max-width: 900px) {
+/* 七个导航项：窄于 1100px 收进菜单按钮 */
+@media (max-width: 1100px) {
   .p-header-inner {
     gap: 12px;
   }

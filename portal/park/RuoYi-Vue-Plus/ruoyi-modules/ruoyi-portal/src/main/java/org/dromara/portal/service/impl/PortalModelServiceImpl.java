@@ -14,6 +14,7 @@ import org.dromara.portal.domain.PortalModel;
 import org.dromara.portal.domain.bo.PortalModelBo;
 import org.dromara.portal.domain.vo.PortalModelVo;
 import org.dromara.portal.mapper.PortalModelMapper;
+import org.dromara.portal.platform.PlatformClient;
 import org.dromara.portal.service.IPortalModelService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -72,6 +73,7 @@ public class PortalModelServiceImpl implements IPortalModelService {
     private static final Pattern COMPLETION_COEF = Pattern.compile("(?<![a-z_])c \\* ([0-9.eE+-]+)");
 
     private final PortalModelMapper baseMapper;
+    private final PlatformClient platform;
 
     @Value("${portal.newapi.base-url:http://host.docker.internal:3000}")
     private String newApiBaseUrl;
@@ -162,6 +164,10 @@ public class PortalModelServiceImpl implements IPortalModelService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String syncFromNewApi() {
+        if (platform.isRemote()) {
+            // 园区版、校园版的模型目录由门户 nginx 直接读公共 AI 平台，平台负责同步，本站不再同步
+            return "模型目录由公共 AI 平台统一同步，本站不再同步";
+        }
         String url = StringUtils.removeEnd(newApiBaseUrl, "/") + "/api/pricing";
         Map<String, Object> resp;
         try {

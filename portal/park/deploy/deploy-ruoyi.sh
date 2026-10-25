@@ -108,12 +108,12 @@ echo "  构建完成 $(date +%T)"
 echo "[5] 启动"
 docker compose up -d
 echo "  已启动 $(date +%T)"
-echo "[5b] 门户结构补丁（可重复执行）：AI 办公表结构；本版后台的 AI 办公菜单隐藏（统一在公共 AI 平台管理）"
+echo "[5b] 门户结构补丁（可重复执行）：AI 办公、算力申请表结构；本版后台的 AI 办公、模型 / 智能体 / 算力菜单隐藏（统一在公共 AI 平台管理）"
 for i in $(seq 1 30); do
   docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqladmin -uroot ping' > /dev/null 2>&1 && break
   sleep 2
 done
-for patch in portal-office.sql portal-office-remote.sql portal-auth.sql; do
+for patch in portal-office.sql portal-office-remote.sql portal-capabilities.sql portal-capabilities-remote.sql portal-auth.sql; do
   docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 ry-vue' \
     < "RuoYi-Vue-Plus/script/sql/$patch"
   echo "  已执行 $patch"

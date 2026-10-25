@@ -3,7 +3,7 @@
     <PageHero
       kicker="产品中心"
       title="智能体广场"
-      desc="聚合财税、办公、营销、研发等场景的行业智能体，无需开发即可点击对话使用，为就业创业人群提供场景化 AI 能力。"
+      :desc="site.agentsDesc"
     />
 
     <div class="container">
@@ -44,6 +44,7 @@ import { type AgentItem, listAgents } from '@/api/portal';
 import AgentCard from '@/components/AgentCard.vue';
 import PageHero from '@/components/PageHero.vue';
 import { useAgentOpen } from '@/composables/useAgentOpen';
+import { site } from '@/config/site';
 import { agentCategories } from '@/constants/dicts';
 
 const loading = ref(true);

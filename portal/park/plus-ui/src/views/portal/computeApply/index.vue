@@ -70,7 +70,18 @@
             <dict-tag :options="portal_apply_status" :value="scope.row.status" />
           </template>
         </el-table-column>
-        <el-table-column label="申请账号" align="center" prop="createByName" width="110" />
+        <el-table-column label="来源站点" align="center" prop="sourceHost" min-width="130" :show-overflow-tooltip="true">
+          <template #default="scope">{{ scope.row.sourceHost || '-' }}</template>
+        </el-table-column>
+        <el-table-column label="申请账号" align="center" prop="createByName" min-width="130" :show-overflow-tooltip="true">
+          <template #default="scope">
+            <template v-if="scope.row.extSource">
+              <el-tag size="small" type="info">{{ sourceLabel(scope.row.extSource) }}</el-tag>
+              用户 {{ scope.row.extUserId }}
+            </template>
+            <template v-else>{{ scope.row.createByName || '-' }}</template>
+          </template>
+        </el-table-column>
         <el-table-column label="申请时间" align="center" prop="createTime" width="170" />
         <el-table-column label="操作" align="center" width="130" class-name="small-padding fixed-width">
           <template #default="scope">
@@ -117,7 +128,11 @@
         <el-descriptions-item label="数量">{{ detail.quantity }} 台</el-descriptions-item>
         <el-descriptions-item label="租用时长">{{ detail.durationMonths }} 个月</el-descriptions-item>
         <el-descriptions-item label="用途说明" :span="2">{{ detail.purpose || '-' }}</el-descriptions-item>
-        <el-descriptions-item label="申请账号">{{ detail.createByName || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="来源站点" :span="2">{{ detail.sourceHost || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="申请账号">
+          <template v-if="detail.extSource">{{ sourceLabel(detail.extSource) }}用户 {{ detail.extUserId }}</template>
+          <template v-else>{{ detail.createByName || '-' }}</template>
+        </el-descriptions-item>
         <el-descriptions-item label="申请时间">{{ detail.createTime }}</el-descriptions-item>
         <el-descriptions-item label="状态">
           <dict-tag :options="portal_apply_status" :value="detail.status" />
@@ -171,6 +186,10 @@ import modal from '@/plugins/modal';
 import { useDict } from '@/utils/dict';
 
 const { portal_apply_status } = toRefs<any>(useDict('portal_apply_status'));
+
+// 园区版、校园版门户提交的申请由门户后端转到平台，记下来源版本和该版本里的用户ID
+const SOURCE_LABELS: Record<string, string> = { park: '园区版', edu: '校园版' };
+const sourceLabel = (source: string) => SOURCE_LABELS[source] || source;
 
 const applyList = ref<PortalComputeApplyVO[]>([]);
 const total = ref(0);

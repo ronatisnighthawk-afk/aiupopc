@@ -15,11 +15,14 @@ import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.core.validate.AddGroup;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.web.core.BaseController;
+import org.dromara.portal.domain.bo.PortalComputeApplyBo;
 import org.dromara.portal.domain.bo.PortalOfficeLeadBo;
+import org.dromara.portal.domain.vo.PortalComputeApplyVo;
 import org.dromara.portal.domain.vo.PortalOfficeLeadVo;
 import org.dromara.portal.domain.vo.PortalRedeemCodeVo;
 import org.dromara.portal.mapper.PortalNewapiAccountMapper;
 import org.dromara.portal.platform.PlatformClient;
+import org.dromara.portal.service.IPortalComputeApplyService;
 import org.dromara.portal.service.IPortalOfficeLeadService;
 import org.dromara.portal.service.IPortalRedeemService;
 import org.dromara.portal.service.impl.PortalNewapiAccountService;
@@ -38,7 +41,7 @@ import java.util.Objects;
 /**
  * 公共 AI 平台的内部接口：园区版、校园版门户后端在服务器之间调用（不经过门户登录）。
  * <p>
- * AI 办公咨询线索和兑换码统一由平台管理，两版门户的用户在各自门户提交，由门户后端带上该用户在本版本的 ID 转到这里
+ * AI 办公咨询线索、算力申请和兑换码统一由平台管理，两版门户的用户在各自门户提交，由门户后端带上该用户在本版本的 ID 转到这里
  * （见 {@link PlatformClient}）。调用方用请求头 X-Platform-Client / X-Platform-Secret 认证，
  * 密钥配在 portal.platform.client-secrets（形如 park=密钥,edu=密钥）；前台和运营后台的 nginx 都不对外转发 /portal/internal/。
  */
@@ -51,6 +54,7 @@ public class PortalPlatformInternalController extends BaseController {
 
     private final Map<String, String> clientSecrets;
     private final IPortalOfficeLeadService leadService;
+    private final IPortalComputeApplyService computeApplyService;
     private final IPortalRedeemService redeemService;
     private final PortalSsoTicketService ticketService;
     private final PortalNewapiAccountService accountService;
@@ -58,12 +62,14 @@ public class PortalPlatformInternalController extends BaseController {
 
     public PortalPlatformInternalController(@Value("${portal.platform.client-secrets:}") String clientSecrets,
                                             IPortalOfficeLeadService leadService,
+                                            IPortalComputeApplyService computeApplyService,
                                             IPortalRedeemService redeemService,
                                             PortalSsoTicketService ticketService,
                                             PortalNewapiAccountService accountService,
                                             PortalNewapiAccountMapper accountMapper) {
         this.clientSecrets = parseSecrets(clientSecrets);
         this.leadService = leadService;
+        this.computeApplyService = computeApplyService;
         this.redeemService = redeemService;
         this.ticketService = ticketService;
         this.accountService = accountService;
@@ -125,6 +131,33 @@ public class PortalPlatformInternalController extends BaseController {
     @GetMapping("/office/lead/list")
     public R<PageResult<PortalOfficeLeadVo>> leads(@NotNull Long extUserId, PageQuery pageQuery) {
         return R.ok(leadService.queryExternalPage(caller(), extUserId, pageQuery));
+    }
+
+    /**
+     * 收下其他版本门户转来的算力申请
+     */
+    @PostMapping("/compute/apply")
+    public R<Void> submitComputeApply(@NotNull Long extUserId, @Size(max = 100) String sourceHost,
+                                      @Validated(AddGroup.class) @RequestBody PortalComputeApplyBo bo) {
+        String source = caller();
+        return computeApplyService.submitExternal(source, extUserId, sourceHost, bo) ? R.ok() : R.fail("提交失败");
+    }
+
+    /**
+     * 其他版本门户用户的算力申请
+     */
+    @GetMapping("/compute/apply/list")
+    public R<PageResult<PortalComputeApplyVo>> computeApplies(@NotNull Long extUserId, PageQuery pageQuery) {
+        return R.ok(computeApplyService.queryExternalPage(caller(), extUserId, pageQuery));
+    }
+
+    /**
+     * 其他版本门户用户取消自己待审核的算力申请
+     */
+    @PostMapping("/compute/apply/{applyId}/cancel")
+    public R<Void> cancelComputeApply(@PathVariable Long applyId, @NotNull Long extUserId) {
+        String source = caller();
+        return computeApplyService.cancelExternal(source, extUserId, applyId) ? R.ok() : R.fail();
     }
 
     /**

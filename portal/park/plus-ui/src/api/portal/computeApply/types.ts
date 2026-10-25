@@ -8,6 +8,12 @@ export interface PortalComputeApplyVO extends BaseEntity {
   quantity: number;
   durationMonths: number;
   purpose: string;
+  /** 来源站点（提交时访问的域名） */
+  sourceHost?: string;
+  /** 来源版本（park 园区版 / edu 校园版），空为平台自己的用户 */
+  extSource?: string;
+  /** 来源版本里的用户ID */
+  extUserId?: string | number;
   status: string;
   auditRemark: string;
   auditBy?: string | number;

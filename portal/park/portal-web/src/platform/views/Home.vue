@@ -3,10 +3,10 @@
     <section class="hero">
       <div class="container hero-inner">
         <div class="hero-text">
-          <span class="hero-kicker">AI 办公 · 模型 API · AIGC 创作</span>
+          <span class="hero-kicker">AI 办公 · 模型聚合 · 算力 · 智能体 · AIGC 创作</span>
           <h1>让团队真正用上 AI</h1>
           <p class="hero-lead">
-            办公智能体帮你选型、试用、开通和培训；大模型 API 一个令牌调用国产主流模型；AIGC 创作台做视频与图片。按量计费，企业可对公采购。
+            办公智能体帮你选型、试用、开通和培训；模型聚合平台一个令牌调用国产主流模型；算力超市按需申请 GPU 与国产算力；智能体开箱即用；AIGC 创作台做视频与图片。企业可对公采购。
           </p>
           <div class="hero-actions">
             <el-button type="primary" size="large" @click="router.push('/office')">浏览 AI 办公</el-button>
@@ -28,33 +28,15 @@
       </div>
     </section>
 
-    <section class="container pillars">
-      <router-link to="/office" class="card pillar">
-        <span class="pillar-kicker">AI 办公</span>
-        <h2>办公智能体选型与落地</h2>
-        <p>写文档、做表格、整理资料、电商运营交给 AI。协助申请试用、开通企业版，并安排上手培训。</p>
+    <section class="container pillars" aria-label="平台能力">
+      <router-link v-for="item in capabilities" :key="item.to" :to="item.to" class="card pillar">
+        <span class="pillar-kicker">{{ item.kicker }}</span>
+        <h2>{{ item.title }}</h2>
+        <p>{{ item.desc }}</p>
         <div class="pillar-tags">
-          <span v-for="item in products.slice(0, 4)" :key="item.productId" class="mini-tag">{{ item.name }}</span>
+          <span v-for="tag in item.tags" :key="tag" class="mini-tag">{{ tag }}</span>
         </div>
-        <span class="pillar-more">查看全部产品 →</span>
-      </router-link>
-      <router-link to="/models" class="card pillar">
-        <span class="pillar-kicker">模型 API</span>
-        <h2>国产大模型统一接入</h2>
-        <p>兼容 OpenAI 接口，替换接口地址和令牌即可调用；按量计费，用量明细随时可查，企业可对公采购。</p>
-        <div class="pillar-tags">
-          <span v-for="vendor in vendors.slice(0, 4)" :key="vendor" class="mini-tag">{{ vendor }}</span>
-        </div>
-        <span class="pillar-more">查看模型与接入方式 →</span>
-      </router-link>
-      <router-link v-if="site.studioUrl" to="/sso?target=studio" class="card pillar">
-        <span class="pillar-kicker">AIGC 创作</span>
-        <h2>视频与图片创作台</h2>
-        <p>文生视频、图生视频、首尾帧、全能参考与分镜成片，用同一个账号和余额；生成内容按规定带「AI 生成」标识。</p>
-        <div class="pillar-tags">
-          <span v-for="tag in studioTags" :key="tag" class="mini-tag">{{ tag }}</span>
-        </div>
-        <span class="pillar-more">进入创作台 →</span>
+        <span class="pillar-more">{{ item.more }} →</span>
       </router-link>
     </section>
 
@@ -121,7 +103,7 @@
       <div class="block-head">
         <div>
           <h2>行业解决方案</h2>
-          <p class="muted">面向园区与学校的 AI 社区平台，已集成 AI 办公与模型 API</p>
+          <p class="muted">面向园区与学校的 AI 社区平台，已集成 AI 办公、模型聚合、算力与智能体</p>
         </div>
       </div>
       <div class="grid grid-2">
@@ -150,7 +132,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { listOfficeProducts, type OfficeProduct } from '@/api/office';
-import { listModels, type ModelItem } from '@/api/portal';
+import { type AgentItem, type ComputeItem, listAgents, listComputes, listModels, type ModelItem } from '@/api/portal';
 import OfficeCard from '@/components/OfficeCard.vue';
 import OfficeLeadDialog from '@/components/OfficeLeadDialog.vue';
 import XaIcon from '@/components/XaIcon.vue';
@@ -163,9 +145,67 @@ const router = useRouter();
 const studioTags = ['Seedance 视频', '分镜成片', '灵感广场'];
 const products = ref<OfficeProduct[]>([]);
 const models = ref<ModelItem[]>([]);
+const computes = ref<ComputeItem[]>([]);
+const agents = ref<AgentItem[]>([]);
 const { leadVisible, leadTarget, leadType, openLead } = useOfficeLead();
 
 const vendors = computed(() => [...new Set(models.value.map(item => item.vendor).filter(Boolean))]);
+
+/** 平台的六项能力：AIGC 创作台没配地址时不显示 */
+const capabilities = computed(() => [
+  {
+    to: '/office',
+    kicker: 'AI 办公',
+    title: '办公智能体选型与落地',
+    desc: '写文档、做表格、整理资料、电商运营交给 AI。协助申请试用、开通企业版，并安排上手培训。',
+    tags: products.value.slice(0, 3).map(item => item.name),
+    more: '查看全部产品'
+  },
+  {
+    to: '/models',
+    kicker: '模型聚合',
+    title: 'AIupOPC 模型聚合平台',
+    desc: '一个令牌调用国产主流大模型，兼容 OpenAI 接口；自己建 Key、看用量、在线体验，余额与全站共用。',
+    tags: vendors.value.slice(0, 3),
+    more: '查看模型与接入方式'
+  },
+  {
+    to: '/compute',
+    kicker: '算力超市',
+    title: '训练与推理算力',
+    desc: 'GPU 与国产算力按规格上架，明示卡数、显存与最短租期；在线申请，运营确认方案后开通。',
+    tags: computes.value.slice(0, 3).map(item => item.gpuModel).filter(Boolean),
+    more: '浏览算力规格'
+  },
+  {
+    to: '/agents',
+    kicker: '智能体',
+    title: '开箱即用的场景智能体',
+    desc: '办公、营销、研发、财税等场景的智能体，无需开发即可使用，更多智能体陆续上线。',
+    tags: agents.value.slice(0, 3).map(item => item.name),
+    more: '进入智能体广场'
+  },
+  ...(site.studioUrl
+    ? [
+        {
+          to: '/sso?target=studio',
+          kicker: 'AIGC 创作',
+          title: '视频与图片创作台',
+          desc: '文生视频、图生视频、首尾帧与分镜成片，同一个账号和余额；生成内容按规定带「AI 生成」标识。',
+          tags: studioTags,
+          more: '进入创作台'
+        }
+      ]
+    : []),
+  {
+    to: '/contact',
+    kicker: '企业采购',
+    title: '对公采购与批量开通',
+    desc: '团队批量开通 AI 办公、Token 对公采购、算力定制与渠道合作，提交需求后专人对接。',
+    tags: ['对公采购', '批量开通', '渠道合作'],
+    more: '提交采购需求'
+  }
+]);
 /** 首页只放有单价的文本与多模态模型，推荐的排前面 */
 const pricedModels = computed(() =>
   models.value
@@ -193,7 +233,7 @@ const reasons = [
 
 const steps = [
   { title: '注册账号', desc: '手机号注册，一分钟完成' },
-  { title: '选择产品或模型', desc: '浏览 AI 办公产品，或在模型 API 页挑选模型' },
+  { title: '选择产品或模型', desc: '浏览 AI 办公产品、算力与智能体，或在模型聚合页挑选模型' },
   { title: '试用或获取令牌', desc: '申请办公产品试用；在个人中心获取 API 令牌' },
   { title: '落地使用', desc: '顾问协助开通与培训；替换接口地址即可调用模型' }
 ];
@@ -207,7 +247,18 @@ const goKey = () => {
 };
 
 onMounted(async () => {
-  const [officeRes, modelRes] = await Promise.allSettled([listOfficeProducts(), listModels()]);
+  const [officeRes, modelRes, computeRes, agentRes] = await Promise.allSettled([
+    listOfficeProducts(),
+    listModels(),
+    listComputes(),
+    listAgents()
+  ]);
+  if (computeRes.status === 'fulfilled') {
+    computes.value = computeRes.value.data || [];
+  }
+  if (agentRes.status === 'fulfilled') {
+    agents.value = agentRes.value.data || [];
+  }
   if (officeRes.status === 'fulfilled') {
     products.value = officeRes.value.data || [];
   }
@@ -334,7 +385,7 @@ onMounted(async () => {
 
 .pillar h2 {
   margin: 0;
-  font-size: 24px;
+  font-size: 21px;
 }
 
 .pillar p {

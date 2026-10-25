@@ -3,7 +3,7 @@ import { site } from '@/config/site';
 import { isLoggedIn } from '@/store/user';
 import { captureRef } from '@/utils/promo';
 
-/** 独立平台的路由：首页、AI 办公、模型 API（模型与价格 + 接入）、AIGC 创作入口、企业采购、账号相关；页面大多与门户共用 */
+/** 独立平台的路由：首页与六项能力（AI 办公、模型聚合、算力超市、智能体、AIGC 创作、企业采购）、账号相关；页面大多与门户共用 */
 const router = createRouter({
   history: createWebHistory(),
   scrollBehavior: to => (to.hash ? { el: to.hash, top: 80 } : { top: 0 }),
@@ -11,7 +11,11 @@ const router = createRouter({
     { path: '/', name: 'home', component: () => import('./views/Home.vue'), meta: { title: '' } },
     { path: '/office', name: 'office', component: () => import('@/views/Office.vue'), meta: { title: 'AI 办公' } },
     { path: '/office/:id', name: 'office-detail', component: () => import('@/views/OfficeDetail.vue'), meta: { title: 'AI 办公' } },
-    { path: '/models', name: 'models', component: () => import('./views/ModelApi.vue'), meta: { title: '模型 API' } },
+    { path: '/models', name: 'models', component: () => import('./views/ModelApi.vue'), meta: { title: '模型聚合' } },
+    // 算力超市、智能体广场：目录三站共用，在 ai-ops 维护
+    { path: '/compute', name: 'compute', component: () => import('@/views/Compute.vue'), meta: { title: '算力超市' } },
+    { path: '/agents', name: 'agents', component: () => import('@/views/Agents.vue'), meta: { title: '智能体' } },
+    { path: '/agents/:id', name: 'agent-run', component: () => import('@/views/AgentRun.vue'), meta: { title: '智能体' } },
     // 原「Token 超市」页已并入「模型 API」
     { path: '/developer', redirect: '/models' },
     { path: '/contact', name: 'contact', component: () => import('./views/Contact.vue'), meta: { title: '联系我们' } },

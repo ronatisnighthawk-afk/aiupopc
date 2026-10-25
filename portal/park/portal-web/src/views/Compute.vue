@@ -3,7 +3,7 @@
     <PageHero
       kicker="产品中心"
       title="算力超市"
-      desc="智算资源产品化上架，明示卡数、显存、存储与最短租期，按月明码标价，覆盖大模型训练、微调与推理部署。在线提交申请，审核后联系开通。"
+      :desc="site.computeDesc"
     />
 
     <div class="container">
@@ -63,6 +63,7 @@ import ComputeApplyDialog from '@/components/ComputeApplyDialog.vue';
 import ComputeCard from '@/components/ComputeCard.vue';
 import PageHero from '@/components/PageHero.vue';
 import { useComputeApply } from '@/composables/useComputeApply';
+import { site } from '@/config/site';
 import { deployTypes } from '@/constants/dicts';
 
 const loading = ref(true);

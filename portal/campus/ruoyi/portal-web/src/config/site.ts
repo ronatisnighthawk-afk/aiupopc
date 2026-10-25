@@ -54,6 +54,16 @@ export const site = {
   apiBaseUrl: env.VITE_APP_API_BASE_URL || 'http://localhost:3000/v1',
   /** AIGC 创作台（用社区账号单点登录） */
   studioUrl: env.VITE_APP_STUDIO_URL || '',
+  /**
+   * AIupOPC 模型聚合平台（api 站点的用户控制台）：自己建 Key、看用量、在线体验、看余额。
+   * 构建时可用 VITE_APP_TOKEN_CONSOLE_URL 覆盖
+   */
+  tokenConsoleUrl:
+    env.VITE_APP_TOKEN_CONSOLE_URL || `${(env.VITE_APP_API_BASE_URL || 'http://localhost:3000/v1').replace(/\/v1\/?$/, '')}/login`,
+  /** 算力超市、智能体广场页头说明 */
+  computeDesc:
+    '智算资源产品化上架，明示卡数、显存、存储与最短租期，按月明码标价，覆盖大模型训练、微调与推理部署。在线提交申请，审核后联系开通。',
+  agentsDesc: '聚合财税、办公、营销、研发等场景的行业智能体，无需开发即可点击对话使用，为就业创业人群提供场景化 AI 能力。',
   /** 统一认证：账号中心（公共 AI 平台）地址；设了就把登录、注册、找回密码交给它（见 router 与 utils/central.ts） */
   authCentralUrl: (env.VITE_APP_AUTH_CENTRAL_URL || '').replace(/\/$/, ''),
   /** 本门户在账号中心的名称（park / edu），也是平台签票据时的去向 */
