@@ -113,6 +113,7 @@ const navItems: NavItem[] = [
   {
     label: 'AI 能力中心',
     children: [
+      { path: '/office', label: 'AI 办公', desc: '办公智能体选型、试用、开通与培训', icon: 'job' },
       { path: '/developer', label: 'Token 超市', desc: '统一接口调用主流大模型，按量计费，可抵扣模型券', icon: 'developer' },
       { path: '/models', label: '模型广场', desc: '文本、多模态、图像、视频模型一站选型', icon: 'model' },
       { path: '/compute', label: '算力超市', desc: 'GPU 算力按需申领，可抵扣算力券', icon: 'compute' },

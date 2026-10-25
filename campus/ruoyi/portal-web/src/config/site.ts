@@ -11,6 +11,14 @@ export const site = {
   slogan: '用 AI，一个人也能是一家公司',
   description:
     '面向高校学生的 AI 创业社区：学会 AI 工具、做出自己的作品、接到真实任务、参加挑战赛，一步步从学生成长为 OPC 超级个体。',
+  /** AI 办公专区（/office）：办公智能体了解、试用与采购咨询 */
+  office: {
+    kicker: 'AI 办公',
+    title: 'AI 办公',
+    desc: '主流 AI 办公智能体一站了解：学生团队、社团和创业项目可以申请试用，学校和学院可以咨询采购与培训，把写方案、做表格、整理资料交给 AI。',
+    orgLabel: '学校 / 团队',
+    orgPlaceholder: '如：某某大学某某学院、某某创业团队'
+  },
   /** 首页展示的成长路径 */
   journey: [
     { step: '学', title: '学习地图', desc: '从认知到变现，三阶段带你入门 OPC' },

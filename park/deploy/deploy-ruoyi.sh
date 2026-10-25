@@ -94,6 +94,16 @@ echo "  构建完成 $(date +%T)"
 echo "[5] 启动"
 docker compose up -d
 echo "  已启动 $(date +%T)"
+echo "[5b] 门户结构补丁（可重复执行）"
+for i in $(seq 1 30); do
+  docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqladmin -uroot ping' > /dev/null 2>&1 && break
+  sleep 2
+done
+for patch in portal-office.sql; do
+  docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 ry-vue' \
+    < "RuoYi-Vue-Plus/script/sql/$patch"
+  echo "  已执行 $patch"
+done
 
 echo "[6] 等后端就绪"
 for i in $(seq 1 60); do

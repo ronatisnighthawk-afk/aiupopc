@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { site } from '@/config/site';
 import { isLoggedIn } from '@/store/user';
+import { captureRef } from '@/utils/promo';
 
 const ContentList = () => import('@/views/ContentList.vue');
 
@@ -57,6 +58,13 @@ const router = createRouter({
       meta: { title: '智能体体验', hideFooter: true }
     },
     { path: '/compute', name: 'compute', component: () => import('@/views/Compute.vue'), meta: { title: '算力超市' } },
+    { path: '/office', name: 'office', component: () => import('@/views/Office.vue'), meta: { title: 'AI 办公' } },
+    {
+      path: '/office/:id',
+      name: 'office-detail',
+      component: () => import('@/views/OfficeDetail.vue'),
+      meta: { title: 'AI 办公' }
+    },
     { path: '/news', name: 'news', component: () => import('@/views/News.vue'), meta: { title: '资讯中心' } },
     { path: '/news/:id', name: 'news-detail', component: () => import('@/views/NewsDetail.vue'), meta: { title: '资讯详情' } },
     { path: '/login', name: 'login', component: () => import('@/views/Login.vue'), meta: { title: '登录', bare: true } },
@@ -93,6 +101,10 @@ router.beforeEach(to => {
 
 router.afterEach(to => {
   document.title = to.meta.title ? `${to.meta.title} - ${site.name}` : site.name;
+  // 推广链接（?ref=渠道编码）：记下来源，之后的点击和咨询按渠道统计
+  if (to.query.ref) {
+    captureRef(to.query.ref, to.path);
+  }
 });
 
 export default router;

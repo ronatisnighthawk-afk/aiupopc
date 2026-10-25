@@ -13,6 +13,15 @@ export const site = {
   description:
     '面向园区与地方政府的 AI+OPC 社区综合服务平台：统一服务入口、产业供需对接、AI 能力与 Token 资源、算力券与模型券闭环、运营监测驾驶舱，帮助 OPC 社区从“建起来”到“跑起来”。',
 
+  /** AI 办公专区（/office）：办公智能体选型、试用、开通与培训 */
+  office: {
+    kicker: 'AI 办公',
+    title: 'AI 办公',
+    desc: '精选主流 AI 办公智能体，帮园区企业和 OPC 团队选型、试用、开通与培训，把文档、表格、运营这些日常工作交给 AI。',
+    orgLabel: '企业名称',
+    orgPlaceholder: '请输入企业或团队全称'
+  },
+
   /** 首页「平台能力」：对应六个子系统 */
   capabilities: [
     { icon: 'home', title: '综合服务门户', desc: '入驻、政策、服务、活动、AI 工具统一入口，创业者一站办结。', to: '/services' },

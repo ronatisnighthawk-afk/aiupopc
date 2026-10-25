@@ -163,6 +163,27 @@
             <div class="tab-more"><router-link to="/compute">去算力超市 →</router-link></div>
           </el-tab-pane>
 
+          <el-tab-pane label="AI 办公咨询" name="office">
+            <el-table v-loading="office.loading.value" :data="office.rows.value" empty-text="还没有提交过 AI 办公咨询">
+              <el-table-column prop="productName" label="产品" min-width="140" />
+              <el-table-column label="类型" width="100">
+                <template #default="{ row }">{{ row.leadType === '1' ? '申请试用' : '采购咨询' }}</template>
+              </el-table-column>
+              <el-table-column prop="companyName" label="单位" min-width="150" show-overflow-tooltip />
+              <el-table-column label="人数" width="80">
+                <template #default="{ row }">{{ row.seats ?? '-' }}</template>
+              </el-table-column>
+              <el-table-column label="进度" width="110">
+                <template #default="{ row }">
+                  <el-tag :type="officeStatusOf(row.status).type" effect="light">{{ officeStatusOf(row.status).label }}</el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column prop="createTime" label="提交时间" width="170" />
+            </el-table>
+            <ListPager :list="office" />
+            <div class="tab-more"><router-link to="/office">去 AI 办公 →</router-link></div>
+          </el-tab-pane>
+
           <el-tab-pane label="Token 与 API" name="dev">
             <TokenPanel v-if="tab === 'dev'" />
           </el-tab-pane>
@@ -190,6 +211,7 @@ import {
   getMySettle,
   type OpcApplyItem
 } from '@/api/portal';
+import { listMyOfficeLeads, officeLeadStatuses } from '@/api/office';
 import BindPhoneDialog from '@/components/BindPhoneDialog.vue';
 import PageHero from '@/components/PageHero.vue';
 import TokenPanel from '@/components/TokenPanel.vue';
@@ -289,14 +311,16 @@ const ListPager = defineComponent({
 });
 
 const route = useRoute();
-const tabNames = ['settle', 'job', 'task', 'coop', 'compute', 'dev'];
+const tabNames = ['settle', 'job', 'task', 'coop', 'compute', 'office', 'dev'];
 const tab = ref(tabNames.includes(String(route.query.tab)) ? String(route.query.tab) : 'settle');
 const opc = usePagedList(listMyOpcApply);
 const job = usePagedList(listMyJobApply);
 const coop = usePagedList(listMyCooperationApply);
 const compute = usePagedList(listMyComputeApply);
 const task = usePagedList(listMyTasks);
-const lists: Record<string, PagedList> = { settle: opc, job, task, coop, compute } as unknown as Record<string, PagedList>;
+const office = usePagedList(listMyOfficeLeads);
+const lists: Record<string, PagedList> = { settle: opc, job, task, coop, compute, office } as unknown as Record<string, PagedList>;
+const officeStatusOf = (status: string) => officeLeadStatuses.find(item => item.value === status) ?? officeLeadStatuses[0];
 
 const displayName = computed(() => userState.nickName || userState.userName || '我的账号');
 

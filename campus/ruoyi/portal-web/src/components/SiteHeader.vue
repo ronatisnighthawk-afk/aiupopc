@@ -117,6 +117,7 @@ const navItems: NavItem[] = [
       { path: '/agents', label: '智能体广场', desc: '现成的智能体，点开就能用', icon: 'agent' },
       { path: '/developer', label: '开发者中心', desc: 'API 接入指南与控制台', icon: 'developer' },
       { path: '/compute', label: '算力资源', desc: '训练、微调需要显卡时在这里申请', icon: 'compute' },
+      { path: '/office', label: 'AI 办公', desc: '办公智能体了解、试用与采购咨询', icon: 'job' },
       ...(site.studioUrl
         ? [{ path: '/sso?target=studio', label: 'AIGC 创作台', desc: '通过校园账号进入，按服务权限使用', icon: 'bulb' }]
         : [])

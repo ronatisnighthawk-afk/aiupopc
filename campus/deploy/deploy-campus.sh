@@ -116,6 +116,8 @@ if [ ! -f "$C/.ruoyi-restored" ]; then
   log "  已从备份导入"
 fi
 (cd ruoyi && docker compose exec -T campus-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 ry-vue') < "$C/campus-rebrand.sql"
+# 与园区版共用的功能补丁（AI 办公等），可重复执行
+(cd ruoyi && docker compose exec -T campus-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 ry-vue') < "$C/ruoyi/RuoYi-Vue-Plus/script/sql/portal-office.sql"
 log "  品牌与结构补丁已执行"
 
 log "[5] Token 平台：与园区/政府版共用 /opt/aiupopc/newapi（${API_HOST}），这里不再单独部署"
