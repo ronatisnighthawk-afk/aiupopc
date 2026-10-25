@@ -2,12 +2,12 @@
   <div class="login">
     <div class="login-shell">
       <section class="login-brand">
-        <span class="brand-pill">AIupOPC 社区</span>
-        <h1 class="brand-title">社区经营管理平台</h1>
+        <span class="brand-pill">{{ brand.pill }}</span>
+        <h1 class="brand-title">{{ brand.title }}</h1>
         <p class="brand-desc">
-          入驻审核、供需撮合、服务派单与券补管理
+          {{ brand.desc[0] }}
           <br />
-          以及内容、活动与 AI 能力的日常运营。
+          {{ brand.desc[1] }}
         </p>
         <div class="brand-highlights">
           <span v-for="item in highlights" :key="item" class="highlight-chip">{{ item }}</span>
@@ -124,12 +124,34 @@ import { useUserStore } from '@/store/modules/user';
 
 const title = import.meta.env.VITE_APP_TITLE;
 const currentYear = new Date().getFullYear();
-const quickStats = [
-  { label: '入驻管理', value: '驻' },
-  { label: '供需撮合', value: '配' },
-  { label: '运营监测', value: '数' }
-];
-const highlights = ['入驻审核', '需求发布与承接', '服务大厅派单', '内容 · 活动 · AI 能力'];
+/** 左侧品牌区文案：社区门户的运营后台与公共 AI 平台的运营后台（VITE_APP_EDITION=platform）各一套 */
+const BRANDS = {
+  community: {
+    pill: 'AIupOPC 社区',
+    title: '社区经营管理平台',
+    desc: ['入驻审核、供需撮合、服务派单与券补管理', '以及内容、活动与 AI 能力的日常运营。'],
+    highlights: ['入驻审核', '需求发布与承接', '服务大厅派单', '内容 · 活动 · AI 能力'],
+    stats: [
+      { label: '入驻管理', value: '驻' },
+      { label: '供需撮合', value: '配' },
+      { label: '运营监测', value: '数' }
+    ]
+  },
+  platform: {
+    pill: 'AIupOPC AI 平台',
+    title: '平台运营管理',
+    desc: ['AI 办公产品、咨询线索、推广渠道与兑换码', '以及模型 API、AIGC 创作和企业采购的日常运营。'],
+    highlights: ['AI 办公', '咨询线索', '兑换码充值', '模型 API · AIGC'],
+    stats: [
+      { label: 'AI 办公', value: '办' },
+      { label: '模型 API', value: '模' },
+      { label: '兑换码', value: '码' }
+    ]
+  }
+};
+const brand = import.meta.env.VITE_APP_EDITION === 'platform' ? BRANDS.platform : BRANDS.community;
+const quickStats = brand.stats;
+const highlights = brand.highlights;
 const userStore = useUserStore();
 const router = useRouter();
 const { t } = useI18n();

@@ -10,6 +10,8 @@ declare module 'virtual:*' {}
 // 环境变量
 interface ImportMetaEnv {
   VITE_APP_TITLE: string;
+  /** 运营后台属于哪个站点：不填为社区门户（园区版），platform 为公共 AI 平台（ai-ops），登录页与首页按它换文案 */
+  VITE_APP_EDITION?: string;
   VITE_APP_PORT: number;
   VITE_APP_BASE_API: string;
   VITE_APP_BASE_URL: string;

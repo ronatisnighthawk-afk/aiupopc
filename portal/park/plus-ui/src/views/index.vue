@@ -2,15 +2,19 @@
   <div class="p-2 app-container home-page">
     <section class="hero">
       <div class="hero-copy">
-        <span class="hero-kicker">社区经营管理平台</span>
+        <span class="hero-kicker">{{ copy.kicker }}</span>
         <h1>{{ title }}</h1>
-        <p>入驻审核、需求撮合、服务派单、内容与活动运营都在这里处理；核心指标实时汇总，待办建议每天清一次。</p>
+        <p>{{ copy.desc }}</p>
         <div class="hero-actions">
-          <el-button type="primary" @click="router.push('/insight/cockpit')">打开运营驾驶舱</el-button>
-          <el-button plain @click="router.push('/settle/opcApply')">审核入驻申请</el-button>
-          <el-button plain @click="router.push('/market/job')">审核需求</el-button>
-          <el-button plain @click="router.push('/service/cooperationApply')">处理服务申请</el-button>
-          <el-button plain @click="router.push('/portal/news')">发布内容</el-button>
+          <el-button
+            v-for="(item, index) in copy.actions"
+            :key="item.path"
+            :type="index === 0 ? 'primary' : undefined"
+            :plain="index > 0"
+            @click="router.push(item.path)"
+          >
+            {{ item.label }}
+          </el-button>
         </div>
       </div>
       <img class="hero-logo" src="@/assets/logo/logo.svg" alt="logo" />
@@ -50,7 +54,7 @@
       </div>
     </section>
 
-    <section class="panel">
+    <section v-if="!isPlatform" class="panel">
       <div class="panel-head">
         <h2>内容概览</h2>
         <span class="panel-sub">门户上已上架的内容</span>
@@ -70,6 +74,31 @@ import { getPortalStats } from '@/api/portal/stats';
 import type { PortalStatsVO } from '@/api/portal/stats/types';
 
 const title = import.meta.env.VITE_APP_TITLE;
+/** 公共 AI 平台的运营后台（VITE_APP_EDITION=platform）：只做 AI 办公、兑换码、模型 API 与企业采购，首页换成对应的入口和指标 */
+const isPlatform = import.meta.env.VITE_APP_EDITION === 'platform';
+const copy = isPlatform
+  ? {
+      kicker: '平台运营管理',
+      desc: 'AI 办公产品与咨询线索、推广渠道和兑换码、模型 API 与企业采购都在这里处理；两版门户转来的咨询和兑换也汇总在这里。',
+      actions: [
+        { label: '处理咨询线索', path: '/office/officeLead' },
+        { label: '生成兑换码', path: '/office/redeemCode' },
+        { label: 'AI 办公产品', path: '/office/officeProduct' },
+        { label: '推广渠道', path: '/office/promoChannel' },
+        { label: '采购与合作申请', path: '/service/cooperationApply' }
+      ]
+    }
+  : {
+      kicker: '社区经营管理平台',
+      desc: '入驻审核、需求撮合、服务派单、内容与活动运营都在这里处理；核心指标实时汇总，待办建议每天清一次。',
+      actions: [
+        { label: '打开运营驾驶舱', path: '/insight/cockpit' },
+        { label: '审核入驻申请', path: '/settle/opcApply' },
+        { label: '审核需求', path: '/market/job' },
+        { label: '处理服务申请', path: '/service/cooperationApply' },
+        { label: '发布内容', path: '/portal/news' }
+      ]
+    };
 const router = useRouter();
 const loading = ref(false);
 const stats = ref<PortalStatsVO>({
@@ -91,7 +120,11 @@ const stats = ref<PortalStatsVO>({
   serviceCount: 0
 });
 
-const kpis = computed(() => [
+const kpis = computed(() => isPlatform ? [
+  { label: '注册用户', count: stats.value.memberCount, note: '平台注册账号', path: '' },
+  { label: '上架模型', count: stats.value.modelCount, note: '模型 API 可调用', path: '/ai/model' },
+  { label: '采购与合作', count: stats.value.serviceCount, note: '累计提交的申请', path: '/service/cooperationApply' }
+] : [
   { label: '已入驻 OPC', count: stats.value.settledCount, note: '审核通过的入驻主体', path: '/settle/opcApply' },
   { label: '注册会员', count: stats.value.memberCount, note: '门户注册账号', path: '' },
   { label: '在架需求', count: stats.value.jobCount, note: '供需大厅已上架', path: '/market/job' },
@@ -100,7 +133,9 @@ const kpis = computed(() => [
   { label: '公开作品', count: stats.value.workCount, note: 'OPC 作品展厅', path: '/market/work' }
 ]);
 
-const todos = computed(() => [
+const todos = computed(() => isPlatform ? [
+  { label: '采购与合作', count: stats.value.pendingCooperationApply, path: '/service/cooperationApply' }
+] : [
   { label: '入驻申请', count: stats.value.pendingOpcApply, path: '/settle/opcApply' },
   { label: '需求审核', count: stats.value.pendingTask, path: '/market/job' },
   { label: '承接报名', count: stats.value.pendingJobApply, path: '/market/jobApply' },

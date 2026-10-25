@@ -50,7 +50,7 @@
             </div>
           </div>
         </template>
-        <a v-else-if="state.ready" :href="loginUrl()" class="btn btn-primary login-btn">使用{{ copy.account }}登录</a>
+        <a v-else-if="state.ready" :href="loginUrl()" class="btn btn-primary login-btn">{{ copy.login }}</a>
       </div>
     </aside>
 
@@ -64,7 +64,7 @@
           <img src="/brand-symbol.svg" alt="" />
           <h2>登录后开始创作</h2>
           <p>使用 {{ copy.brand }}账号一键登录。生成消耗从你自己的账户余额扣除，{{ copy.perk }}。</p>
-          <a :href="loginUrl()" class="btn btn-primary btn-lg">使用{{ copy.account }}登录</a>
+          <a :href="loginUrl()" class="btn btn-primary btn-lg">{{ copy.login }}</a>
           <router-link to="/" class="btn btn-ghost">先逛逛灵感广场</router-link>
         </div>
       </div>

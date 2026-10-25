@@ -40,15 +40,15 @@ export async function loadMe() {
 // 各版本的界面文案：园区/政府版讲入驻与模型券，校园版讲学生认证与 AI 额度，AI 平台讲兑换码充值
 const EDITIONS = {
   park: {
-    brand: 'AIupOPC 社区', label: '园区版', account: '社区账号', back: '返回社区门户',
+    brand: 'AIupOPC 社区', label: '园区版', login: '使用社区账号登录', back: '返回社区门户',
     member: '社区成员', settled: '已入驻 OPC', wallet: '领模型券 / 充值', perk: '入驻 OPC 可用模型券抵扣'
   },
   edu: {
-    brand: 'AIupOPC 校园社区', label: '校园版', account: '社区账号', back: '返回社区门户',
+    brand: 'AIupOPC 校园社区', label: '校园版', login: '使用社区账号登录', back: '返回社区门户',
     member: '校园社区成员', settled: '已认证学生', wallet: '领取 AI 额度', perk: '完成学生认证可领取 AI 额度'
   },
   ai: {
-    brand: 'AIupOPC AI 平台', label: 'AI 平台', account: 'AI 平台账号', back: '返回 AI 平台',
+    brand: 'AIupOPC AI 平台', label: 'AI 平台', login: '使用 AI 平台账号登录', back: '返回 AI 平台',
     member: 'AI 平台用户', settled: 'AI 平台用户', wallet: '兑换码充值', perk: '用兑换码充值后按量扣费'
   }
 };
