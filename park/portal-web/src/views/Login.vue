@@ -2,11 +2,9 @@
   <div class="auth-page">
     <div class="auth-side">
       <router-link to="/" class="auth-brand"><img :src="logo" alt="" /><span>{{ site.name }}</span></router-link>
-      <h2>{{ site.name }}<br />让每个超级个体长成一家公司</h2>
+      <h2>{{ site.name }}<br />{{ site.auth.loginTitle }}</h2>
       <ul>
-        <li>入驻即享算力券、模型券与企业服务</li>
-        <li>供需大厅承接真实订单，履约全程留痕</li>
-        <li>Token 超市、模型广场、算力超市、智能体广场一站获取</li>
+        <li v-for="point in site.auth.loginPoints" :key="point">{{ point }}</li>
       </ul>
     </div>
 

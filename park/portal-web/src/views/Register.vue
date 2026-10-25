@@ -2,11 +2,10 @@
   <div class="auth-page">
     <div class="auth-side">
       <router-link to="/" class="auth-brand"><img :src="logo" alt="" /><span>{{ site.name }}</span></router-link>
-      <h2>注册账号<br />开启 AI 时代的创业之路</h2>
+      <h2>注册账号<br />{{ site.auth.registerTitle }}</h2>
       <ul>
         <li>免费注册，加入 {{ site.name }}</li>
-        <li>申请入驻、承接需求、办理服务，进度随时可查</li>
-        <li>获取 API Key，调用模型广场的全部大模型</li>
+        <li v-for="point in site.auth.registerPoints" :key="point">{{ point }}</li>
       </ul>
     </div>
 

@@ -68,6 +68,7 @@ EOF
   cat > plus-ui/.env.production.local <<EOF
 VITE_APP_RSA_PUBLIC_KEY = '${API_REQUEST_PUBLIC_KEY}'
 VITE_APP_RSA_PRIVATE_KEY = '${API_RESPONSE_PRIVATE_KEY}'
+VITE_APP_PLATFORM_URL = '${PLATFORM_HOST:+https://${PLATFORM_HOST}}'
 EOF
   cat > portal-web/.env.production.local <<EOF
 VITE_APP_RSA_PUBLIC_KEY = '${API_REQUEST_PUBLIC_KEY}'

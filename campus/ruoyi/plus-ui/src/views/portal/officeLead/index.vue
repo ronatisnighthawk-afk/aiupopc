@@ -83,6 +83,9 @@
             <span v-else class="sub-text">自然流量</span>
           </template>
         </el-table-column>
+        <el-table-column label="来源站点" align="center" prop="sourceHost" min-width="130" :show-overflow-tooltip="true">
+          <template #default="scope">{{ scope.row.sourceHost || '-' }}</template>
+        </el-table-column>
         <el-table-column label="状态" align="center" prop="status" width="90">
           <template #default="scope">
             <dict-tag :options="portal_office_lead_status" :value="scope.row.status" />
@@ -138,6 +141,7 @@
         <el-descriptions-item label="推广渠道">
           {{ detail.refCode ? `${detail.refName || ''}（${detail.refCode}）` : '自然流量' }}
         </el-descriptions-item>
+        <el-descriptions-item label="来源站点" :span="2">{{ detail.sourceHost || '-' }}</el-descriptions-item>
         <el-descriptions-item label="需求说明" :span="2">{{ detail.message || '-' }}</el-descriptions-item>
         <el-descriptions-item label="提交账号">{{ detail.createByName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="提交时间">{{ detail.createTime }}</el-descriptions-item>

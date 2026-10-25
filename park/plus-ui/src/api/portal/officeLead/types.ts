@@ -10,6 +10,7 @@ export interface PortalOfficeLeadVO extends BaseEntity {
   message: string;
   refCode: string;
   refName: string;
+  sourceHost: string;
   status: string;
   followNote: string;
   followByName: string;

@@ -2,10 +2,12 @@ package org.dromara.portal.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.core.exception.ServiceException;
 import org.dromara.common.core.utils.MapstructUtils;
+import org.dromara.common.core.utils.ServletUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.satoken.utils.LoginHelper;
@@ -124,11 +126,23 @@ public class PortalOfficeLeadServiceImpl implements IPortalOfficeLeadService {
         lead.setLeadId(null);
         lead.setProductName(product.getName());
         lead.setRefCode(promoService.validRefCode(bo.getRefCode()));
+        lead.setSourceHost(currentHost());
         lead.setStatus(NEW);
         lead.setFollowNote(null);
         lead.setFollowBy(null);
         lead.setFollowTime(null);
         return baseMapper.insert(lead) > 0;
+    }
+
+    /**
+     * 提交时访问的域名（门户 / 平台的 nginx 会原样转发 Host），用来区分线索来自哪个站点
+     */
+    private static String currentHost() {
+        HttpServletRequest request = ServletUtils.getRequest();
+        if (request == null || StringUtils.isBlank(request.getServerName())) {
+            return null;
+        }
+        return StringUtils.substring(request.getServerName(), 0, 100);
     }
 
     @Override

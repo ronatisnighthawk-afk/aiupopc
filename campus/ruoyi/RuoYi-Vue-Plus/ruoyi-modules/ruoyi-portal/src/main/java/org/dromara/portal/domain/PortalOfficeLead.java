@@ -68,6 +68,11 @@ public class PortalOfficeLead extends BaseEntity {
     private String refCode;
 
     /**
+     * 来源站点（提交时访问的域名，如 ai.aiupopc.cn、park.aiupopc.cn）
+     */
+    private String sourceHost;
+
+    /**
      * 状态（0新线索 1跟进中 2已试用 3已成交 4无效）
      */
     private String status;

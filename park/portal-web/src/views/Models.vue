@@ -3,7 +3,7 @@
     <PageHero
       kicker="产品中心"
       title="模型广场"
-      desc="汇聚主流大模型 API 服务，统一接入、统一计价、统一调用。注册一个账号即可调用全部模型，入驻 OPC 可用模型券抵扣。"
+      :desc="site.modelsDesc"
     />
 
     <div class="container">

@@ -109,6 +109,23 @@ services:
         aliases:
           - ruoyi-portal
 
+  # 对外推广的独立平台 ai.aiupopc.cn（AI 办公 + Token 超市），与门户共用源码和后端
+  platform:
+    build:
+      context: ./portal-web
+      dockerfile: ../platform.Dockerfile
+    image: aiupopc/platform
+    restart: unless-stopped
+    volumes:
+      - ./portal-nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - server
+    networks:
+      default: {}
+      edge:
+        aliases:
+          - ruoyi-platform
+
 volumes:
   mysql_data:
   redis_data:

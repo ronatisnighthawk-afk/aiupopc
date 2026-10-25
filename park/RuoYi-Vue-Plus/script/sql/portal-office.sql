@@ -42,6 +42,7 @@ create table if not exists portal_office_lead (
     seats           int(6)        default null               comment '预计使用人数',
     message         varchar(500)  default null               comment '需求说明',
     ref_code        varchar(32)   default null               comment '推广渠道编码（来自推广链接）',
+    source_host     varchar(100)  default null               comment '来源站点（提交时访问的域名）',
     status          char(1)       default '0'                comment '状态（0新线索 1跟进中 2已试用 3已成交 4无效）',
     follow_note     varchar(2000) default null               comment '跟进记录',
     follow_by       bigint(20)    default null               comment '最近跟进人',
@@ -57,6 +58,16 @@ create table if not exists portal_office_lead (
     key idx_office_lead_ref (ref_code),
     key idx_office_lead_product (product_id)
 ) engine=innodb comment = 'AI 办公咨询线索表';
+
+-- 2026-10-25 加来源站点（独立平台 ai.aiupopc.cn 与门户共用线索池）；已建好的表补字段，可重复执行
+set @has_source_host := (select count(*) from information_schema.columns
+                          where table_schema = database() and table_name = 'portal_office_lead' and column_name = 'source_host');
+set @ddl := if(@has_source_host = 0,
+               'alter table portal_office_lead add column source_host varchar(100) default null comment ''来源站点（提交时访问的域名）'' after ref_code',
+               'select 1');
+prepare add_source_host from @ddl;
+execute add_source_host;
+deallocate prepare add_source_host;
 
 create table if not exists portal_promo_channel (
     channel_id      bigint(20)    not null                   comment '渠道ID',

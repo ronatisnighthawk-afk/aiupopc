@@ -33,6 +33,8 @@ ADMIN_HOST=park-ops.aiupopc.cn
 # Token 超市两个版本共用
 API_HOST=api.aiupopc.cn
 AIGC_HOST=park-studio.aiupopc.cn
+# 对外推广的独立平台（AI 办公 + Token 超市），与园区/政府版共用后端
+PLATFORM_HOST=ai.aiupopc.cn
 # 网站底部展示的备案号
 ICP=$ICP
 EOF
@@ -119,6 +121,8 @@ NEW = [
     ("aiupopc.cn", proxy("aiupopc-home:80")),
     ("www.aiupopc.cn, aiupopc.com, www.aiupopc.com", redir("https://aiupopc.cn{uri}", 301)),
     ("park.aiupopc.cn", proxy("ruoyi-portal:80")),
+    # 对外推广的独立平台：AI 办公 + Token 超市（园区版 compose 的 platform 服务）
+    ("ai.aiupopc.cn", proxy("ruoyi-platform:80")),
     ("park-ops.aiupopc.cn", proxy("ruoyi-admin:80")),
     ("park-studio.aiupopc.cn", proxy("aigc-studio:8800")),
     ("edu.aiupopc.cn", proxy("campus-portal:80")),

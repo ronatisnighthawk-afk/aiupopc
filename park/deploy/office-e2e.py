@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """AI 办公专区端到端测试（在服务器上跑；门户需处于短信测试模式）。
 
-用法：python3 /opt/aiupopc/office-e2e.py park|edu
+用法：python3 /opt/aiupopc/office-e2e.py park|edu [访问域名]
+      不写域名时用该版本门户；AI 平台与园区版共用后端：python3 /opt/aiupopc/office-e2e.py park ai.aiupopc.cn
 覆盖：产品公开接口不泄露跳转地址、推广访问与点击记录、「了解产品」跳转、试用/采购咨询提交与限制、
 我的咨询、后台接口权限。用临时手机号 13800000003、渠道 e2e-office、产品「E2E 测试产品」，结束时全部删除。
 请求体加密方式与门户前端一致（同 phone-e2e.py）。
@@ -39,7 +40,7 @@ def env_value(path, key):
     raise SystemExit("%s 里没有 %s" % (path, key))
 
 
-HOST = env_value(BASE_DIR + "/config.env", "PORTAL_HOST")
+HOST = sys.argv[2] if len(sys.argv) > 2 else env_value(BASE_DIR + "/config.env", "PORTAL_HOST")
 API = "https://%s/prod-api" % HOST
 PUBLIC_KEY = serialization.load_der_public_key(base64.b64decode(env_value(BASE_DIR + "/secrets.env", "API_REQUEST_PUBLIC_KEY")))
 
@@ -204,6 +205,8 @@ try:
     check("提交试用申请", res.get("code") == 200, res.get("msg"))
     row = sql("select concat_ws('|', product_name, ref_code, status, lead_type) from portal_office_lead where company_name='%s'" % COMPANY)
     check("线索记下产品名、渠道、状态", row == "E2E 测试产品|%s|0|1" % REF, row)
+    host = sql("select ifnull(source_host, 'NULL') from portal_office_lead where company_name='%s' and lead_type='1'" % COMPANY)
+    check("线索记下来源站点", host == HOST, host)
     clear_limits()
     res = api("POST", "/portal/user/office/lead", lead, token=token)
     check("10 分钟内重复提交被拒", res.get("code") != 200 and "重复" in (res.get("msg") or ""), res.get("msg"))

@@ -45,6 +45,11 @@ public class PortalOfficeLeadVo implements Serializable {
      */
     private String refName;
 
+    /**
+     * 来源站点
+     */
+    private String sourceHost;
+
     private String status;
 
     private String followNote;

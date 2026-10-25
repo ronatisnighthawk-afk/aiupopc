@@ -101,8 +101,11 @@
         </el-table-column>
         <el-table-column label="操作" align="center" width="140" class-name="small-padding fixed-width">
           <template #default="scope">
-            <el-tooltip content="复制推广链接" placement="top">
+            <el-tooltip content="复制门户推广链接" placement="top">
               <el-button link type="primary" icon="DocumentCopy" @click="copyLink(scope.row)"></el-button>
+            </el-tooltip>
+            <el-tooltip v-if="platformBase" content="复制 AI 平台推广链接" placement="top">
+              <el-button link type="primary" icon="Promotion" @click="copyLink(scope.row, platformBase)"></el-button>
             </el-tooltip>
             <el-tooltip content="修改" placement="top">
               <el-button
@@ -158,7 +161,10 @@
           <el-input v-model="form.remark" type="textarea" :rows="2" maxlength="500" placeholder="如：分成约定" />
         </el-form-item>
         <el-form-item v-if="form.code" label="推广链接">
-          <code class="link-preview">{{ linkOf(form.code) }}</code>
+          <div>
+            <code class="link-preview">{{ linkOf(form.code) }}</code>
+            <code v-if="platformBase" class="link-preview link-preview--block">{{ linkOf(form.code, platformBase) }}</code>
+          </div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -206,7 +212,11 @@ const channelFormRef = ref<ElFormInstance>();
  * 门户地址：运营后台是 xxx-ops.域名，门户是 xxx.域名（park-ops → park，edu-ops → edu）
  */
 const portalBase = `${location.protocol}//${location.host.replace(/^([^.]+)-ops\./, '$1.')}`;
-const linkOf = (code: string) => `${portalBase}/office?ref=${encodeURIComponent(code)}`;
+/**
+ * 独立 AI 平台地址（与园区版共用后端，渠道和线索一起统计）：只有园区版构建时由部署脚本传入
+ */
+const platformBase = (import.meta.env.VITE_APP_PLATFORM_URL as string | undefined) || '';
+const linkOf = (code: string, base = portalBase) => `${base}/office?ref=${encodeURIComponent(code)}`;
 
 const initFormData: PortalPromoChannelForm = {
   channelId: undefined,
@@ -276,8 +286,8 @@ const { resetQuery } = useSearchReset({
 });
 
 /** 复制推广链接 */
-const copyLink = async (row: PortalPromoChannelVO) => {
-  const link = linkOf(row.code);
+const copyLink = async (row: PortalPromoChannelVO, base = portalBase) => {
+  const link = linkOf(row.code, base);
   try {
     await navigator.clipboard.writeText(link);
     modal.msgSuccess('已复制：' + link);
@@ -349,5 +359,10 @@ onMounted(() => {
 .link-preview {
   word-break: break-all;
   font-size: 12px;
+}
+
+.link-preview--block {
+  display: block;
+  margin-top: 4px;
 }
 </style>
