@@ -70,6 +70,7 @@ park.aiupopc.cn {
 }
 
 park-ops.aiupopc.cn {
+	import /etc/caddy/guards/ops-site.caddy
 	encode zstd gzip
 	reverse_proxy ruoyi-admin:80
 }
@@ -96,6 +97,7 @@ edu.aiupopc.cn {
 }
 
 edu-ops.aiupopc.cn {
+	import /etc/caddy/guards/ops-site.caddy
 	encode zstd gzip
 	reverse_proxy campus-admin:80
 }
@@ -142,6 +144,7 @@ api.aiupopc.cn {
         handle @api_public_register {
             redir https://ai.aiupopc.cn/register 302
         }
+        import /etc/caddy/guards/ops-api.caddy
         handle @community_token_css {
             reverse_proxy aiupopc-community-ui:80
         }
@@ -175,6 +178,7 @@ ai.aiupopc.cn {
 
 # AIupOPC AI 平台运营后台
 ai-ops.aiupopc.cn {
+	import /etc/caddy/guards/ops-site.caddy
 	encode zstd gzip
 	reverse_proxy platform-admin:80
 }

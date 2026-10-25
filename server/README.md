@@ -5,6 +5,10 @@
 | `edge/caddy/Caddyfile`、`compose.yaml` | `/opt/edge/caddy/` | 唯一公网入口（80/443），按域名反代；Caddyfile 是单文件挂载，改动要整体覆盖，不要 `sed -i` |
 | `etc/cron.d-aiupopc-backup` | `/etc/cron.d/aiupopc-backup` | 每天 03:30 跑 `/opt/backups/backup-daily.sh`（脚本在 `server/backup-daily.sh`） |
 | `edge/switch-domains.sh` | — | 10-10 域名从 duiyue 切到 aiupopc 时用的一次性脚本（写的是 10-25 三层拆分之前的目录），不要整体重跑 |
+| `backup-hourly.sh`、`etc/cron.d-aiupopc-hourly` | `/opt/backups/`、`/etc/cron.d/aiupopc-hourly` | 每小时第 15 分钟备份平台库与 Token 库（保留 48 小时），随后调 `offsite-sync.sh` |
+| `offsite-sync.sh` | `/opt/backups/` | 每日 / 每周 / 每小时备份逐个 AES-256 加密，rsync 到北京服务器 `aiupbak@39.107.190.228:`（rrsync 限定只能写 `/opt/offsite/aiupopc/backups`，只许本机连）；口令 `/root/.offsite-pass` |
+| `healthcheck.sh`、`etc/cron.d-aiupopc-health` | `/opt/backups/`、`/etc/cron.d/aiupopc-health` | 每 2 分钟检查站点、容器、备份、磁盘内存，结果写 `https://aiupopc.cn/status.json`（云监控探测 `"ok": true`），状态变化记 `/opt/backups/health.log` |
+| `edge/ops-gate.sh` | `/opt/edge/caddy/` | 四个后台的网关门禁（共用运维账号 ops），口令只在服务器 `guards/ops-gate.txt`；`rotate` 换口令 |
 | `etc/docker-daemon.json` | `/etc/docker/daemon.json` | 镜像加速与容器日志轮转（20m × 3） |
 
 `/opt/edge/caddy/guards/aigc.caddy`（旧的 Basic Auth 口令哈希）已不再使用，不入库。各应用的 `secrets.env`、`ACCESS.txt` 永远不入库。

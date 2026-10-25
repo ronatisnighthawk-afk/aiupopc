@@ -132,6 +132,8 @@ try:
     res = send_code(PHONE_A)
     code = (res.get("data") or {}).get("code")
     check("发送成功并返回验证码", res.get("code") == 200 and bool(code), res.get("msg"))
+    # 测试模式（没开通阿里云短信）：验证码随响应返回，已注册手机号的验证码登录、找回密码会被关掉
+    MOCK = bool((res.get("data") or {}).get("mock"))
     res2 = send_code(PHONE_A)
     check("1 分钟内再发被限流", res2.get("code") != 200 and "频繁" in (res2.get("msg") or ""), res2.get("msg"))
     bad = api("POST", "/auth/sms/send", {"phone": "12345", "code": "1", "uuid": "x"})
@@ -147,47 +149,59 @@ try:
     plain = api("POST", "/auth/phone/register", {"phone": PHONE_A, "smsCode": code, "password": PASSWORD})
     check("不加密的请求被拒绝", plain.get("code") in (403, 500) and plain.get("code") != 200, plain.get("msg"))
     clear_limits()
-    code = send_code(PHONE_A)["data"]["code"]
-    res = api("POST", "/auth/phone/register", {"phone": PHONE_A, "smsCode": code, "password": PASSWORD}, encrypt=True)
-    check("重复注册被拒", res.get("code") != 200 and "已注册" in (res.get("msg") or ""), res.get("msg"))
+    if MOCK:
+        # 测试模式：验证码会随响应返回，已注册的手机号不再发码（不能验证码登录、找回密码）
+        res = send_code(PHONE_A)
+        check("测试模式下已注册手机号不发验证码", res.get("code") != 200 and "密码登录" in (res.get("msg") or ""), res.get("msg"))
+    else:
+        code = send_code(PHONE_A)["data"]["code"]
+        res = api("POST", "/auth/phone/register", {"phone": PHONE_A, "smsCode": code, "password": PASSWORD}, encrypt=True)
+        check("重复注册被拒", res.get("code") != 200 and "已注册" in (res.get("msg") or ""), res.get("msg"))
 
     print("== 手机号 + 验证码登录")
     clear_limits()
-    code = send_code(PHONE_A)["data"]["code"]
     res = api("POST", "/auth/login", {"phoneNumber": PHONE_A, "smsCode": "000000", "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
     check("验证码错误登录失败", res.get("code") != 200, res.get("msg"))
-    res = api("POST", "/auth/login", {"phoneNumber": PHONE_A, "smsCode": code, "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
-    token = (res.get("data") or {}).get("access_token")
-    check("验证码登录成功", bool(token), res.get("msg"))
-    info = api("GET", "/system/user/getInfo", token=token)
-    user = (info.get("data") or {}).get("user") or {}
-    check("getInfo 返回手机号（打码）", user.get("userName") == PHONE_A and "****" in (user.get("phoneNumber") or ""), user.get("phoneNumber"))
+    if not MOCK:
+        code = send_code(PHONE_A)["data"]["code"]
+        res = api("POST", "/auth/login", {"phoneNumber": PHONE_A, "smsCode": code, "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
+        check("验证码登录成功", bool((res.get("data") or {}).get("access_token")), res.get("msg"))
     unreg = api("POST", "/auth/login", {"phoneNumber": "13900000009", "smsCode": "123456", "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
     check("未注册手机号验证码登录失败", unreg.get("code") != 200, unreg.get("msg"))
 
     print("== 手机号 + 密码登录")
     uuid, answer = captcha()
     res = api("POST", "/auth/login", {"username": PHONE_A, "password": PASSWORD, "code": answer, "uuid": uuid, "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
-    check("密码登录成功", bool((res.get("data") or {}).get("access_token")), res.get("msg"))
+    token = (res.get("data") or {}).get("access_token")
+    check("密码登录成功", bool(token), res.get("msg"))
+    info = api("GET", "/system/user/getInfo", token=token)
+    user = (info.get("data") or {}).get("user") or {}
+    check("getInfo 返回手机号（打码）", user.get("userName") == PHONE_A and "****" in (user.get("phoneNumber") or ""), user.get("phoneNumber"))
 
     print("== 找回密码")
     clear_limits()
-    code = send_code(PHONE_A)["data"]["code"]
-    res = api("POST", "/auth/password/reset", {"phone": PHONE_A, "smsCode": code, "password": NEW_PASSWORD}, encrypt=True)
-    check("重置成功", res.get("code") == 200, res.get("msg"))
-    old = api("GET", "/system/user/getInfo", token=token)
-    check("重置后旧登录态失效", old.get("code") == 401, old.get("msg"))
-    uuid, answer = captcha()
-    res = api("POST", "/auth/login", {"username": PHONE_A, "password": NEW_PASSWORD, "code": answer, "uuid": uuid, "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
-    token = (res.get("data") or {}).get("access_token")
-    check("新密码登录成功", bool(token), res.get("msg"))
-    uuid, answer = captcha()
-    res = api("POST", "/auth/login", {"username": PHONE_A, "password": PASSWORD, "code": answer, "uuid": uuid, "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
-    check("旧密码登录失败", res.get("code") != 200, res.get("msg"))
-    clear_limits()
-    code = send_code("13900000009")["data"]["code"]
-    res = api("POST", "/auth/password/reset", {"phone": "13900000009", "smsCode": code, "password": NEW_PASSWORD}, encrypt=True)
-    check("未注册手机号不能重置", res.get("code") != 200 and "没有注册" in (res.get("msg") or ""), res.get("msg"))
+    password = PASSWORD
+    if MOCK:
+        res = api("POST", "/auth/password/reset", {"phone": PHONE_A, "smsCode": "123456", "password": NEW_PASSWORD}, encrypt=True)
+        check("测试模式下不能找回密码", res.get("code") != 200 and "密码登录" in (res.get("msg") or ""), res.get("msg"))
+    else:
+        code = send_code(PHONE_A)["data"]["code"]
+        res = api("POST", "/auth/password/reset", {"phone": PHONE_A, "smsCode": code, "password": NEW_PASSWORD}, encrypt=True)
+        check("重置成功", res.get("code") == 200, res.get("msg"))
+        old = api("GET", "/system/user/getInfo", token=token)
+        check("重置后旧登录态失效", old.get("code") == 401, old.get("msg"))
+        uuid, answer = captcha()
+        res = api("POST", "/auth/login", {"username": PHONE_A, "password": NEW_PASSWORD, "code": answer, "uuid": uuid, "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
+        token = (res.get("data") or {}).get("access_token")
+        check("新密码登录成功", bool(token), res.get("msg"))
+        uuid, answer = captcha()
+        res = api("POST", "/auth/login", {"username": PHONE_A, "password": PASSWORD, "code": answer, "uuid": uuid, "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
+        check("旧密码登录失败", res.get("code") != 200, res.get("msg"))
+        password = NEW_PASSWORD
+        clear_limits()
+        code = send_code("13900000009")["data"]["code"]
+        res = api("POST", "/auth/password/reset", {"phone": "13900000009", "smsCode": code, "password": NEW_PASSWORD}, encrypt=True)
+        check("未注册手机号不能重置", res.get("code") != 200 and "没有注册" in (res.get("msg") or ""), res.get("msg"))
 
     print("== 绑定 / 更换手机号")
     clear_limits()
@@ -199,7 +213,7 @@ try:
     row = sql("select phone_number from sys_user where user_name='%s'" % PHONE_A)
     check("数据库已更新", row == PHONE_B, row)
     uuid, answer = captcha()
-    res = api("POST", "/auth/login", {"username": PHONE_B, "password": NEW_PASSWORD, "code": answer, "uuid": uuid, "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
+    res = api("POST", "/auth/login", {"username": PHONE_B, "password": password, "code": answer, "uuid": uuid, "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
     check("老账号用新绑定的手机号 + 密码登录", bool((res.get("data") or {}).get("access_token")), res.get("msg"))
 finally:
     print("== 清理测试账号")

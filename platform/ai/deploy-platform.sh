@@ -192,12 +192,16 @@ log "  模型 $(echo "select count(*) from portal_model where status = '0'" | db
 
 log "[7] 网关（只改平台的两个站点块，原地写回：Caddyfile 是单文件挂载，换文件会让容器看不到新内容）"
 changed=$(python3 - "$G/Caddyfile" "$PORTAL_HOST" "$ADMIN_HOST" <<'PY'
-import re, shutil, sys, time
+import os, re, shutil, sys, time
 path, portal, admin = sys.argv[1:4]
 blocks = {
     portal: ("AIupOPC AI 平台前台（/opt/aiupopc-platform，独立的后端与数据库）", "platform-portal:80"),
     admin: ("AIupOPC AI 平台运营后台", "platform-admin:80"),
 }
+# 运营后台的门禁（/opt/edge/caddy/ops-gate.sh 生成）：改写站点块时保留
+GUARD = ["\timport /etc/caddy/guards/ops-site.caddy"] if os.path.exists(os.path.dirname(path) + "/guards/ops-site.caddy") else []
+def body(host, upstream):
+    return (GUARD if host == admin else []) + ["\tencode zstd gzip", "\treverse_proxy " + upstream]
 lines = open(path, encoding="utf-8").read().split("\n")
 out, i, done = [], 0, set()
 while i < len(lines):
@@ -210,7 +214,7 @@ while i < len(lines):
         while lines[j] != "}":
             j += 1
         comment, upstream = blocks[host]
-        out += ["# " + comment, host + " {", "\tencode zstd gzip", "\treverse_proxy " + upstream, "}"]
+        out += ["# " + comment, host + " {"] + body(host, upstream) + ["}"]
         done.add(host)
         i = j + 1
         continue
@@ -221,7 +225,7 @@ for host in (portal, admin):
         comment, upstream = blocks[host]
         while out and out[-1] == "":
             out.pop()
-        out += ["", "# " + comment, host + " {", "\tencode zstd gzip", "\treverse_proxy " + upstream, "}", ""]
+        out += ["", "# " + comment, host + " {"] + body(host, upstream) + ["}", ""]
 new = "\n".join(out)
 old = open(path, encoding="utf-8").read()
 if new != old:

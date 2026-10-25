@@ -59,6 +59,8 @@ import java.util.Map;
  * 手机号注册的账号 user_name 就是手机号，因此「手机号 + 密码」也能走原有的密码登录。
  * <p>
  * 没有配置短信服务时（portal.sms.mock=true）不发短信：验证码写进日志并随响应返回，前端自动填入，便于演示和联调。
+ * 这时谁都能拿到任意手机号的验证码，所以测试模式下验证码只发给还没注册的手机号（注册用）：
+ * 已注册的手机号不能用验证码登录、找回密码，防止冒用他人账号；开通阿里云短信后自动恢复。
  * <p>
  * 统一认证（portal.auth.central-url，见 PortalCentralAuthService）开启时，账号由公共 AI 平台管理：
  * 本门户不再发码、注册、找回密码、绑定手机，用户在平台登录后带一次性票据回来，走 /auth/platform/login。
@@ -74,6 +76,7 @@ public class PortalAuthController {
     private static final String IP_LIMIT_KEY = "portal:sms:ip:";
     private static final String DAY_LIMIT_KEY = "portal:sms:day:";
     private static final String CENTRAL_MSG = "账号已统一到 AIupOPC AI 平台，请在 AI 平台注册、登录或找回密码";
+    private static final String MOCK_MSG = "短信服务开通前，已注册的手机号请用密码登录；忘记密码请联系平台运营";
 
     private final CaptchaProperties captchaProperties;
     private final ISysConfigService configService;
@@ -104,6 +107,9 @@ public class PortalAuthController {
     public R<Map<String, Object>> sendSmsCode(@Validated @RequestBody SmsSendBo bo) {
         if (centralAuth.enabled()) {
             return R.fail(CENTRAL_MSG);
+        }
+        if (smsMock && userService.selectUserByPhoneNumber(bo.getPhone()) != null) {
+            return R.fail(MOCK_MSG);
         }
         validateImageCaptcha(bo.getCode(), bo.getUuid());
         checkQuota(bo.getPhone());
@@ -170,6 +176,9 @@ public class PortalAuthController {
     public R<Void> resetPassword(@Validated @RequestBody PasswordResetBo bo) {
         if (centralAuth.enabled()) {
             return R.fail(CENTRAL_MSG);
+        }
+        if (smsMock) {
+            return R.fail(MOCK_MSG);
         }
         consumeSmsCode(bo.getPhone(), bo.getSmsCode());
         SysUserVo user = userService.selectUserByPhoneNumber(bo.getPhone());

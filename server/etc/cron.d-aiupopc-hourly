@@ -1,0 +1,5 @@
+# AIupOPC 每小时备份：公共 AI 平台库与 Token 超市库，保留 48 小时；随后加密同步到北京服务器（异地）
+# 脚本 /opt/backups/backup-hourly.sh（会调用 offsite-sync.sh），日志 /opt/backups/backup-hourly.log
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+15 * * * * root /opt/backups/backup-hourly.sh >> /opt/backups/backup-hourly.log 2>&1
