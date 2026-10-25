@@ -50,7 +50,7 @@
           <div class="card side-card">
             <b>开发者自助接入</b>
             <p>注册后在个人中心获取 API 令牌，按 OpenAI 规范即可调用。</p>
-            <router-link to="/developer" class="more-link">查看接入方式 →</router-link>
+            <router-link to="/models" class="more-link">查看模型 API →</router-link>
           </div>
           <div class="card side-card">
             <b>园区与学校</b>

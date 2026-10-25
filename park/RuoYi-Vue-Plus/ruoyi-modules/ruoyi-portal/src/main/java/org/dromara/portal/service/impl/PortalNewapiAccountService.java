@@ -166,6 +166,15 @@ public class PortalNewapiAccountService {
     /**
      * 额度单位换算成元（按配置的汇率），保留 4 位小数
      */
+    /**
+     * 人民币金额换成 Token 平台额度（与 toYuan 互逆，向下取整），兑换码充值用
+     */
+    public long fromYuan(BigDecimal yuan) {
+        boolean cny = usdToCny != null && usdToCny.compareTo(BigDecimal.ZERO) > 0;
+        BigDecimal usd = cny ? yuan.divide(usdToCny, 10, RoundingMode.DOWN) : yuan;
+        return usd.multiply(QUOTA_PER_USD).setScale(0, RoundingMode.DOWN).longValueExact();
+    }
+
     public BigDecimal toYuan(Object quota) {
         BigDecimal usd = BigDecimal.valueOf(toLong(quota)).divide(QUOTA_PER_USD, 8, RoundingMode.HALF_UP);
         boolean cny = usdToCny != null && usdToCny.compareTo(BigDecimal.ZERO) > 0;

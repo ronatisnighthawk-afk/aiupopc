@@ -38,14 +38,14 @@
         </div>
         <span class="pillar-more">查看全部产品 →</span>
       </router-link>
-      <router-link to="/developer" class="card pillar">
-        <span class="pillar-kicker">Token 超市</span>
+      <router-link to="/models" class="card pillar">
+        <span class="pillar-kicker">模型 API</span>
         <h2>国产大模型统一接入</h2>
         <p>兼容 OpenAI 接口，替换接口地址和令牌即可调用；按量计费，用量明细随时可查，企业可对公采购。</p>
         <div class="pillar-tags">
           <span v-for="vendor in vendors.slice(0, 4)" :key="vendor" class="mini-tag">{{ vendor }}</span>
         </div>
-        <span class="pillar-more">查看接入方式 →</span>
+        <span class="pillar-more">查看模型与接入方式 →</span>
       </router-link>
     </section>
 
@@ -112,7 +112,7 @@
       <div class="block-head">
         <div>
           <h2>行业解决方案</h2>
-          <p class="muted">面向园区与学校的 AI 社区平台，已集成 AI 办公与 Token 超市</p>
+          <p class="muted">面向园区与学校的 AI 社区平台，已集成 AI 办公与模型 API</p>
         </div>
       </div>
       <div class="grid grid-2">
@@ -183,7 +183,7 @@ const reasons = [
 
 const steps = [
   { title: '注册账号', desc: '手机号注册，一分钟完成' },
-  { title: '选择产品或模型', desc: '浏览 AI 办公产品，或在模型与价格页挑选模型' },
+  { title: '选择产品或模型', desc: '浏览 AI 办公产品，或在模型 API 页挑选模型' },
   { title: '试用或获取令牌', desc: '申请办公产品试用；在个人中心获取 API 令牌' },
   { title: '落地使用', desc: '顾问协助开通与培训；替换接口地址即可调用模型' }
 ];

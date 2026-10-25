@@ -1,0 +1,62 @@
+package org.dromara.portal.domain.vo;
+
+import io.github.linpeilie.annotations.AutoMapper;
+import lombok.Data;
+import org.dromara.common.translation.annotation.Translation;
+import org.dromara.common.translation.constant.TransConstant;
+import org.dromara.portal.domain.PortalRedeemCode;
+
+import java.io.Serial;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+/**
+ * 兑换码视图对象 portal_redeem_code
+ */
+@Data
+@AutoMapper(target = PortalRedeemCode.class)
+public class PortalRedeemCodeVo implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
+
+    private Long codeId;
+
+    private String code;
+
+    private String batchNo;
+
+    private String batchName;
+
+    private BigDecimal amount;
+
+    private String status;
+
+    private LocalDateTime expireTime;
+
+    private Long usedBy;
+
+    /**
+     * 兑换账号
+     */
+    @Translation(type = TransConstant.USER_ID_TO_NAME, mapper = "usedBy")
+    private String usedByName;
+
+    private LocalDateTime usedTime;
+
+    private Long usedQuota;
+
+    private String remark;
+
+    private Long createBy;
+
+    /**
+     * 生成人
+     */
+    @Translation(type = TransConstant.USER_ID_TO_NAME, mapper = "createBy")
+    private String createByName;
+
+    private LocalDateTime createTime;
+
+}

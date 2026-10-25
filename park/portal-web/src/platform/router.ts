@@ -3,16 +3,17 @@ import { site } from '@/config/site';
 import { isLoggedIn } from '@/store/user';
 import { captureRef } from '@/utils/promo';
 
-/** 独立平台的路由：首页、AI 办公、模型与价格、Token 超市接入、账号相关；页面大多与门户共用 */
+/** 独立平台的路由：首页、AI 办公、模型 API（模型与价格 + 接入）、企业采购、账号相关；页面大多与门户共用 */
 const router = createRouter({
   history: createWebHistory(),
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior: to => (to.hash ? { el: to.hash, top: 80 } : { top: 0 }),
   routes: [
     { path: '/', name: 'home', component: () => import('./views/Home.vue'), meta: { title: '' } },
     { path: '/office', name: 'office', component: () => import('@/views/Office.vue'), meta: { title: 'AI 办公' } },
     { path: '/office/:id', name: 'office-detail', component: () => import('@/views/OfficeDetail.vue'), meta: { title: 'AI 办公' } },
-    { path: '/models', name: 'models', component: () => import('@/views/Models.vue'), meta: { title: '模型与价格' } },
-    { path: '/developer', name: 'developer', component: () => import('./views/Token.vue'), meta: { title: 'Token 超市' } },
+    { path: '/models', name: 'models', component: () => import('./views/ModelApi.vue'), meta: { title: '模型 API' } },
+    // 原「Token 超市」页已并入「模型 API」
+    { path: '/developer', redirect: '/models' },
     { path: '/contact', name: 'contact', component: () => import('./views/Contact.vue'), meta: { title: '联系我们' } },
     { path: '/login', name: 'login', component: () => import('@/views/Login.vue'), meta: { title: '登录', bare: true } },
     { path: '/register', name: 'register', component: () => import('@/views/Register.vue'), meta: { title: '注册', bare: true } },

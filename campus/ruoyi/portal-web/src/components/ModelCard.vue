@@ -17,7 +17,7 @@
       <span v-if="model.contextLength" class="tag tag--plain">{{ model.contextLength }}</span>
     </div>
 
-    <p class="model-desc">{{ model.description || '暂无简介' }}</p>
+    <p v-if="model.description" class="model-desc">{{ model.description }}</p>
 
     <div class="model-tags">
       <span v-for="tag in splitTags(model.tags).slice(0, 3)" :key="tag" class="mini-tag">{{ tag }}</span>

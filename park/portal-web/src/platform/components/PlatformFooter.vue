@@ -8,8 +8,8 @@
       <div class="p-footer-col">
         <h4>产品</h4>
         <router-link to="/office">AI 办公</router-link>
-        <router-link to="/models">模型与价格</router-link>
-        <router-link to="/developer">Token 超市</router-link>
+        <router-link to="/models">模型 API</router-link>
+        <router-link :to="{ path: '/models', hash: '#topup' }">充值方式</router-link>
       </div>
       <div class="p-footer-col">
         <h4>解决方案</h4>

@@ -71,8 +71,7 @@ const menuOpen = ref(false);
 const navItems = [
   { path: '/', label: '首页' },
   { path: '/office', label: 'AI 办公' },
-  { path: '/models', label: '模型与价格' },
-  { path: '/developer', label: 'Token 超市' },
+  { path: '/models', label: '模型 API' },
   { path: '/contact', label: '企业采购' }
 ];
 

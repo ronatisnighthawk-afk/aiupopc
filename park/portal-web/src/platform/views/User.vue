@@ -6,7 +6,10 @@
       <div class="card user-card">
         <el-tabs v-model="tab">
           <el-tab-pane label="Token 与 API" name="dev">
-            <TokenPanel v-if="tab === 'dev'" />
+            <template v-if="tab === 'dev'">
+              <RedeemCard purchase-to="/contact" class="redeem" @redeemed="tokenKey++" />
+              <TokenPanel :key="tokenKey" />
+            </template>
           </el-tab-pane>
 
           <el-tab-pane label="AI 办公咨询" name="office">
@@ -57,6 +60,7 @@ import { useRoute } from 'vue-router';
 import { listMyOfficeLeads, type OfficeLeadItem, officeLeadStatuses } from '@/api/office';
 import { type CooperationApplyItem, listMyCooperationApply } from '@/api/portal';
 import PageHero from '@/components/PageHero.vue';
+import RedeemCard from '@/components/RedeemCard.vue';
 import TokenPanel from '@/components/TokenPanel.vue';
 import { cooperationStatuses } from '@/constants/dicts';
 import { userState } from '@/store/user';
@@ -66,6 +70,8 @@ const route = useRoute();
 const tabs = ['dev', 'office', 'coop'];
 const tab = ref(tabs.includes(String(route.query.tab)) ? String(route.query.tab) : 'dev');
 const displayName = computed(() => userState.nickName || userState.userName || '我的账号');
+/** 兑换成功后换 key 让 TokenPanel 重新加载余额 */
+const tokenKey = ref(0);
 
 const office = reactive({ loading: false, loaded: false, rows: [] as OfficeLeadItem[] });
 const coop = reactive({ loading: false, loaded: false, rows: [] as CooperationApplyItem[] });
@@ -104,6 +110,10 @@ watch(() => route.query.tab, value => {
 
 .user-card {
   padding: 8px 24px 24px;
+}
+
+.redeem {
+  margin-bottom: 20px;
 }
 
 .tab-more {

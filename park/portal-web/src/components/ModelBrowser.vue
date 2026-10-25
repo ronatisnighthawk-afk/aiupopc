@@ -1,0 +1,204 @@
+<template>
+  <div>
+    <div class="filter-bar">
+      <div class="filter-row">
+        <span class="filter-label">类型</span>
+        <span class="chip" :class="{ active: !filters.modelType }" @click="filters.modelType = ''">全部</span>
+        <span
+          v-for="item in usedTypes"
+          :key="item.value"
+          class="chip"
+          :class="{ active: filters.modelType === item.value }"
+          @click="filters.modelType = item.value"
+        >
+          {{ item.label }}
+        </span>
+      </div>
+      <div v-if="vendors.length" class="filter-row">
+        <span class="filter-label">厂商</span>
+        <span class="chip" :class="{ active: !filters.vendor }" @click="filters.vendor = ''">全部</span>
+        <span
+          v-for="vendor in vendors"
+          :key="vendor"
+          class="chip"
+          :class="{ active: filters.vendor === vendor }"
+          @click="filters.vendor = vendor"
+        >
+          {{ vendor }}
+        </span>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">搜索</span>
+        <el-input v-model="filters.keyword" placeholder="输入模型名称或关键字" clearable class="search-input" />
+        <span class="muted result-count">共 {{ filtered.length }} 个模型</span>
+      </div>
+    </div>
+
+    <div v-loading="loading" class="list-area">
+      <div v-if="filtered.length" class="grid grid-4">
+        <ModelCard v-for="item in filtered" :key="item.modelId" :model="item" @detail="showDetail" />
+      </div>
+      <el-empty v-else-if="!loading" description="没有找到符合条件的模型" />
+    </div>
+
+    <el-dialog v-model="detailVisible" :title="current?.displayName || current?.modelName" width="640px" append-to-body>
+      <template v-if="current">
+        <div class="detail-meta">
+          <span v-if="current.vendor" class="tag">{{ current.vendor }}</span>
+          <span class="tag">{{ labelOf(modelTypes, current.modelType) || '模型' }}</span>
+          <span v-if="current.contextLength" class="tag">上下文 {{ current.contextLength }}</span>
+          <code>{{ current.modelName }}</code>
+        </div>
+        <p v-if="current.description" class="detail-desc">{{ current.description }}</p>
+        <div class="detail-price">
+          <template v-if="current.inputPrice != null">
+            输入 <b>{{ formatPrice(current.inputPrice) }}</b>
+            <template v-if="current.outputPrice != null">，输出 <b>{{ formatPrice(current.outputPrice) }}</b></template>
+            <span class="muted">（{{ current.priceUnit }}<template v-if="tiered"> 起</template>）</span>
+            <div v-if="tiered" class="muted">{{ current.priceNote }}</div>
+          </template>
+          <span v-else class="muted">{{ current.priceNote || '价格以控制台为准' }}</span>
+        </div>
+        <div class="code-title">调用示例</div>
+        <pre class="code-block">{{ curlExample }}</pre>
+      </template>
+      <template #footer>
+        <el-button @click="copyExample">复制示例</el-button>
+        <el-button type="primary" @click="getKey">获取 API Key</el-button>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ElMessage } from 'element-plus';
+import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { listModels, type ModelItem } from '@/api/portal';
+import ModelCard from '@/components/ModelCard.vue';
+import { site } from '@/config/site';
+import { labelOf, modelTypes } from '@/constants/dicts';
+import { formatPrice } from '@/utils/format';
+
+/**
+ * 模型列表：按类型、厂商筛选与搜索，点卡片看详情和调用示例。门户模型广场与 AI 平台「模型 API」共用。
+ * keyTo：「获取 API Key」跳转的站内地址；不传时打开 Token 控制台。
+ */
+const props = defineProps<{ keyTo?: string }>();
+const router = useRouter();
+
+const loading = ref(true);
+const all = ref<ModelItem[]>([]);
+const filters = reactive({ modelType: '', vendor: '', keyword: '' });
+const detailVisible = ref(false);
+const current = ref<ModelItem | null>(null);
+
+const vendors = computed(() => [...new Set(all.value.map(item => item.vendor).filter(Boolean))]);
+/** 只显示有模型的类型 */
+const usedTypes = computed(() => modelTypes.filter(type => all.value.some(item => item.modelType === type.value)));
+const tiered = computed(() => (current.value?.priceNote || '').startsWith('阶梯计价'));
+
+const filtered = computed(() => {
+  const keyword = filters.keyword.trim().toLowerCase();
+  return all.value.filter(
+    item =>
+      (!filters.modelType || item.modelType === filters.modelType) &&
+      (!filters.vendor || item.vendor === filters.vendor) &&
+      (!keyword ||
+        [item.modelName, item.displayName, item.description, item.tags].some(value =>
+          (value || '').toLowerCase().includes(keyword)
+        ))
+  );
+});
+
+const curlExample = computed(() => {
+  if (!current.value) {
+    return '';
+  }
+  return [
+    `curl ${site.apiBaseUrl}/chat/completions \\`,
+    '  -H "Authorization: Bearer sk-你的令牌" \\',
+    '  -H "Content-Type: application/json" \\',
+    `  -d '{"model": "${current.value.modelName}", "messages": [{"role": "user", "content": "你好"}]}'`
+  ].join('\n');
+});
+
+const showDetail = (item: ModelItem) => {
+  current.value = item;
+  detailVisible.value = true;
+};
+
+const getKey = () => {
+  if (props.keyTo) {
+    detailVisible.value = false;
+    router.push(props.keyTo);
+  } else {
+    window.open(site.apiConsoleUrl, '_blank', 'noopener');
+  }
+};
+
+const copyExample = async () => {
+  try {
+    await navigator.clipboard.writeText(curlExample.value);
+    ElMessage.success('已复制到剪贴板');
+  } catch {
+    ElMessage.warning('复制失败，请手动选择复制');
+  }
+};
+
+onMounted(async () => {
+  try {
+    const res = await listModels();
+    all.value = res.data || [];
+  } catch {
+    // 错误信息已由请求工具提示
+  } finally {
+    loading.value = false;
+  }
+});
+</script>
+
+<style scoped>
+.search-input {
+  width: 320px;
+  max-width: 100%;
+}
+
+.detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.detail-desc {
+  line-height: 1.7;
+  color: var(--portal-text-2);
+}
+
+.detail-price {
+  margin-top: 12px;
+}
+
+.detail-price b {
+  color: var(--brand-teal);
+}
+
+.code-title {
+  margin: 18px 0 8px;
+  font-weight: 600;
+}
+
+.code-block {
+  margin: 0;
+  padding: 16px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--portal-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+</style>

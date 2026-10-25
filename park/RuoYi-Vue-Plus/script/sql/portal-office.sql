@@ -136,26 +136,45 @@ insert ignore into sys_menu values(1778000000000000122, '渠道新增', 17780000
 insert ignore into sys_menu values(1778000000000000123, '渠道修改', 1778000000000000013, 3, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:promoChannel:edit', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
 insert ignore into sys_menu values(1778000000000000124, '渠道删除', 1778000000000000013, 4, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:promoChannel:remove', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
 
--- 首批产品：只写公开、可核实的信息，不放厂商 logo；价格以厂商官方为准，渠道链接拿到授权后在后台填
-insert ignore into portal_office_product (product_id, name, vendor, category, slogan, description, highlights, scenarios, audience, price_note, trial_enabled, tags, is_recommend, sort, status, create_dept, create_by, create_time, remark) values
-(1778030000000000001, '千问办公', '阿里巴巴', '1',
- '一站式 AI Agent 办公平台：交代任务，交付成果',
- '千问办公是阿里推出的 AI Agent 办公平台，把写文档、做表格、整理资料、处理日常事务等工作交给智能体完成并交付成果。已接入钉钉、飞书、企业微信等办公工具，并推出面向电商商家的电商版。',
- '用自然语言交代任务，智能体自动拆解执行并交付文档、表格等成果\n可接入钉钉、飞书、企业微信等常用办公工具\n电商版对接常用电商经营工具，覆盖商品、营销、数据分析等环节\n企业版按席位与积分包采购，支持统一管理',
- '公文、方案、周报等文档写作与润色\n表格整理、数据汇总与分析\n电商商品上新、营销文案与经营数据复盘\n会议纪要与资料整理',
- '园区企业、电商商家、一人公司与小微团队', '以厂商官方报价为准，可咨询企业版席位与积分包方案', 'Y', 'Agent,文档,表格,电商', 'Y', 1, '0',
- 1761000000000000103, 1761100000000000001, sysdate(), '首批产品'),
-(1778030000000000002, 'WorkBuddy', '腾讯云', '1',
- '企业效率智能体：把重复性工作交给 AI 助手',
- 'WorkBuddy 是腾讯云推出的企业效率智能体产品，面向企业日常办公与业务流程，帮助团队把信息检索、内容生成、流程处理等重复性工作交给 AI 完成。企业版按人数订阅。',
- '面向企业办公场景的效率智能体\n覆盖信息检索、内容生成、流程处理等日常工作\n企业版提供统一管理与权限控制\n可结合企业知识与业务系统落地',
- '日常办公事务与资料处理\n团队知识检索与问答\n营销与运营内容生成\n业务流程中的重复性环节自动化',
- '园区企业、中小企业团队、OPC 创业团队', '以厂商官方报价为准，企业版按人数订阅', 'Y', '智能体,企业版,效率', 'Y', 2, '0',
- 1761000000000000103, 1761100000000000001, sysdate(), '首批产品'),
-(1778030000000000003, '豆包企业版', '字节跳动', '1',
- '与飞书深度融合的企业 AI 助手（内测中）',
- '豆包企业版是字节跳动面向企业的 AI 助手，与飞书深度融合，目前在部分飞书客户中内测。可先登记意向，开放后第一时间协助开通与培训。',
- '与飞书办公协同深度融合\n面向企业的知识问答、写作与分析\n企业级管理与数据安全能力\n目前内测中，开放后可协助开通',
- '飞书协同办公与知识管理\n文档写作、总结与翻译\n数据分析与汇报\n团队日常问答',
- '已使用飞书的企业与团队', '内测中，开放后以厂商官方报价为准', 'Y', '飞书,企业助手,内测', 'N', 3, '0',
- 1761000000000000103, 1761100000000000001, sysdate(), '首批产品');
+-- 产品目录不放在这里（这个文件每次部署都会执行，放种子数据会把后台删掉的产品加回来）；
+-- 首批产品见 park/deploy/office-products-aliyun.sql，新环境初始化时执行一次
+
+-- ----------------------------
+-- 兑换码充值（2026-10-25）：运营后台批量生成兑换码（线下收款 / 对公采购 / 活动发放），
+-- 用户在个人中心输入兑换码，金额按 Token 超市的人民币汇率换算成额度，充进自己的 Token 账号
+-- ----------------------------
+create table if not exists portal_redeem_code (
+    code_id         bigint(20)    not null                   comment '兑换码ID',
+    code            varchar(32)   not null                   comment '兑换码（XXXX-XXXX-XXXX-XXXX）',
+    batch_no        varchar(32)   not null                   comment '批次号（同一次生成的一批）',
+    batch_name      varchar(100)  not null                   comment '批次名称，如「10 月对公采购-某公司」',
+    amount          decimal(10,2) not null                   comment '面值（元）',
+    status          char(1)       default '0'                comment '状态（0未使用 1已使用 2已作废）',
+    expire_time     datetime      default null               comment '兑换截止时间，空为不限',
+    used_by         bigint(20)    default null               comment '兑换用户',
+    used_time       datetime      default null               comment '兑换时间',
+    used_quota      bigint(20)    default null               comment '充进 Token 账号的额度（500000 = 1 美元）',
+    create_dept     bigint(20)    default null               comment '创建部门',
+    create_by       bigint(20)    default null               comment '创建者',
+    create_time     datetime                                 comment '创建时间',
+    update_by       bigint(20)    default null               comment '更新者',
+    update_time     datetime                                 comment '更新时间',
+    remark          varchar(500)  default null               comment '备注',
+    primary key (code_id),
+    unique key uk_redeem_code (code),
+    key idx_redeem_batch (batch_no),
+    key idx_redeem_used_by (used_by)
+) engine=innodb comment = '兑换码表';
+
+insert ignore into sys_dict_type values(1778010000000000004, '兑换码状态', 'portal_redeem_status', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '兑换码使用状态');
+insert ignore into sys_dict_data values(1778020000000000031, 1, '未使用', '0', 'portal_redeem_status', '', 'primary', 'Y', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
+insert ignore into sys_dict_data values(1778020000000000032, 2, '已使用', '1', 'portal_redeem_status', '', 'success', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
+insert ignore into sys_dict_data values(1778020000000000033, 3, '已作废', '2', 'portal_redeem_status', '', 'info', 'N', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
+
+-- 菜单目录改名：除了 AI 办公，还管兑换码充值
+update sys_menu set menu_name = 'AI 办公与充值', remark = 'AI 办公产品、咨询线索、推广渠道与兑换码' where menu_id = 1778000000000000001;
+insert ignore into sys_menu values(1778000000000000014, '兑换码', 1778000000000000001, 4, 'redeemCode', 'portal/redeemCode/index', '', 'N', 'Y', 'C', '0', '0', 'portal:redeemCode:list', 'money', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, 'Token 充值兑换码生成与核销');
+insert ignore into sys_menu values(1778000000000000131, '兑换码查询', 1778000000000000014, 1, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:redeemCode:query', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
+insert ignore into sys_menu values(1778000000000000132, '兑换码生成', 1778000000000000014, 2, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:redeemCode:add', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
+insert ignore into sys_menu values(1778000000000000133, '兑换码作废', 1778000000000000014, 3, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:redeemCode:edit', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
+insert ignore into sys_menu values(1778000000000000134, '兑换码删除', 1778000000000000014, 4, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:redeemCode:remove', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');

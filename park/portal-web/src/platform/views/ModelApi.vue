@@ -2,11 +2,11 @@
   <div>
     <PageHero
       kicker="统一接口 · 按量计费 · 国产大模型"
-      title="Token 超市"
+      title="模型 API"
       desc="一个账号、一个令牌，调用平台接入的全部大模型。兼容 OpenAI 接口规范，替换接口地址和令牌即可使用；按实际用量计费，用量明细随时可查。"
     />
 
-    <div class="container token-page">
+    <div class="container api-page">
       <div class="card endpoint">
         <div class="endpoint-main">
           <span class="endpoint-label">接口地址（Base URL）</span>
@@ -18,22 +18,26 @@
         </div>
       </div>
 
-      <section class="block">
-        <h2>四步接入</h2>
-        <ol class="steps">
-          <li v-for="(step, index) in steps" :key="step.title" class="card">
-            <span class="step-no">{{ index + 1 }}</span>
+      <ol class="steps">
+        <li v-for="(step, index) in steps" :key="step.title">
+          <span class="step-no">{{ index + 1 }}</span>
+          <div>
             <b>{{ step.title }}</b>
             <p>{{ step.desc }}</p>
-          </li>
-        </ol>
-      </section>
+          </div>
+        </li>
+      </ol>
 
       <section class="block">
         <div class="block-head">
-          <h2>调用示例</h2>
-          <router-link to="/models" class="more-link">查看可用模型与价格 →</router-link>
+          <h2>模型与价格</h2>
+          <span class="muted">单位：元；分档计价的模型显示最低档价格，点卡片看详情和调用示例</span>
         </div>
+        <ModelBrowser key-to="/user?tab=dev" />
+      </section>
+
+      <section class="block">
+        <h2>调用示例</h2>
         <div class="card code-card">
           <div class="code-tabs">
             <button
@@ -53,7 +57,7 @@
 
       <section class="block">
         <h2>常用工具接入</h2>
-        <p class="muted block-desc">以下工具都支持 OpenAI 兼容接口：类型选「OpenAI 兼容」，填入接口地址和令牌，模型名填模型页上的模型标识。</p>
+        <p class="muted block-desc">以下工具都支持 OpenAI 兼容接口：类型选「OpenAI 兼容」，填入接口地址和令牌，模型名填上方卡片里的模型标识。</p>
         <div class="grid grid-3">
           <div v-for="tool in tools" :key="tool.name" class="card tool">
             <b>{{ tool.name }}</b>
@@ -62,16 +66,17 @@
         </div>
       </section>
 
-      <section class="block">
-        <h2>购买与充值</h2>
+      <section id="topup" class="block">
+        <h2>充值方式</h2>
         <div class="grid grid-2">
           <div class="card buy">
-            <b>按量计费</b>
-            <p>按实际调用的 Token 用量扣费，各模型单价见「模型与价格」，以控制台账单为准。新注册账号的余额为 0，充值后即可调用。</p>
+            <b>兑换码充值</b>
+            <p>购买或领取兑换码后，在个人中心「Token 与 API」输入兑换码，金额立即充进你的账号，按量扣费、不过期。新注册账号的余额为 0。</p>
+            <el-button type="primary" plain @click="goRedeem">去兑换</el-button>
           </div>
           <div class="card buy">
             <b>企业对公采购</b>
-            <p>目前暂未开放在线充值，企业与团队可对公采购额度、批量开通令牌，按需定制额度与并发。</p>
+            <p>企业与团队可对公采购额度，我们发放对应金额的兑换码或直接充值到账号；批量开通令牌、定制额度与并发也可以谈。</p>
             <el-button type="primary" plain @click="router.push('/contact')">提交采购需求</el-button>
           </div>
         </div>
@@ -93,6 +98,7 @@
 import { ElMessage } from 'element-plus';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import ModelBrowser from '@/components/ModelBrowser.vue';
 import PageHero from '@/components/PageHero.vue';
 import { site } from '@/config/site';
 import { isLoggedIn } from '@/store/user';
@@ -100,10 +106,10 @@ import { isLoggedIn } from '@/store/user';
 const router = useRouter();
 
 const steps = [
-  { title: '注册账号', desc: '手机号注册并登录本平台' },
-  { title: '获取令牌', desc: '个人中心「Token 与 API」，首次进入自动开通并生成令牌' },
-  { title: '选择模型', desc: '在「模型与价格」查看模型标识与单价' },
-  { title: '发起调用', desc: '按 OpenAI 规范调用，替换接口地址与令牌即可' }
+  { title: '注册账号', desc: '手机号注册并登录' },
+  { title: '获取令牌', desc: '个人中心「Token 与 API」，首次进入自动开通' },
+  { title: '兑换码充值', desc: '输入兑换码，金额立即到账' },
+  { title: '发起调用', desc: '按 OpenAI 规范调用，替换接口地址与令牌' }
 ];
 
 const samples = computed(() => [
@@ -160,8 +166,9 @@ const tools = [
 ];
 
 const faqs = [
-  { q: '怎么计费？', a: '按实际调用的 Token 用量计费，各模型单价见「模型与价格」，部分模型按输入长度或时段分档计价，以控制台账单为准。' },
-  { q: '怎么充值？', a: '目前暂未开放在线充值。企业与团队可在「企业采购」提交需求，对公采购额度后充值到你的账号。' },
+  { q: '怎么计费？', a: '按实际调用的 Token 用量计费，各模型单价见上方模型列表，部分模型按输入长度或时段分档计价，以账单为准。' },
+  { q: '怎么充值？', a: '在个人中心「Token 与 API」输入兑换码即可充值。兑换码可以通过企业对公采购获得，或在活动中领取；在线支付暂未开放。' },
+  { q: '余额会过期吗？', a: '充进账号的余额不过期，按实际调用扣减。兑换码本身可能有兑换截止日期，请在截止前兑换。' },
   { q: '会保存我的请求内容吗？', a: '不保存请求和回复的正文，只记录调用时间、模型和用量用于计费；也不会用你的内容训练模型。' },
   { q: 'API Key 如何保管？', a: '令牌由使用者自行保管，请勿写入前端代码或公开仓库，不得转借、转售；如有泄露请在个人中心重新生成。' }
 ];
@@ -172,6 +179,10 @@ const goKey = () => {
   } else {
     router.push({ path: '/register', query: { redirect: '/user?tab=dev' } });
   }
+};
+
+const goRedeem = () => {
+  router.push(isLoggedIn() ? { path: '/user', query: { tab: 'dev' } } : { path: '/login', query: { redirect: '/user?tab=dev' } });
 };
 
 const copy = async (text: string) => {
@@ -185,7 +196,7 @@ const copy = async (text: string) => {
 </script>
 
 <style scoped>
-.token-page {
+.api-page {
   padding-top: 28px;
 }
 
@@ -225,6 +236,43 @@ const copy = async (text: string) => {
   margin-left: 0;
 }
 
+.steps {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.steps li {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--portal-radius);
+  background: var(--surface-subtle);
+}
+
+.step-no {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.steps p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--portal-text-2);
+  line-height: 1.6;
+}
+
 .block {
   margin-top: 40px;
 }
@@ -237,46 +285,22 @@ const copy = async (text: string) => {
 .block-head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.block-head h2 {
+  margin-bottom: 8px;
+}
+
+.block-head span {
+  font-size: 13px;
 }
 
 .block-desc {
   margin: -6px 0 16px;
   font-size: 14px;
-  line-height: 1.7;
-}
-
-.steps {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.steps li {
-  padding: 20px;
-}
-
-.step-no {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--primary-soft);
-  color: var(--primary);
-  font-weight: 700;
-  margin-bottom: 10px;
-}
-
-.steps p {
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: var(--portal-text-2);
   line-height: 1.7;
 }
 
@@ -352,7 +376,7 @@ const copy = async (text: string) => {
 
 @media (max-width: 900px) {
   .steps {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .endpoint-url {
