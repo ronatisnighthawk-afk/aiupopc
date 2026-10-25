@@ -1,0 +1,80 @@
+# Token 超市（new-api）：平台层，园区版、校园版门户和公共 AI 平台都调用它。服务器 /opt/aiupopc-platform/newapi，
+# 由同目录的 deploy-token.sh 部署（.env 从 /opt/aiupopc-platform/secrets.env 生成）。
+# 不开放宿主机端口：Caddy 和各后端在共享的 edge 网络上用 newapi:3000 访问。
+name: newapi
+
+services:
+  new-api:
+    image: calciumion/new-api:${NEW_API_VERSION:-v1.0.0-rc.37}
+    restart: unless-stopped
+    command: --log-dir /app/logs
+    volumes:
+      - newapi_data:/data
+      - newapi_logs:/app/logs
+    environment:
+      - SQL_DSN=postgresql://newapi:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/new-api
+      - REDIS_CONN_STRING=redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379
+      - SESSION_SECRET=${SESSION_SECRET:?SESSION_SECRET is required}
+      - CRYPTO_SECRET=${CRYPTO_SECRET:?CRYPTO_SECRET is required}
+      - TZ=Asia/Shanghai
+      - ERROR_LOG_ENABLED=true
+      - BATCH_UPDATE_ENABLED=true
+      - NODE_NAME=new-api-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:3000/api/status | grep -o '\"success\":\\s*true' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      default: {}
+      edge:
+        aliases:
+          - newapi
+
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      - PGDATA=/var/lib/postgresql/data
+      - POSTGRES_USER=newapi
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      - POSTGRES_DB=new-api
+      - TZ=Asia/Shanghai
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U newapi -d new-api"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}", "--appendonly", "yes"]
+    environment:
+      - REDISCLI_AUTH=${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  newapi_data:
+  newapi_logs:
+  pg_data:
+  redis_data:
+
+networks:
+  edge:
+    external: true

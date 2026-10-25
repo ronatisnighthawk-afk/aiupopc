@@ -1,0 +1,6 @@
+# AIupOPC Token 超市自动定价：每天 04:00（备份 03:30 之后）按官方价 × 折扣更新价格
+# 脚本 /opt/aiupopc-platform/pricing/auto_pricing.py，配置 pricing-config.json；日志 /opt/backups/pricing/auto-pricing.log，结果 LAST_RUN.json
+# 安装：cp aiupopc-pricing.cron /etc/cron.d/aiupopc-pricing && chmod 644 /etc/cron.d/aiupopc-pricing
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+0 4 * * * root cd /opt/aiupopc-platform/pricing && python3 auto_pricing.py >> /opt/backups/pricing/auto-pricing.log 2>&1
