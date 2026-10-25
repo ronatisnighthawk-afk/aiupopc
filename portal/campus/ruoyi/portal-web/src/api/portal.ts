@@ -362,7 +362,9 @@ export const deleteWork = (workId: string) => request<void>({ url: `/portal/user
 // ---------------------------------------------------------------- 单点登录与 AI 账号
 
 /** 一次性登录票据：带去 AIGC 创作台换取登录态（2 分钟内有效，只能用一次） */
-export const getSsoTicket = () => request<{ ticket: string }>({ url: '/portal/user/sso/ticket', method: 'post' });
+/** 单点登录票据；target 为门户（park / edu）时由账号中心签发，只能由该门户换取 */
+export const getSsoTicket = (target?: string) =>
+  request<{ ticket: string }>({ url: '/portal/user/sso/ticket', method: 'post', params: target ? { target } : undefined });
 
 export interface MyToken {
   username: string;

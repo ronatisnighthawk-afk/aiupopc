@@ -14,6 +14,15 @@ export const site = {
   slogan: 'AI 办公 + 模型 API + AIGC 创作，一站选型、接入、创作',
   description:
     '精选主流 AI 办公智能体，提供选型咨询、试用开通与培训落地；模型 API 统一调用国产大模型；AIGC 创作台做视频与图片。按量计费，企业可对公采购。',
+  /** 平台自己就是账号中心：登录注册在本站完成 */
+  authCentralUrl: '',
+  authClient: '',
+  /** 单点登录：AIGC 创作台，以及统一认证下的两个门户（票据只能由对应门户换取） */
+  ssoTargets: {
+    ...portalSite.ssoTargets,
+    park: { name: 'AIupOPC 园区社区', url: env.VITE_APP_PARK_URL || 'https://park.aiupopc.cn', callback: '/auth/platform', withTarget: true },
+    edu: { name: 'AIupOPC 校园社区', url: env.VITE_APP_EDU_URL || 'https://edu.aiupopc.cn', callback: '/auth/platform', withTarget: true }
+  },
   /** 平台展示的都是真实产品和模型，不显示门户的演示环境提示 */
   demoNotice: '',
 

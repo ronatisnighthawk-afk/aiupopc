@@ -233,7 +233,7 @@ async def logout():
 
 
 @app.get("/api/me")
-async def me(user: dict = Depends(auth.current_user)):
+async def me(request: Request, user: dict = Depends(auth.current_user)):
     out = _public_user(user)
     try:
         out["balance"] = await portal.balance(user["edition"], user["portal_user_id"])
@@ -243,8 +243,10 @@ async def me(user: dict = Depends(auth.current_user)):
     out["counts"] = store.count_jobs(user["id"])
     if user.get("is_admin"):
         out["pending_reviews"] = store.count_pending_reviews()
-    out["portal_url"] = _portal_url(user["edition"])
-    out["edition"] = user["edition"]
+    # 界面文案和「返回门户」按当前访问的入口（统一认证的用户可以从任一入口进来）
+    edition = auth.edition_of(request) if store.is_unified(user["id"]) else user["edition"]
+    out["portal_url"] = _portal_url(edition)
+    out["edition"] = edition
     return out
 
 
@@ -528,11 +530,14 @@ async def admin_reviews(status: str = "pending", user: dict = Depends(auth.admin
         status = "pending"
     jobs = store.review_queue(status)
     authors = store.nicknames(j["user_id"] for j in jobs)
+    editions = {uid: (store.get_user(uid) or {}).get("edition") for uid in {j.get("user_id") for j in jobs} if store.is_unified(uid)}
     out = []
     for job in jobs:
         item = _public_job(job)
         item["author"] = authors.get(job.get("user_id"), "社区成员")
-        item["edition"] = (job.get("user_id") or "").split(":")[0]
+        prefix = (job.get("user_id") or "").split(":")[0]
+        # 统一认证的作者没有版本前缀：按其最近一次登录的入口显示
+        item["edition"] = editions.get(job.get("user_id")) if prefix == "u" else prefix
         out.append(item)
     return {"jobs": out, "pending": store.count_pending_reviews()}
 

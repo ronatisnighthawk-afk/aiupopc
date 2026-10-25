@@ -54,8 +54,9 @@ def edition_of(request: Request) -> str:
 def optional_user(request: Request):
     uid = verify(request.cookies.get(config.SESSION_COOKIE, ""))
     user = store.get_user(uid) if uid else None
-    # 会话只在签发它的版本地址下有效（浏览器本来也只把 Cookie 发给原地址，这里再兜一层）
-    if user and user.get("edition") != edition_of(request):
+    # 会话只在签发它的版本地址下有效（浏览器本来也只把 Cookie 发给原地址，这里再兜一层）；
+    # 统一认证的用户三个入口是同一个人，记录上的版本是最近一次登录的入口，不拿它来比
+    if user and not store.is_unified(user["id"]) and user.get("edition") != edition_of(request):
         return None
     return user
 

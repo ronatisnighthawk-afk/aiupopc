@@ -13,9 +13,10 @@ import java.util.Map;
 public interface PortalNewapiAccountMapper extends BaseMapper<PortalNewapiAccount> {
 
     /**
-     * 门户账号的基本信息（登录名、昵称），单点登录时带给子系统
+     * 门户账号的基本信息（登录名、昵称、手机号），单点登录时带给子系统
      */
-    @Select("select user_name as userName, nick_name as nickName from sys_user where user_id = #{userId} and del_flag = '0' and status = '0'")
+    @Select("select user_name as userName, nick_name as nickName, phone_number as phoneNumber from sys_user"
+        + " where user_id = #{userId} and del_flag = '0' and status = '0'")
     Map<String, Object> selectUserBrief(@Param("userId") Long userId);
 
 }

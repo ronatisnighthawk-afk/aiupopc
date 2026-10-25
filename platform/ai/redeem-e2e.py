@@ -2,7 +2,7 @@
 """兑换码充值端到端测试（在服务器上跑；门户需处于短信测试模式）。
 
 用法：python3 /opt/aiupopc-platform/redeem-e2e.py ai|park|edu [访问域名]
-ai 为公共 AI 平台；park / edu 走各自门户，兑换码统一在公共 AI 平台核销（测试兑换码在平台库里准备和核对）。
+ai 为公共 AI 平台；park / edu 走各自门户（测试账号走统一认证：在 AI 平台注册，用平台票据登录到门户），兑换码统一在公共 AI 平台核销（测试兑换码在平台库里准备和核对）。
 用临时手机号 13800000004 注册，造几张测试兑换码（面值 0.01 元），覆盖：兑换成功并到账、重复兑换、作废、过期、
 格式错误、不存在、大小写与短横线容错、兑换记录不含批次信息、后台接口权限。
 结束时删除测试兑换码、测试账号，以及兑换时自动开通的 Token 平台账号。
@@ -18,6 +18,8 @@ import urllib.request
 from cryptography.hazmat.primitives import padding, serialization
 from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+import e2e_common
 
 # 门户版本：ai 是公共 AI 平台自己；park / edu 的 AI 办公数据（产品、渠道、线索、兑换码）都在平台库里，账号在各自的库里
 EDITIONS = {
@@ -144,17 +146,8 @@ def clear_limits():
 
 def cleanup():
     psql("delete from portal_redeem_code where batch_no = '%s'" % BATCH)
-    user_id = sql("select user_id from sys_user where user_name = '%s' or phone_number = '%s' limit 1" % (PHONE, PHONE))
-    if user_id.isdigit():
-        newapi_id = sql("select newapi_user_id from portal_newapi_account where user_id = %s" % user_id)
-        if newapi_id.isdigit():
-            try:
-                newapi_admin("POST", "/api/user/manage", {"id": int(newapi_id), "action": "delete"})
-            except Exception as e:
-                print("  ! 删除 Token 平台测试账号失败：%s" % e)
-        sql("delete from portal_newapi_account where user_id = %s" % user_id)
-    sql("delete from sys_user where user_name = '%s' or phone_number = '%s'" % (PHONE, PHONE))
-    sql("delete from sys_logininfor where user_name = '%s'" % PHONE)
+    # 测试账号在各站点的本地账号、统一认证关联和 Token 账号（统一认证下 Token 账号是平台开的那一个）
+    e2e_common.cleanup_phone(PHONE)
     clear_limits()
 
 
@@ -173,14 +166,9 @@ try:
     res = api("POST", "/portal/user/redeem", {"code": CODES["ok"][0]})
     check("未登录不能兑换", res.get("code") == 401, res.get("msg"))
 
-    res = api("POST", "/auth/sms/send", dict(zip(("uuid", "code"), captcha()), phone=PHONE))
-    code = (res.get("data") or {}).get("code")
-    res = api("POST", "/auth/phone/register", {"phone": PHONE, "smsCode": code, "password": PASSWORD}, encrypt=True)
-    check("注册测试账号", res.get("code") == 200, res.get("msg"))
-    uuid, answer = captcha()
-    res = api("POST", "/auth/login", {"username": PHONE, "password": PASSWORD, "code": answer, "uuid": uuid,
-                                      "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
-    token = (res.get("data") or {}).get("access_token")
+    # 测试账号：ai 直接注册登录；门户走统一认证（在 AI 平台注册登录，再用平台票据登录到门户）
+    res, token = e2e_common.test_user(e2e_common.Site(EDITION, HOST), PHONE, PASSWORD)
+    check("准备测试账号", res.get("code") == 200, res.get("msg"))
     check("登录测试账号", bool(token), res.get("msg"))
 
     res = redeem(CODES["ok"][0], token)

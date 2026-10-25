@@ -65,8 +65,9 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
       # 替换 RuoYi-Vue-Plus 自带的公开默认密钥；带连字符的配置前缀只能用 JSON 传。
-      # portal.platform：AI 办公咨询与兑换码交给公共 AI 平台（/opt/aiupopc-platform）统一管理
-      SPRING_APPLICATION_JSON: '{"api-decrypt":{"publicKey":"${API_RESPONSE_PUBLIC_KEY}","privateKey":"${API_REQUEST_PRIVATE_KEY}"},"sa-token":{"jwt-secret-key":"${JWT_SECRET}"},"springdoc":{"api-docs":{"enabled":false}},"portal":{"newapi":{"base-url":"http://newapi:3000","usd-to-cny":6.8,"admin-user-id":1,"admin-token":"${NEWAPI_ADMIN_TOKEN}","account-secret":"${NEWAPI_ACCOUNT_SECRET}"},"sso":{"secret":"${SSO_SECRET}"},"platform":{"base-url":"http://platform-server:8080","client":"park","secret":"${PLATFORM_CLIENT_SECRET}"},"sms":{"mock":${PORTAL_SMS_MOCK:-true},"template-id":"${SMS_TEMPLATE_ID:-}"}},"sms":{"blends":{"config1":{"access-key-id":"${SMS_ACCESS_KEY_ID:-}","access-key-secret":"${SMS_ACCESS_KEY_SECRET:-}","signature":"${SMS_SIGNATURE:-}"}}}}'
+      # portal.platform：AI 办公咨询与兑换码交给公共 AI 平台（/opt/aiupopc-platform）统一管理；
+      # portal.auth.central-url：统一认证的账号中心（空为本门户自己的账号）
+      SPRING_APPLICATION_JSON: '{"api-decrypt":{"publicKey":"${API_RESPONSE_PUBLIC_KEY}","privateKey":"${API_REQUEST_PRIVATE_KEY}"},"sa-token":{"jwt-secret-key":"${JWT_SECRET}"},"springdoc":{"api-docs":{"enabled":false}},"portal":{"newapi":{"base-url":"http://newapi:3000","usd-to-cny":6.8,"admin-user-id":1,"admin-token":"${NEWAPI_ADMIN_TOKEN}","account-secret":"${NEWAPI_ACCOUNT_SECRET}"},"sso":{"secret":"${SSO_SECRET}"},"platform":{"base-url":"http://platform-server:8080","client":"park","secret":"${PLATFORM_CLIENT_SECRET}"},"auth":{"central-url":"${PORTAL_AUTH_CENTRAL_URL:-}"},"sms":{"mock":${PORTAL_SMS_MOCK:-true},"template-id":"${SMS_TEMPLATE_ID:-}"}},"sms":{"blends":{"config1":{"access-key-id":"${SMS_ACCESS_KEY_ID:-}","access-key-secret":"${SMS_ACCESS_KEY_SECRET:-}","signature":"${SMS_SIGNATURE:-}"}}}}'
     depends_on:
       mysql:
         condition: service_healthy

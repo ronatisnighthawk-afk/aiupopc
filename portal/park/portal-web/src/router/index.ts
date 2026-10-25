@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { site } from '@/config/site';
 import { isLoggedIn } from '@/store/user';
+import { centralAuthUrl } from '@/utils/central';
 import { captureRef } from '@/utils/promo';
 
 const ContentList = () => import('@/views/ContentList.vue');
@@ -82,6 +83,8 @@ const router = createRouter({
       meta: { title: '能力主页与作品', auth: true }
     },
     { path: '/user', name: 'user', component: () => import('@/views/UserCenter.vue'), meta: { title: '个人中心', auth: true } },
+    // 统一认证回调：账号中心签发的一次性票据带到这里换成本站登录状态
+    { path: '/auth/platform', name: 'auth-platform', component: () => import('@/views/PlatformLogin.vue'), meta: { title: '正在登录', bare: true } },
     { path: '/sso', name: 'sso', component: () => import('@/views/SsoBridge.vue'), meta: { title: '正在进入', auth: true } },
     // 旧地址兼容
     { path: '/jobs', redirect: to => ({ path: '/market', query: to.query }) },
@@ -92,7 +95,14 @@ const router = createRouter({
   ]
 });
 
+/** 统一认证下交给账号中心（公共 AI 平台）的页面 */
+const CENTRAL_PAGES = ['login', 'register', 'reset-password'];
+
 router.beforeEach(to => {
+  if (site.authCentralUrl && CENTRAL_PAGES.includes(String(to.name))) {
+    window.location.href = centralAuthUrl(String(to.name), to.query.redirect);
+    return false;
+  }
   if (to.meta.auth && !isLoggedIn()) {
     return { path: '/login', query: { redirect: to.fullPath } };
   }

@@ -44,6 +44,7 @@ public class PortalNewapiAccountService {
 
     private final PortalNewapiAccountMapper mapper;
     private final NewApiAdminClient newApi;
+    private final PortalCentralAuthService centralAuth;
 
     @Value("${portal.newapi.account-secret:}")
     private String accountSecret;
@@ -76,9 +77,23 @@ public class PortalNewapiAccountService {
     }
 
     /**
-     * 拿到门户用户的 Token 平台账号，没有就当场开通
+     * 拿到门户用户的 Token 平台账号，没有就当场开通。
+     * 统一认证下，关联了平台账号的用户用平台那份（每人一份余额，在哪个站点充值、消费都一样）
      */
-    public synchronized Account ensure(Long userId) {
+    public Account ensure(Long userId) {
+        Long platformUserId = centralAuth.platformUserIdOf(userId);
+        if (platformUserId != null) {
+            Map<String, Object> remote = centralAuth.account(platformUserId);
+            return new Account(userId, Long.valueOf(Objects.toString(remote.get("newapiUserId"))),
+                Objects.toString(remote.get("username"), ""), Objects.toString(remote.get("tokenKey"), ""));
+        }
+        return ensureLocal(userId);
+    }
+
+    /**
+     * 本站开通的 Token 平台账号（平台自己、没开统一认证的门户、以及没关联平台的老账号）
+     */
+    private synchronized Account ensureLocal(Long userId) {
         PortalNewapiAccount row = mapper.selectById(userId);
         if (row != null && StringUtils.isNotBlank(row.getTokenKeyEnc())) {
             return new Account(userId, row.getNewapiUserId(), row.getNewapiUsername(), box().decrypt(row.getTokenKeyEnc()));

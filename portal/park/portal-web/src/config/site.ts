@@ -5,6 +5,14 @@
  */
 const env = import.meta.env;
 
+/** 单点登录的去向 */
+export interface SsoTarget {
+  name: string;
+  url: string;
+  callback: string;
+  withTarget?: boolean;
+}
+
 export const site = {
   name: 'AIupOPC 社区',
   /** 页头分两行展示 */
@@ -97,6 +105,14 @@ export const site = {
   apiBaseUrl: env.VITE_APP_API_BASE_URL || 'http://localhost:3000/v1',
   /** AIGC 创作平台 */
   studioUrl: env.VITE_APP_STUDIO_URL || '',
+  /** 统一认证：账号中心（公共 AI 平台）地址；设了就把登录、注册、找回密码交给它（见 router 与 utils/central.ts） */
+  authCentralUrl: (env.VITE_APP_AUTH_CENTRAL_URL || '').replace(/\/$/, ''),
+  /** 本门户在账号中心的名称（park / edu），也是平台签票据时的去向 */
+  authClient: env.VITE_APP_AUTH_CLIENT || '',
+  /** 单点登录能进入的站点（/sso?target= 的值）：callback 是对方接票据的地址；withTarget 的票据只能由对方换取 */
+  ssoTargets: {
+    studio: { name: 'AIGC 创作平台', url: env.VITE_APP_STUDIO_URL || '', callback: '/auth/callback' }
+  } as Record<string, SsoTarget>,
   copyright: '© 2026 AIupOPC 社区',
   /** 演示环境提示条，留空则不展示（构建时用 VITE_APP_DEMO_NOTICE 设置） */
   demoNotice: env.VITE_APP_DEMO_NOTICE || ''

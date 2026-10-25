@@ -57,6 +57,15 @@ export const login = (data: AccountForm) =>
     data: { ...data, clientId, grantType: 'password' }
   });
 
+/** 统一认证：用账号中心签发的一次性票据登录本站 */
+export const loginByPlatform = (ticket: string) =>
+  request<LoginResult>({
+    url: '/auth/platform/login',
+    method: 'post',
+    withToken: false,
+    data: { ticket, clientId }
+  });
+
 /** 自助注册（请求体加密） */
 export const register = (data: AccountForm) =>
   request<void>({

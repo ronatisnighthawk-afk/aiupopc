@@ -11,7 +11,7 @@ _lock = threading.RLock()
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
-    id              TEXT PRIMARY KEY,          -- 版本:门户用户 ID（两个版本的门户用户 ID 可能相同）
+    id              TEXT PRIMARY KEY,          -- u:平台用户 ID（统一认证）；老账号是 版本:门户用户 ID（各版本的门户用户 ID 可能相同）
     edition         TEXT,                      -- park = 园区/政府版，edu = 校园版
     portal_user_id  TEXT,                      -- 门户里的用户 ID
     username        TEXT,
@@ -160,13 +160,29 @@ def new_id(n: int = 12) -> str:
 
 # ------------------------------------------------------------------ 用户
 
+def is_unified(uid: str) -> bool:
+    """统一认证的用户（编号 u:平台用户 ID）：三个入口是同一个人"""
+    return str(uid or "").startswith("u:")
+
+
 def upsert_user(info: dict, edition: str) -> dict:
-    """门户换票得到的用户信息落库；用户编号 = 版本:门户用户 ID"""
+    """门户换票得到的用户信息落库。
+    统一认证下换票结果带 platformUserId（公共 AI 平台的用户）：用户编号 = u:平台用户 ID，三个入口看到同一批作品；
+    没带的（没关联平台的老账号、没开统一认证的门户）用户编号 = 版本:门户用户 ID。
+    edition、portal_user_id 记最近一次登录的入口，查余额和消耗走它（统一认证下各入口查到的是同一份余额）。"""
     now = time.time()
     portal_uid = str(info["userId"])
-    uid = "%s:%s" % (edition, portal_uid)
+    legacy_uid = "%s:%s" % (edition, portal_uid)
+    unified = str(info.get("platformUserId") or "").strip()
+    uid = "u:%s" % unified if unified else legacy_uid
     with _lock, _conn() as c:
         exists = c.execute("SELECT id FROM users WHERE id = ?", (uid,)).fetchone()
+        if unified and not exists and c.execute("SELECT id FROM users WHERE id = ?", (legacy_uid,)).fetchone():
+            # 统一认证前在这个入口用过：老编号连同作品、素材、分镜一起迁到统一编号
+            c.execute("UPDATE users SET id = ? WHERE id = ?", (uid, legacy_uid))
+            for table in ("jobs", "assets", "projects"):
+                c.execute("UPDATE %s SET user_id = ? WHERE user_id = ?" % table, (uid, legacy_uid))
+            exists = True
         values = (
             info.get("userName"), info.get("nickName"), 1 if info.get("settled") else 0,
             1 if info.get("admin") else 0, info.get("newapiUserId"), info.get("newapiUsername"),

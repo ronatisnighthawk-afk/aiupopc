@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """手机号注册 / 验证码登录 / 找回密码 / 绑定手机号 端到端测试（在服务器上跑，不发真实短信：要求门户处于短信测试模式）。
 
-用法：python3 /opt/aiupopc/phone-e2e.py park|edu
+用法：python3 /opt/aiupopc/phone-e2e.py ai|park|edu（统一认证开启后门户不再本地注册，测 ai；门户关掉统一认证时才测 park / edu）
 造两个测试手机号（13800000001 / 13800000002）走完整流程，结束时删除测试账号和相关缓存。
 请求体加密方式与门户前端一致：随机 AES 密钥经 RSA 公钥加密放在 encrypt-key 头里，正文为 AES/ECB/PKCS7 后的 base64。
 """
@@ -19,8 +19,10 @@ from cryptography.hazmat.primitives import padding, serialization
 from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-EDITION = sys.argv[1] if len(sys.argv) > 1 else "park"
-if EDITION == "park":
+EDITION = sys.argv[1] if len(sys.argv) > 1 else "ai"
+if EDITION == "ai":
+    BASE_DIR, COMPOSE_DIR, REDIS, MYSQL = "/opt/aiupopc-platform", "/opt/aiupopc-platform/ruoyi", "platform-redis", "platform-mysql"
+elif EDITION == "park":
     BASE_DIR, COMPOSE_DIR, REDIS, MYSQL = "/opt/aiupopc", "/opt/aiupopc/ruoyi", "redis", "mysql"
 else:
     BASE_DIR, COMPOSE_DIR, REDIS, MYSQL = "/opt/aiupopc-campus", "/opt/aiupopc-campus/ruoyi", "campus-redis", "campus-mysql"

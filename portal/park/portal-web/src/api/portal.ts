@@ -325,7 +325,9 @@ export const cancelCooperationApply = (applyId: string) =>
   request<void>({ url: `/portal/user/cooperationApply/${applyId}/cancel`, method: 'put' });
 
 /** 单点登录：给子系统（AIGC 创作平台）签发一次性登录票据 */
-export const getSsoTicket = () => request<{ ticket: string }>({ url: '/portal/user/sso/ticket', method: 'post' });
+/** 单点登录票据；target 为门户（park / edu）时由账号中心签发，只能由该门户换取 */
+export const getSsoTicket = (target?: string) =>
+  request<{ ticket: string }>({ url: '/portal/user/sso/ticket', method: 'post', params: target ? { target } : undefined });
 
 export interface MyToken {
   username: string;

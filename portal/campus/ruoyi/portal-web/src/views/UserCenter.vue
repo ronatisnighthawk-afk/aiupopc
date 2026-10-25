@@ -19,7 +19,14 @@
         </router-link>
       </div>
 
-      <div class="card account-card">
+      <div v-if="site.authCentralUrl" class="card account-card">
+        <div class="account-text">
+          <b>账号安全</b>
+          <span>账号由 AIupOPC AI 平台统一管理，一个账号通用全部站点；修改密码、更换手机号请到 AI 平台</span>
+        </div>
+        <a :href="`${site.authCentralUrl}/user`" target="_blank" rel="noopener" class="el-button is-plain">去 AI 平台 ↗</a>
+      </div>
+      <div v-else class="card account-card">
         <div class="account-text">
           <b>账号安全</b>
           <span v-if="userState.phoneNumber">手机号 {{ userState.phoneNumber }} · 可用手机号登录、找回密码</span>
@@ -213,6 +220,7 @@ import {
 } from '@/api/portal';
 import { listMyOfficeLeads, officeLeadStatuses } from '@/api/office';
 import BindPhoneDialog from '@/components/BindPhoneDialog.vue';
+import { site } from '@/config/site';
 import PageHero from '@/components/PageHero.vue';
 import RedeemCard from '@/components/RedeemCard.vue';
 import TokenPanel from '@/components/TokenPanel.vue';

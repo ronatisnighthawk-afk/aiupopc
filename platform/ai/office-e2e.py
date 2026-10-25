@@ -2,7 +2,7 @@
 """AI 办公专区端到端测试（在服务器上跑；门户需处于短信测试模式）。
 
 用法：python3 /opt/aiupopc-platform/office-e2e.py ai|park|edu [访问域名]
-      ai 为公共 AI 平台；park / edu 走各自门户，AI 办公数据由门户转到公共 AI 平台（测试数据在平台库里准备和核对）。
+      ai 为公共 AI 平台；park / edu 走各自门户（测试账号走统一认证：在 AI 平台注册，用平台票据登录到门户），AI 办公数据由门户转到公共 AI 平台（测试数据在平台库里准备和核对）。
 覆盖：产品公开接口不泄露跳转地址、推广访问与点击记录、「了解产品」跳转、试用/采购咨询提交与限制、
 我的咨询、后台接口权限。用临时手机号 13800000003、渠道 e2e-office、产品「E2E 测试产品」，结束时全部删除。
 请求体加密方式与门户前端一致（同 phone-e2e.py）。
@@ -18,6 +18,8 @@ import urllib.request
 from cryptography.hazmat.primitives import padding, serialization
 from cryptography.hazmat.primitives.asymmetric import padding as rsa_padding
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
+
+import e2e_common
 
 # 门户版本：ai 是公共 AI 平台自己；park / edu 的 AI 办公数据（产品、渠道、线索、兑换码）都在平台库里，账号在各自的库里
 EDITIONS = {
@@ -152,9 +154,8 @@ def cleanup():
     psql("delete from portal_promo_event where ref_code in ('%s','%s') or product_id = %d" % (REF, REF_OFF, PRODUCT_ID))
     psql("delete from portal_promo_channel where code in ('%s','%s')" % (REF, REF_OFF))
     psql("delete from portal_office_product where product_id = %d" % PRODUCT_ID)
-    sql("delete from sys_user where user_name = '%s' or phone_number = '%s'" % (PHONE, PHONE))
-    sql("delete from sys_logininfor where user_name = '%s'" % PHONE)
-    redis("DEL global:captcha_codes:%s" % PHONE)
+    # 测试账号在各站点的本地账号、统一认证关联和 Token 账号
+    e2e_common.cleanup_phone(PHONE)
     clear_limits()
 
 
@@ -205,14 +206,9 @@ try:
     res = api("POST", "/portal/user/office/lead", lead)
     check("未登录不能提交", res.get("code") == 401, res.get("msg"))
 
-    res = api("POST", "/auth/sms/send", dict(zip(("uuid", "code"), captcha()), phone=PHONE))
-    code = (res.get("data") or {}).get("code")
-    res = api("POST", "/auth/phone/register", {"phone": PHONE, "smsCode": code, "password": PASSWORD}, encrypt=True)
-    check("注册测试账号", res.get("code") == 200, res.get("msg"))
-    uuid, answer = captcha()
-    res = api("POST", "/auth/login", {"username": PHONE, "password": PASSWORD, "code": answer, "uuid": uuid,
-                                      "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
-    token = (res.get("data") or {}).get("access_token")
+    # 测试账号：ai 直接注册登录；门户走统一认证（在 AI 平台注册登录，再用平台票据登录到门户）
+    res, token = e2e_common.test_user(e2e_common.Site(EDITION, HOST), PHONE, PASSWORD)
+    check("准备测试账号", res.get("code") == 200, res.get("msg"))
     check("登录测试账号", bool(token), res.get("msg"))
 
     res = api("POST", "/portal/user/office/lead", lead, token=token)

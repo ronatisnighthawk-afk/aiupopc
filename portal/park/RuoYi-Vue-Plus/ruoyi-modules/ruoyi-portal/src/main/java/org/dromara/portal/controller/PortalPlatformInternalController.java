@@ -18,9 +18,12 @@ import org.dromara.common.web.core.BaseController;
 import org.dromara.portal.domain.bo.PortalOfficeLeadBo;
 import org.dromara.portal.domain.vo.PortalOfficeLeadVo;
 import org.dromara.portal.domain.vo.PortalRedeemCodeVo;
+import org.dromara.portal.mapper.PortalNewapiAccountMapper;
 import org.dromara.portal.platform.PlatformClient;
 import org.dromara.portal.service.IPortalOfficeLeadService;
 import org.dromara.portal.service.IPortalRedeemService;
+import org.dromara.portal.service.impl.PortalNewapiAccountService;
+import org.dromara.portal.service.impl.PortalSsoTicketService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +31,9 @@ import org.springframework.web.bind.annotation.*;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * 公共 AI 平台的内部接口：园区版、校园版门户后端在服务器之间调用（不经过门户登录）。
@@ -47,13 +52,61 @@ public class PortalPlatformInternalController extends BaseController {
     private final Map<String, String> clientSecrets;
     private final IPortalOfficeLeadService leadService;
     private final IPortalRedeemService redeemService;
+    private final PortalSsoTicketService ticketService;
+    private final PortalNewapiAccountService accountService;
+    private final PortalNewapiAccountMapper accountMapper;
 
     public PortalPlatformInternalController(@Value("${portal.platform.client-secrets:}") String clientSecrets,
                                             IPortalOfficeLeadService leadService,
-                                            IPortalRedeemService redeemService) {
+                                            IPortalRedeemService redeemService,
+                                            PortalSsoTicketService ticketService,
+                                            PortalNewapiAccountService accountService,
+                                            PortalNewapiAccountMapper accountMapper) {
         this.clientSecrets = parseSecrets(clientSecrets);
         this.leadService = leadService;
         this.redeemService = redeemService;
+        this.ticketService = ticketService;
+        this.accountService = accountService;
+        this.accountMapper = accountMapper;
+    }
+
+    /**
+     * 统一认证：门户用平台签给它的一次性票据换平台用户（票据去向必须是调用方自己）
+     */
+    @PostMapping("/sso/exchange")
+    public R<Map<String, Object>> exchangeTicket(@RequestBody Map<String, String> body) {
+        String source = caller();
+        PortalSsoTicketService.Ticket ticket = ticketService.consume(body == null ? null : body.get("ticket"));
+        if (ticket == null || !source.equals(ticket.target())) {
+            return R.fail("登录票据已过期，请重新登录");
+        }
+        Map<String, Object> brief = accountMapper.selectUserBrief(ticket.userId());
+        if (brief == null) {
+            return R.fail("账号不存在或已停用");
+        }
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("platformUserId", String.valueOf(ticket.userId()));
+        data.put("userName", brief.get("userName"));
+        data.put("nickName", Objects.toString(brief.get("nickName"), Objects.toString(brief.get("userName"), "")));
+        data.put("phone", Objects.toString(brief.get("phoneNumber"), ""));
+        return R.ok(data);
+    }
+
+    /**
+     * 统一认证：平台用户的模型 API 账号（没开通的当场开通），门户用它显示余额、发令牌、充值
+     */
+    @GetMapping("/account")
+    public R<Map<String, Object>> account(@NotNull Long platformUserId) {
+        caller();
+        if (accountMapper.selectUserBrief(platformUserId) == null) {
+            return R.fail("账号不存在或已停用");
+        }
+        PortalNewapiAccountService.Account account = accountService.ensure(platformUserId);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("newapiUserId", String.valueOf(account.newapiUserId()));
+        data.put("username", account.username());
+        data.put("tokenKey", account.tokenKey());
+        return R.ok(data);
     }
 
     /**

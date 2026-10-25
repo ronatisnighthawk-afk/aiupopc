@@ -29,7 +29,15 @@ SMS_ACCESS_KEY_ID=$(platform_get SMS_ACCESS_KEY_ID)
 SMS_ACCESS_KEY_SECRET=$(platform_get SMS_ACCESS_KEY_SECRET)
 SMS_SIGNATURE=$(platform_get SMS_SIGNATURE)
 SMS_TEMPLATE_ID=$(platform_get SMS_TEMPLATE_ID)
+# 统一认证：账号中心是公共 AI 平台（登录、注册、找回密码都跳到平台）；config.env 里写 AUTH_MODE=local 可关掉，
+# 改用本门户自己的账号（私有化部署时用）
+if [ "${AUTH_MODE:-central}" = local ]; then
+  PORTAL_AUTH_CENTRAL_URL=
+else
+  PORTAL_AUTH_CENTRAL_URL="https://$(grep '^PORTAL_HOST=' /opt/aiupopc-platform/config.env | cut -d= -f2-)"
+fi
 set +a
+echo "  统一认证：${PORTAL_AUTH_CENTRAL_URL:-关闭（本门户账号）}"
 [ -n "$NEWAPI_ADMIN_TOKEN" ] || { echo "  /opt/aiupopc-platform/secrets.env 里没有 NEWAPI_ADMIN_TOKEN，先部署 Token 超市" >&2; exit 1; }
 [ -n "$PLATFORM_CLIENT_SECRET" ] || { echo "  /opt/aiupopc-platform/secrets.env 里没有 PLATFORM_PARK_SECRET，先部署公共 AI 平台（deploy-platform.sh）" >&2; exit 1; }
 
@@ -63,6 +71,7 @@ NEWAPI_ADMIN_TOKEN=${NEWAPI_ADMIN_TOKEN}
 NEWAPI_ACCOUNT_SECRET=${NEWAPI_ACCOUNT_SECRET}
 SSO_SECRET=${SSO_SECRET}
 PLATFORM_CLIENT_SECRET=${PLATFORM_CLIENT_SECRET}
+PORTAL_AUTH_CENTRAL_URL=${PORTAL_AUTH_CENTRAL_URL}
 SMS_ACCESS_KEY_ID=${SMS_ACCESS_KEY_ID:-}
 SMS_ACCESS_KEY_SECRET=${SMS_ACCESS_KEY_SECRET:-}
 SMS_SIGNATURE=${SMS_SIGNATURE:-}
@@ -77,6 +86,8 @@ EOF
 VITE_APP_RSA_PUBLIC_KEY = '${API_REQUEST_PUBLIC_KEY}'
 VITE_APP_API_BASE_URL = 'https://${API_HOST}/v1'
 VITE_APP_STUDIO_URL = 'https://${AIGC_HOST}'
+VITE_APP_AUTH_CENTRAL_URL = '${PORTAL_AUTH_CENTRAL_URL}'
+VITE_APP_AUTH_CLIENT = 'park'
 VITE_APP_ICP = '${ICP:-}'
 VITE_APP_DEMO_NOTICE = '演示环境：页面中的企业、需求、案例等均为示例数据'
 EOF
@@ -102,7 +113,7 @@ for i in $(seq 1 30); do
   docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqladmin -uroot ping' > /dev/null 2>&1 && break
   sleep 2
 done
-for patch in portal-office.sql portal-office-remote.sql; do
+for patch in portal-office.sql portal-office-remote.sql portal-auth.sql; do
   docker compose exec -T mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 ry-vue' \
     < "RuoYi-Vue-Plus/script/sql/$patch"
   echo "  已执行 $patch"

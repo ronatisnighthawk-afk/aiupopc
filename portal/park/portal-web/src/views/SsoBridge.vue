@@ -27,11 +27,9 @@ const logo = '/brand-symbol.svg';
 const route = useRoute();
 const error = ref('');
 
-/** 允许跳转的子系统：只认配置里的地址，防止被拿来做任意跳转 */
-const targets: Record<string, { name: string; url: string }> = {
-  studio: { name: 'AIGC 创作平台', url: site.studioUrl }
-};
-const target = targets[String(route.query.target || '')];
+/** 允许跳转的站点：只认配置里的地址（site.ssoTargets），防止被拿来做任意跳转 */
+const targetKey = String(route.query.target || '');
+const target = site.ssoTargets[targetKey];
 const targetName = target?.name || '子系统';
 
 onMounted(async () => {
@@ -42,8 +40,8 @@ onMounted(async () => {
   const next = String(route.query.next || '/');
   const safeNext = next.startsWith('/') && !next.startsWith('//') ? next : '/';
   try {
-    const res = await getSsoTicket();
-    const url = `${target.url.replace(/\/$/, '')}/auth/callback?ticket=${encodeURIComponent(res.data.ticket)}&next=${encodeURIComponent(safeNext)}`;
+    const res = await getSsoTicket(target.withTarget ? targetKey : undefined);
+    const url = `${target.url.replace(/\/$/, '')}${target.callback}?ticket=${encodeURIComponent(res.data.ticket)}&next=${encodeURIComponent(safeNext)}`;
     window.location.replace(url);
   } catch {
     error.value = '登录票据获取失败，请稍后再试';

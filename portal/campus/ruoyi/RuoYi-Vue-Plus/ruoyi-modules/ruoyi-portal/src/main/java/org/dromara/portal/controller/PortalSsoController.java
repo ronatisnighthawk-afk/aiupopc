@@ -4,13 +4,14 @@ import cn.dev33.satoken.annotation.SaIgnore;
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.domain.R;
 import org.dromara.common.core.utils.StringUtils;
-import org.dromara.common.redis.utils.RedisUtils;
 import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.web.core.BaseController;
 import org.dromara.portal.mapper.PortalNewapiAccountMapper;
 import org.dromara.portal.service.IPortalStudentAuthService;
+import org.dromara.portal.service.impl.PortalCentralAuthService;
 import org.dromara.portal.service.impl.PortalNewapiAccountService;
 import org.dromara.portal.service.impl.PortalNewapiAccountService.Account;
+import org.dromara.portal.service.impl.PortalSsoTicketService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,9 +22,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.time.Duration;
-import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,30 +37,32 @@ import java.util.Objects;
 @RestController
 public class PortalSsoController extends BaseController {
 
-    private static final String TICKET_PREFIX = "portal:sso:ticket:";
-    private static final Duration TICKET_TTL = Duration.ofMinutes(2);
-    private static final SecureRandom RANDOM = new SecureRandom();
-
     private final PortalNewapiAccountService accountService;
     private final PortalNewapiAccountMapper accountMapper;
+    private final PortalSsoTicketService ticketService;
+    private final PortalCentralAuthService centralAuth;
     private final IPortalStudentAuthService studentAuthService;
 
     @Value("${portal.sso.secret:}")
     private String ssoSecret;
 
     /**
-     * 签发一次性登录票据（2 分钟内有效，只能用一次）
+     * 签发一次性登录票据（2 分钟内有效，只能用一次）。
+     * 不带 target 的给 AIGC 创作台；公共 AI 平台还给园区版、校园版门户签票据（target=park / edu，统一认证）
      */
     @PostMapping("/portal/user/sso/ticket")
-    public R<Map<String, String>> ticket() {
-        if (StringUtils.isBlank(ssoSecret)) {
-            return R.fail("单点登录未配置");
+    public R<Map<String, String>> ticket(@RequestParam(required = false) String target) {
+        if (StringUtils.isBlank(target)) {
+            if (StringUtils.isBlank(ssoSecret)) {
+                return R.fail("单点登录未配置");
+            }
+            return R.ok(Map.of("ticket", ticketService.issue(LoginHelper.getUserId(), null)));
         }
-        byte[] bytes = new byte[24];
-        RANDOM.nextBytes(bytes);
-        String ticket = HexFormat.of().formatHex(bytes);
-        RedisUtils.setCacheObject(TICKET_PREFIX + ticket, LoginHelper.getUserId(), TICKET_TTL);
-        return R.ok(Map.of("ticket", ticket));
+        // 只有账号中心（公共 AI 平台）给门户签票据
+        if (!centralAuth.isCenter() || !target.matches("^[a-z]{2,16}$")) {
+            return R.fail("要进入的站点不存在");
+        }
+        return R.ok(Map.of("ticket", ticketService.issue(LoginHelper.getUserId(), target)));
     }
 
     /**
@@ -75,16 +75,12 @@ public class PortalSsoController extends BaseController {
         if (!secretOk(secret)) {
             return R.fail("无权调用");
         }
-        String ticket = StringUtils.trimToEmpty(body == null ? null : body.get("ticket"));
-        if (!ticket.matches("^[0-9a-f]{48}$")) {
-            return R.fail("登录票据无效");
-        }
-        // 取出即删除（原子操作），同一张票据并发换取也只有一次成功
-        Object cached = RedisUtils.getClient().getBucket(TICKET_PREFIX + ticket).getAndDelete();
-        if (cached == null) {
+        // 取出即删除（原子操作），同一张票据并发换取也只有一次成功；签给门户的票据不能拿来进 AIGC
+        PortalSsoTicketService.Ticket ticket = ticketService.consume(body == null ? null : body.get("ticket"));
+        if (ticket == null || ticket.target() != null) {
             return R.fail("登录票据已过期，请重新进入");
         }
-        Long userId = Long.valueOf(cached.toString());
+        Long userId = ticket.userId();
         Map<String, Object> brief = accountMapper.selectUserBrief(userId);
         if (brief == null) {
             return R.fail("账号不存在或已停用");
@@ -92,6 +88,11 @@ public class PortalSsoController extends BaseController {
         Account account = accountService.ensure(userId);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("userId", String.valueOf(userId));
+        // 统一用户 ID（平台用户 ID）：AIGC 按它识别同一个人，三个入口看到同一批作品；没有关联的老账号不带
+        Long unifiedUserId = centralAuth.unifiedUserIdOf(userId);
+        if (unifiedUserId != null) {
+            data.put("platformUserId", String.valueOf(unifiedUserId));
+        }
         data.put("userName", brief.get("userName"));
         data.put("nickName", Objects.toString(brief.get("nickName"), Objects.toString(brief.get("userName"), "")));
         // 校园版：通过学生认证的同学在子系统里显示为「已认证学生」

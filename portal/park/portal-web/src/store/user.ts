@@ -1,5 +1,12 @@
 import { reactive } from 'vue';
-import { type AccountForm, getInfo, login as loginApi, loginBySms as loginBySmsApi, logout as logoutApi } from '@/api/auth';
+import {
+  type AccountForm,
+  getInfo,
+  login as loginApi,
+  loginByPlatform as loginByPlatformApi,
+  loginBySms as loginBySmsApi,
+  logout as logoutApi
+} from '@/api/auth';
 import { getToken, removeToken, setToken } from '@/utils/auth';
 
 interface UserState {
@@ -49,6 +56,14 @@ export async function login(form: AccountForm) {
 
 export async function loginBySms(form: { phoneNumber: string; smsCode: string }) {
   const res = await loginBySmsApi(form);
+  setToken(res.data.access_token);
+  userState.token = res.data.access_token;
+  await loadUserInfo();
+}
+
+/** 统一认证：账号中心签发的一次性票据换成本站登录状态 */
+export async function loginByPlatform(ticket: string) {
+  const res = await loginByPlatformApi(ticket);
   setToken(res.data.access_token);
   userState.token = res.data.access_token;
   await loadUserInfo();
