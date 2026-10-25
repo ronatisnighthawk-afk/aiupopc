@@ -3,7 +3,8 @@
 #   数据库：门户层 园区版、校园版（MySQL）；平台层 公共 AI 平台（MySQL）、Token 超市（Postgres）；工具层 AIGC（SQLite）
 #   文件：AIGC 作品与素材（增量镜像到 /opt/backups/studio-files，不随删随丢）
 #   配置：各层的 config.env / secrets.env / ACCESS.txt / compose / Caddyfile / 品牌首页
-# 保留：每日 7 份；每周日的一份另存 weekly，保留 4 周。每次备份都会校验文件完整性。
+# 保留：每日 7 份；每周日的一份另存 weekly，保留 4 周；清理停用服务前打的归档 retired-*（tgz 与说明）保留 30 天。
+# 每次备份都会校验文件完整性。
 # 注意：备份在同一台服务器上，防误删、防数据损坏，但防不了整台服务器丢失——请同时开启阿里云自动快照。
 set -euo pipefail
 R=/opt/backups
@@ -64,6 +65,7 @@ if [ "$(date +%u)" = 7 ]; then
 fi
 find "$R/daily" -mindepth 1 -maxdepth 1 -type d -mtime +6 -exec rm -rf {} +
 find "$R/weekly" -mindepth 1 -maxdepth 1 -type d -mtime +27 -exec rm -rf {} +
+find "$R" -maxdepth 1 -type f -name 'retired-*' -mtime +30 -exec rm -f {} +
 
 { echo "time=$(date '+%F %T')"; echo "dir=$D"; echo "size=$(du -sh "$D" | cut -f1)"; } > "$R/LAST_BACKUP"
 log "完成：$(du -sh "$D" | cut -f1)，磁盘剩余 $(df -h / | awk 'NR==2{print $4}')"
