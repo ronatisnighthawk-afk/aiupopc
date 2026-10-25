@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 部署公共 AI 平台：前台 ai.aiupopc.cn + 运营后台 ai-ops.aiupopc.cn，独立的后端、数据库、账号与密钥（/opt/aiupopc-platform）。
 # 园区版、校园版只在门户上区分：AI 办公的产品、咨询线索、推广渠道和兑换码都由这里统一管理，两版门户经平台内部接口调用；
-# 同属平台层的 Token 超市在 /opt/aiupopc-platform/newapi（deploy-token.sh 部署，管理令牌也由它生成）；工具层 AIGC 在 /opt/aiupopc-tools/aigc。
+# 同属平台层的 Token 超市在 /opt/aiupopc-platform/newapi（deploy-token.sh 部署，管理令牌也由它生成），AIGC 在 /opt/aiupopc-platform/aigc。
 # 先部署平台，再部署园区版、校园版（两版的部署脚本要读这里生成的调用密钥）。
 # 代码与园区版同源。本地在仓库根目录打包：
 #   tar -czf platform-src.tgz --exclude=node_modules --exclude=target --exclude=dist --exclude=dist-platform --exclude=.git \

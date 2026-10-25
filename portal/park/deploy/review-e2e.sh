@@ -8,7 +8,7 @@ set -euo pipefail
 B=/opt/aiupopc
 set -a; . "$B/config.env"; set +a
 S=https://${AIGC_HOST}
-cd /opt/aiupopc-tools/aigc
+cd /opt/aiupopc-platform/aigc
 TEST_UID=park:review-e2e
 
 pyx() { docker compose exec -T studio python - "$@"; }
@@ -94,7 +94,7 @@ echo "== 权限"
 echo "  未登录查审核列表: HTTP $(curl -s -o /dev/null -w '%{http_code}' "$S/api/admin/reviews")（应为 401）"
 echo "  普通用户查审核列表: HTTP $(as_owner -o /dev/null -w '%{http_code}' "$S/api/admin/reviews")（应为 403）"
 echo "  普通用户审核: HTTP $(post_json -b "aiup_studio=$OWNER" -o /dev/null -w '%{http_code}' -d '{"approve":true}' "$S/api/admin/jobs/$JOB/review")（应为 403）"
-EDU_S=https://$(grep -oP '^EDU_AIGC_HOST=\K.*' /opt/aiupopc-tools/aigc/.env || echo edu-studio.aiupopc.cn)
+EDU_S=https://$(grep -oP '^EDU_AIGC_HOST=\K.*' /opt/aiupopc-platform/aigc/.env || echo edu-studio.aiupopc.cn)
 echo "  园区版管理员会话拿到校园版地址: HTTP $(curl -s -o /dev/null -w '%{http_code}' -b "aiup_studio=$ADMINC" "$EDU_S/api/admin/reviews")（应为 401，两个版本会话互不通用）"
 
 echo "== 管理员"

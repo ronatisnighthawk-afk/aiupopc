@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # AIupOPC 每日数据备份（cron：每天 03:30，见 /etc/cron.d/aiupopc-backup）。
-#   数据库：门户层 园区版、校园版（MySQL）；平台层 公共 AI 平台（MySQL）、Token 超市（Postgres）；工具层 AIGC（SQLite）
+#   数据库：门户层 园区版、校园版（MySQL）；平台层 公共 AI 平台（MySQL）、Token 超市（Postgres）、AIGC（SQLite）
 #   文件：AIGC 作品与素材（增量镜像到 /opt/backups/studio-files，不随删随丢）
 #   配置：各层的 config.env / secrets.env / ACCESS.txt / compose / Caddyfile / 品牌首页
 # 保留：每日 7 份；每周日的一份另存 weekly，保留 4 周；清理停用服务前打的归档 retired-*（tgz 与说明）保留 30 天。
@@ -51,7 +51,7 @@ tar -C / --ignore-failed-read -czf "$D/configs.tgz" \
   opt/aiupopc/ruoyi/compose.yaml opt/aiupopc/ruoyi/.env \
   opt/aiupopc-platform/config.env opt/aiupopc-platform/secrets.env \
   opt/aiupopc-platform/ruoyi/compose.yaml opt/aiupopc-platform/ruoyi/.env opt/aiupopc-platform/newapi opt/aiupopc-platform/pricing \
-  opt/aiupopc-tools/secrets.env opt/aiupopc-tools/aigc/compose.yaml opt/aiupopc-tools/aigc/.env \
+  opt/aiupopc-platform/aigc/compose.yaml opt/aiupopc-platform/aigc/.env \
   opt/aiupopc-campus/config.env opt/aiupopc-campus/secrets.env opt/aiupopc-campus/ACCESS.txt \
   opt/aiupopc-campus/ruoyi/compose.yaml opt/aiupopc-campus/ruoyi/.env \
   opt/aiupopc-home opt/edge/caddy/Caddyfile opt/edge/caddy/compose.yaml opt/edge/caddy/guards 2> /dev/null || true

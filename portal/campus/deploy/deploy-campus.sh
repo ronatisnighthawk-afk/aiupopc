@@ -3,8 +3,8 @@
 # 用法：bash /opt/aiupopc-campus/deploy-campus.sh [要构建的服务...]
 #   不带参数构建全部（campus-server campus-admin campus-portal）；例如只改了门户：deploy-campus.sh campus-portal
 # 可重复执行：数据库只在第一次导入；品牌与结构补丁 SQL 每次都会执行（幂等）。
-# 门户层只管门户：平台层（/opt/aiupopc-platform：公共 AI 平台、Token 超市）和工具层（/opt/aiupopc-tools：AIGC，edu-studio）
-# 两版共用、各自部署，这里只读平台层给门户的调用密钥（要先部署平台层）。
+# 门户层只管门户：平台层（/opt/aiupopc-platform：公共 AI 平台、Token 超市、AIGC 的 edu-studio）两版共用、各自部署，
+# 这里只读平台层给门户的调用密钥（要先部署平台层）。
 set -euo pipefail
 C=/opt/aiupopc-campus
 B=/opt/backups/xiongan-campus-20261007
@@ -104,7 +104,7 @@ targets=("$@")
 [ ${#targets[@]} -eq 0 ] && targets=(campus-server campus-admin campus-portal)
 for t in "${targets[@]}"; do
   if [ "$t" = aigc ]; then
-    log "  AIGC 属于工具层，用 /opt/aiupopc-tools/aigc/deploy-aigc.sh 部署，这里不构建"
+    log "  AIGC 属于平台层，用 /opt/aiupopc-platform/aigc/deploy-aigc.sh 部署，这里不构建"
     continue
   fi
   log "  构建 $t"

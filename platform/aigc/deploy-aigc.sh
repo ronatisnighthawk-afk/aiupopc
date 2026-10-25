@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# 部署 AIGC 创作工作室（工具层，/opt/aiupopc-tools/aigc）：解包代码、写配置、构建、启动。可重复执行。
+# 部署 AIGC 创作工作室（平台层，/opt/aiupopc-platform/aigc）：解包代码、写配置、构建、启动。可重复执行。
 # 园区/政府版与校园版共用这一个：park-studio 用园区版门户登录，edu-studio 用校园版门户登录；生成时用用户自己在 Token 超市的令牌。
-# 本地打包（在仓库根目录）：tar -czf aiupopc-studio.tgz --exclude=node_modules --exclude=dist -C tools/aigc aigc-studio
+# 本地打包（在仓库根目录）：tar -czf aiupopc-studio.tgz --exclude=node_modules --exclude=dist -C platform/aigc aigc-studio
 # 传到服务器 /tmp/aiupopc-studio.tgz（编排文件改了再传 /tmp/aiupopc-aigc-compose.yaml），然后：
-#   bash /opt/aiupopc-tools/aigc/deploy-aigc.sh
-# 密钥：会话密钥 STUDIO_SESSION_SECRET 归工具层（/opt/aiupopc-tools/secrets.env）；
+#   bash /opt/aiupopc-platform/aigc/deploy-aigc.sh
+# 密钥：会话密钥 STUDIO_SESSION_SECRET 在平台层的 /opt/aiupopc-platform/secrets.env；
 # 单点登录票据由两个门户签发，验证用的 SSO_SECRET 从各门户的 secrets.env 读（门户地址、AIGC 地址取自各门户 config.env）。
 set -euo pipefail
-T=/opt/aiupopc-tools
+T=/opt/aiupopc-platform
 A=$T/aigc
 cd "$A"
 

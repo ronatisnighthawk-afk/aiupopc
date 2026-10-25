@@ -2,7 +2,7 @@
 #   park-studio → 园区/政府版门户单点登录；edu-studio → 校园版门户单点登录。两个版本的账号与余额互相独立，
 #   每个用户用自己在 Token 超市的令牌生成（扣自己的余额）。
 # 不开放宿主机端口：Caddy 通过共享的 edge 网络访问 aigc-studio:8800（两个地址都指向它）。
-# 工具层：服务器 /opt/aiupopc-tools/aigc。变量来自同目录的 .env（由 deploy-aigc.sh 生成：会话密钥归工具层，
+# 平台层：服务器 /opt/aiupopc-platform/aigc。变量来自同目录的 .env（由 deploy-aigc.sh 生成：会话密钥在平台层 secrets.env，
 # 门户地址与单点登录密钥取自两个门户的 config.env / secrets.env）。
 name: aigc
 
