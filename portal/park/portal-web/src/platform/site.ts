@@ -27,6 +27,8 @@ export const site = {
   computeDesc:
     '训练、微调与推理部署所需的 GPU 与国产算力，明示卡数、显存、存储与最短租期。登录后在线提交申请，运营确认方案后开通，进度可在个人中心查看。',
   agentsDesc: '覆盖办公、营销、研发、财税、政务等场景的智能体，无需开发即可使用；更多智能体陆续上线。',
+  /** 平台自己就是登录方：一键进入模型聚合平台（OIDC，见 platform/oidc.ts） */
+  tokenConsoleUrl: '/oauth/start',
   /** 平台展示的都是真实产品和模型，不显示门户的演示环境提示 */
   demoNotice: '',
 

@@ -74,17 +74,21 @@ services:
       SPRING_DATA_REDIS_HOST: platform-redis
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
       # Token 平台开户用户名前缀 aip（园区版 aiup、校园版 edu）：前缀互相不能是对方的开头，否则可能撞到别的版本的账号。
-      # portal.platform.client-secrets：园区版、校园版后端调用平台内部接口（AI 办公咨询、兑换码）的密钥
-      SPRING_APPLICATION_JSON: '{"api-decrypt":{"publicKey":"${API_RESPONSE_PUBLIC_KEY}","privateKey":"${API_REQUEST_PRIVATE_KEY}"},"sa-token":{"jwt-secret-key":"${JWT_SECRET}"},"springdoc":{"api-docs":{"enabled":false}},"portal":{"newapi":{"base-url":"http://newapi:3000","usd-to-cny":6.8,"admin-user-id":1,"admin-token":"${NEWAPI_ADMIN_TOKEN}","account-secret":"${NEWAPI_ACCOUNT_SECRET}","username-prefix":"aip","token-name":"AIupOPC AI 平台"},"sso":{"secret":"${SSO_SECRET}"},"platform":{"client-secrets":"park=${PLATFORM_PARK_SECRET},edu=${PLATFORM_EDU_SECRET}"},"sms":{"mock":${PORTAL_SMS_MOCK:-true},"template-id":"${SMS_TEMPLATE_ID:-}"}},"sms":{"blends":{"config1":{"access-key-id":"${SMS_ACCESS_KEY_ID:-}","access-key-secret":"${SMS_ACCESS_KEY_SECRET:-}","signature":"${SMS_SIGNATURE:-}"}}}}'
+      # portal.platform.client-secrets：园区版、校园版后端调用平台内部接口（AI 办公咨询、算力申请、兑换码）的密钥
+      # portal.newapi.db-*：直连 Token 超市的 Postgres，只用来写模型聚合平台一键登录的账号绑定（users.oidc_id）
+      # portal.oidc.*：平台作为模型聚合平台的 OIDC 登录方（客户端 token-market，密钥 NEWAPI_OIDC_CLIENT_SECRET，回调白名单）
+      SPRING_APPLICATION_JSON: '{"api-decrypt":{"publicKey":"${API_RESPONSE_PUBLIC_KEY}","privateKey":"${API_REQUEST_PRIVATE_KEY}"},"sa-token":{"jwt-secret-key":"${JWT_SECRET}"},"springdoc":{"api-docs":{"enabled":false}},"portal":{"newapi":{"base-url":"http://newapi:3000","usd-to-cny":6.8,"admin-user-id":1,"admin-token":"${NEWAPI_ADMIN_TOKEN}","account-secret":"${NEWAPI_ACCOUNT_SECRET}","username-prefix":"aip","token-name":"AIupOPC AI 平台","db-url":"jdbc:postgresql://newapi-postgres-1:5432/new-api","db-user":"newapi","db-password":"${NEWAPI_POSTGRES_PASSWORD}"},"oidc":{"client-id":"token-market","client-secret":"${NEWAPI_OIDC_CLIENT_SECRET}","redirect-uris":"https://${API_HOST}/oauth/oidc"},"sso":{"secret":"${SSO_SECRET}"},"platform":{"client-secrets":"park=${PLATFORM_PARK_SECRET},edu=${PLATFORM_EDU_SECRET}"},"sms":{"mock":${PORTAL_SMS_MOCK:-true},"template-id":"${SMS_TEMPLATE_ID:-}"}},"sms":{"blends":{"config1":{"access-key-id":"${SMS_ACCESS_KEY_ID:-}","access-key-secret":"${SMS_ACCESS_KEY_SECRET:-}","signature":"${SMS_SIGNATURE:-}"}}}}'
     depends_on:
       platform-mysql:
         condition: service_healthy
       platform-redis:
         condition: service_healthy
-    # edge：调用 Token 超市（newapi:3000）
+    # edge：调用 Token 超市（newapi:3000），并让 new-api 回调 OIDC 接口（platform-server:8080）；
+    # newapi_default：连 Token 超市的 Postgres（newapi-postgres-1:5432），写一键登录的账号绑定
     networks:
       default: {}
       edge: {}
+      newapi_default: {}
 
   platform-admin:
     build:
@@ -120,4 +124,7 @@ volumes:
 
 networks:
   edge:
+    external: true
+  # Token 超市（compose 项目 newapi）的默认网络，先部署 Token 超市
+  newapi_default:
     external: true

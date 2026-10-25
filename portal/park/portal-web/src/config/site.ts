@@ -107,10 +107,14 @@ export const site = {
   studioUrl: env.VITE_APP_STUDIO_URL || '',
   /**
    * AIupOPC 模型聚合平台（api 站点的用户控制台）：自己建 Key、看用量、在线体验、看余额。
-   * 构建时可用 VITE_APP_TOKEN_CONSOLE_URL 覆盖
+   * 统一认证下走账号中心（公共 AI 平台）的一键进入页 /oauth/start（没登录先登录平台）；本门户账号模式（AUTH_MODE=local）
+   * 去模型聚合平台登录页。构建时可用 VITE_APP_TOKEN_CONSOLE_URL 覆盖
    */
   tokenConsoleUrl:
-    env.VITE_APP_TOKEN_CONSOLE_URL || `${(env.VITE_APP_API_BASE_URL || 'http://localhost:3000/v1').replace(/\/v1\/?$/, '')}/login`,
+    env.VITE_APP_TOKEN_CONSOLE_URL ||
+    (env.VITE_APP_AUTH_CENTRAL_URL
+      ? `${env.VITE_APP_AUTH_CENTRAL_URL.replace(/\/$/, '')}/oauth/start`
+      : `${(env.VITE_APP_API_BASE_URL || 'http://localhost:3000/v1').replace(/\/v1\/?$/, '')}/login`),
   /** 个人中心「Token 与 API」里的余额说明 */
   tokenNote: '账号由平台自动开通，AIGC 创作和模型 API 调用共用这份余额；入驻 OPC 的模型券会直接充到这里。令牌请勿泄露，不要写进前端代码。',
   /** 算力超市、智能体广场页头说明（公共 AI 平台另有说法，见 platform/site.ts） */

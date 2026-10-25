@@ -1,19 +1,24 @@
--- AIupOPC Token 超市（new-api）品牌：园区/政府版与校园版共用，地址 api.aiupopc.cn（冀ICP备2026006567号-2）
+-- AIupOPC 模型聚合平台（new-api，api.aiupopc.cn，冀ICP备2026006567号-2）品牌：AI 平台、园区版、校园版共用。
+-- 2026-10-26 起对用户开放：用 AIupOPC 账号一键登录（OIDC，AI 平台是登录方，配置由 deploy-platform.sh 写入）；
+-- 注册和充值都在 AI 平台（兑换码或对公采购），钱包页的充值链接（TopUpLink）指向 AI 平台个人中心。
+-- 首页内容（HomePageContent）是 community-ui 提供的 token-home.html，源文件在本目录，deploy-token.sh brand 时一起部署。
+-- 文案不放厂商标识、授权类表述和价格数字。new-api 每 60 秒重新加载一次配置，写入后约一分钟生效。
 insert into public.options (key, value) values
-  ('SystemName', $$AIupOPC Token 超市$$),
+  ('SystemName', $$AIupOPC 模型聚合平台$$),
   ('Logo', $$https://aiupopc.cn/favicon.svg$$),
   ('ServerAddress', $$https://api.aiupopc.cn$$),
   ('HomePageContent', $$https://park.aiupopc.cn/token-home.html$$),
-  ('general_setting.docs_link', $$https://park.aiupopc.cn/developer$$),
-  ('Footer', $$<div style="text-align:center;font-size:13px;color:#8a94a6;line-height:2">© 2026 AIupOPC · <a href="https://aiupopc.cn" target="_blank" style="color:#2a6df4">平台首页</a> · <a href="https://park.aiupopc.cn" target="_blank" style="color:#2a6df4">园区/政府版</a> · <a href="https://edu.aiupopc.cn" target="_blank" style="color:#2a6df4">校园版</a> · <a href="https://park.aiupopc.cn/developer" target="_blank" style="color:#2a6df4">接入文档</a> · <a href="https://beian.miit.gov.cn/" target="_blank" style="color:#8a94a6">冀ICP备2026006567号-2</a></div>$$),
+  ('general_setting.docs_link', $$https://ai.aiupopc.cn/models$$),
+  ('TopUpLink', $$https://ai.aiupopc.cn/user?tab=dev$$),
+  ('Footer', $$<div style="text-align:center;font-size:13px;color:#8a94a6;line-height:2">© 2026 AIupOPC 模型聚合平台 · <a href="https://ai.aiupopc.cn" target="_blank" style="color:#2a6df4">AIupOPC AI 平台</a> · <a href="https://ai.aiupopc.cn/register" target="_blank" style="color:#2a6df4">注册账号</a> · <a href="https://ai.aiupopc.cn/user?tab=dev" target="_blank" style="color:#2a6df4">充值</a> · <a href="https://ai.aiupopc.cn/models" target="_blank" style="color:#2a6df4">接入指南</a> · <a href="https://beian.miit.gov.cn/" target="_blank" style="color:#8a94a6">冀ICP备2026006567号-2</a></div>$$),
   ('About', $$<div style="max-width:860px;margin:0 auto;line-height:1.9">
-<h2>关于 AIupOPC Token 超市</h2>
-<p>Token 超市是 AIupOPC「AI 能力中心」的统一模型调用平台，园区/政府版与校园版共用，为入驻 OPC、园区企业、开发者和在校学生提供统一的大模型调用服务。</p>
+<h2>关于 AIupOPC 模型聚合平台</h2>
+<p>AIupOPC 模型聚合平台是 AIupOPC AI 平台的统一模型调用服务，AI 平台、园区版和校园版共用。兼容 OpenAI 接口，一个令牌调用平台接入的国产主流大模型。</p>
 <ul>
-<li><b>统一接口：</b>兼容 OpenAI 规范，一个令牌调用文本、多模态、图像、视频等全部模型；</li>
-<li><b>按量计费：</b>按实际用量结算，每次调用都有明细，可按令牌分项目统计；</li>
-<li><b>券补与额度：</b>入驻 OPC 领取的模型券、学生认证领取的 AI 额度，都直接充到账户里抵扣。</li>
+<li><b>统一接口：</b>兼容 OpenAI 规范，一个令牌调用文本、多模态、图像、视频等模型；</li>
+<li><b>自助管理：</b>自己创建 API Key、查看用量明细，在控制台的在线体验里直接试用模型；</li>
+<li><b>账号与充值：</b>用 AIupOPC 账号一键登录；注册和充值在 AI 平台完成（兑换码或对公采购），余额与 AI 平台、园区版、校园版共用。</li>
 </ul>
-<p>入驻社区、领取额度、查看接入文档，请访问 <a href="https://park.aiupopc.cn" target="_blank">园区/政府版</a> 或 <a href="https://edu.aiupopc.cn" target="_blank">校园版</a>。</p>
+<p>注册账号、充值和查看接入指南，请访问 <a href="https://ai.aiupopc.cn" target="_blank">AIupOPC AI 平台</a>。</p>
 </div>$$)
 on conflict (key) do update set value = excluded.value;

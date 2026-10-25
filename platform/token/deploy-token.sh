@@ -2,7 +2,8 @@
 # 部署 Token 超市（new-api，api.aiupopc.cn）：公共平台层，园区版、校园版门户和公共 AI 平台都调用它。
 # 服务器目录 /opt/aiupopc-platform/newapi（compose 项目名 newapi，容器与数据卷名称不变）；密钥在 /opt/aiupopc-platform/secrets.env。
 # 用法：bash /opt/aiupopc-platform/newapi/deploy-token.sh [brand]
-#   brand：再写一遍 newapi-brand.sql 里的站点名称、页脚、关于页（会覆盖在 Token 超市后台改过的这几项）
+#   brand：再写一遍 newapi-brand.sql 里的站点名称、页脚、关于页、充值链接（会覆盖在后台改过的这几项），并部署首页 token-home.html
+# 对外名称「AIupOPC 模型聚合平台」（2026-10-26 起对用户开放）；一键登录（OIDC）的配置由公共 AI 平台的 deploy-platform.sh 写入。
 # 自动定价（/opt/aiupopc-platform/pricing，每天 04:00）用同一个管理令牌，见 pricing/aiupopc-pricing.cron。
 set -euo pipefail
 P=/opt/aiupopc-platform
@@ -67,7 +68,21 @@ log "  已就绪"
 if [ "${1:-}" = brand ]; then
   log "[4] 站点品牌"
   docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -q' < newapi-brand.sql
-  log "  已写入 newapi-brand.sql"
+  log "  已写入 newapi-brand.sql（new-api 约一分钟内重新加载）"
+  # 首页内容：HomePageContent 指向 park.aiupopc.cn/token-home.html，由 community-ui 容器从它挂载的 public 目录提供
+  ui=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/ui"}}{{.Source}}{{end}}{{end}}' aiupopc-community-ui 2>/dev/null || true)
+  if [ -f token-home.html ] && [ -n "$ui" ] && [ -d "$ui/park" ]; then
+    if ! cmp -s token-home.html "$ui/park/token-home.html"; then
+      [ -f "$ui/park/token-home.html" ] && cp -p "$ui/park/token-home.html" "$ui/park/token-home.html.bak-$(date +%Y%m%d%H%M%S)"
+      cp token-home.html "$ui/park/token-home.html"
+      chmod 644 "$ui/park/token-home.html"
+      log "  首页 token-home.html 已更新（$ui/park，旧文件已备份）"
+    else
+      log "  首页 token-home.html 无变化"
+    fi
+  else
+    log "  没找到 community-ui 的 public 目录或 token-home.html，首页未更新"
+  fi
 fi
 
 docker compose ps --format "table {{.Service}}\t{{.Status}}"

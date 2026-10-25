@@ -27,6 +27,9 @@ const router = createRouter({
     { path: '/user', name: 'user', component: () => import('./views/User.vue'), meta: { title: '个人中心', auth: true } },
     // 进入 AIGC 创作台：签发一次性票据后跳到 AIGC（VITE_APP_STUDIO_URL），AIGC 用 AI 平台账号单点登录
     { path: '/sso', name: 'sso', component: () => import('@/views/SsoBridge.vue'), meta: { title: '正在进入', auth: true } },
+    // 模型聚合平台（new-api）用 AI 平台账号登录：授权页（new-api 登录页发起）与一键进入（平台按钮发起），见 oidc.ts
+    { path: '/oauth/authorize', name: 'oauth-authorize', component: () => import('./views/OAuthAuthorize.vue'), meta: { title: '登录模型聚合平台', auth: true } },
+    { path: '/oauth/start', name: 'oauth-start', component: () => import('./views/OAuthStart.vue'), meta: { title: '进入模型聚合平台', auth: true } },
     // 协议页里「联系我们」指向门户的合作页，平台用自己的联系页
     { path: '/cooperation', redirect: '/contact' },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFound.vue'), meta: { title: '页面不存在' } }

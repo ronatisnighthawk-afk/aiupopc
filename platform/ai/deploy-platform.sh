@@ -63,6 +63,8 @@ add_secret NEWAPI_ACCOUNT_SECRET "$(rand_hex 32)"
 # 园区版、校园版后端调用平台内部接口（AI 办公咨询、兑换码）的密钥；两版的部署脚本从这里读取
 add_secret PLATFORM_PARK_SECRET "$(rand_hex 32)"
 add_secret PLATFORM_EDU_SECRET "$(rand_hex 32)"
+# 模型聚合平台（new-api）一键登录：平台是 OIDC 登录方，new-api 换令牌时用这个客户端密钥（写进 new-api 的 oidc.client_secret）
+add_secret NEWAPI_OIDC_CLIENT_SECRET "$(rand_hex 32)"
 if ! grep -q '^API_REQUEST_PUBLIC_KEY=' secrets.env; then
   # 接口加密用的两对 RSA 密钥：请求（前端公钥加密、后端私钥解密）与响应（后端公钥加密、前端私钥解密）
   tmp=$(mktemp -d)
@@ -81,6 +83,7 @@ set -a
 . ./config.env
 . ./secrets.env
 NEWAPI_ADMIN_TOKEN=${NEWAPI_ADMIN_TOKEN:-}
+NEWAPI_POSTGRES_PASSWORD=${NEWAPI_POSTGRES_PASSWORD:-}
 SMS_ACCESS_KEY_ID=${SMS_ACCESS_KEY_ID:-}
 SMS_ACCESS_KEY_SECRET=${SMS_ACCESS_KEY_SECRET:-}
 SMS_SIGNATURE=${SMS_SIGNATURE:-}
@@ -89,6 +92,8 @@ PORTAL_SMS_MOCK=true
 [ -n "$SMS_ACCESS_KEY_ID" ] && PORTAL_SMS_MOCK=false
 set +a
 [ -n "$NEWAPI_ADMIN_TOKEN" ] || { echo "  secrets.env 里没有 NEWAPI_ADMIN_TOKEN，先部署 Token 超市（newapi/deploy-token.sh）" >&2; exit 1; }
+[ -n "$NEWAPI_POSTGRES_PASSWORD" ] || { echo "  secrets.env 里没有 NEWAPI_POSTGRES_PASSWORD，先部署 Token 超市（newapi/deploy-token.sh）" >&2; exit 1; }
+docker network inspect newapi_default > /dev/null 2>&1 || { echo "  没有 Token 超市的 newapi_default 网络，先部署 Token 超市" >&2; exit 1; }
 log "  短信：$([ "$PORTAL_SMS_MOCK" = true ] && echo 测试模式（未配置阿里云短信） || echo "阿里云短信 ${SMS_SIGNATURE}")"
 
 log "[1] 代码"
@@ -117,6 +122,9 @@ NEWAPI_ACCOUNT_SECRET=${NEWAPI_ACCOUNT_SECRET}
 SSO_SECRET=${SSO_SECRET}
 PLATFORM_PARK_SECRET=${PLATFORM_PARK_SECRET}
 PLATFORM_EDU_SECRET=${PLATFORM_EDU_SECRET}
+NEWAPI_POSTGRES_PASSWORD=${NEWAPI_POSTGRES_PASSWORD}
+NEWAPI_OIDC_CLIENT_SECRET=${NEWAPI_OIDC_CLIENT_SECRET}
+API_HOST=${API_HOST}
 SMS_ACCESS_KEY_ID=${SMS_ACCESS_KEY_ID}
 SMS_ACCESS_KEY_SECRET=${SMS_ACCESS_KEY_SECRET}
 SMS_SIGNATURE=${SMS_SIGNATURE}
@@ -186,6 +194,32 @@ for _ in $(seq 1 60); do
   fi
   sleep 5
 done
+# 模型聚合平台的「用 AIupOPC 账号登录」：把 OIDC 配置写进 new-api（管理员令牌调 /api/option/，可重复执行）。
+# 授权页在平台前台；换令牌、查用户信息由 new-api 在内网直连 platform-server。密钥经环境变量传给脚本，不打印
+log "  模型聚合平台一键登录（OIDC）配置"
+API_HOST="$API_HOST" PORTAL_HOST="$PORTAL_HOST" NEWAPI_ADMIN_TOKEN="$NEWAPI_ADMIN_TOKEN" NEWAPI_OIDC_CLIENT_SECRET="$NEWAPI_OIDC_CLIENT_SECRET" python3 - <<'PY'
+import json, os, urllib.request
+api, portal = os.environ["API_HOST"], os.environ["PORTAL_HOST"]
+options = [
+    ("oidc.client_id", "token-market"),
+    ("oidc.client_secret", os.environ["NEWAPI_OIDC_CLIENT_SECRET"]),
+    ("oidc.display_name", "AIupOPC 账号"),
+    ("oidc.authorization_endpoint", "https://%s/oauth/authorize" % portal),
+    ("oidc.token_endpoint", "http://platform-server:8080/portal/oidc/token"),
+    ("oidc.user_info_endpoint", "http://platform-server:8080/portal/oidc/userinfo"),
+    ("oidc.enabled", "true"),
+]
+for key, value in options:
+    req = urllib.request.Request("https://%s/api/option/" % api, method="PUT",
+                                 data=json.dumps({"key": key, "value": value}).encode(),
+                                 headers={"Authorization": "Bearer " + os.environ["NEWAPI_ADMIN_TOKEN"], "New-Api-User": "1",
+                                          "Content-Type": "application/json", "User-Agent": "deploy-platform"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        body = json.loads(resp.read().decode())
+    if not body.get("success"):
+        raise SystemExit("    写入 %s 失败：%s" % (key, body.get("message")))
+print("    已写入 %d 项（显示名「AIupOPC 账号」，授权页 https://%s/oauth/authorize）" % (len(options), portal))
+PY
 # 后端启动时会从 Token 超市同步模型，同步完再补模型简介（只填空着的）
 for _ in $(seq 1 24); do
   [ "$(echo 'select count(*) from portal_model' | db)" -gt 0 ] && break
