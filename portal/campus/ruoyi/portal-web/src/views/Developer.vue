@@ -11,6 +11,7 @@
         <div class="dev-endpoint-main">
           <span class="dev-label">接口地址（Base URL）</span>
           <code class="dev-url">{{ site.apiBaseUrl }}</code>
+          <p class="dev-tip">给代码和工具用的地址，不是网页，浏览器直接打开会显示报错。复制后填进代码或 Cherry Studio 等工具里，<a href="#samples" @click.prevent="toSamples">看调用示例</a></p>
         </div>
         <div class="dev-endpoint-actions">
           <el-button @click="copy(site.apiBaseUrl)">复制地址</el-button>
@@ -29,7 +30,7 @@
         </ol>
       </section>
 
-      <section class="dev-section">
+      <section id="samples" class="dev-section">
         <SectionTitle seal="码" title="调用示例" desc="model 参数填写模型超市卡片上的模型标识" more-to="/models" more-text="查看可用模型" />
         <div class="card dev-code">
           <div class="dev-tabs">
@@ -131,6 +132,8 @@ const faqs = [
 /** 令牌在个人中心「Token 与 API」自动开通（未登录会先去登录） */
 const goKey = () => router.push('/user?tab=dev');
 
+const toSamples = () => document.getElementById('samples')?.scrollIntoView({ behavior: 'smooth' });
+
 const copy = async (text: string) => {
   try {
     await navigator.clipboard.writeText(text);
@@ -158,6 +161,7 @@ const copy = async (text: string) => {
 }
 
 .dev-endpoint-main {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -171,6 +175,18 @@ const copy = async (text: string) => {
 .dev-url {
   font-size: 16px;
   word-break: break-all;
+}
+
+.dev-tip {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--portal-text-2);
+}
+
+.dev-tip a {
+  color: var(--primary);
+  white-space: nowrap;
 }
 
 .dev-endpoint-actions {

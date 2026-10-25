@@ -11,6 +11,7 @@
         <div class="endpoint-main">
           <span class="endpoint-label">接口地址（Base URL）</span>
           <code class="endpoint-url">{{ site.apiBaseUrl }}</code>
+          <p class="endpoint-tip">给代码和工具用的地址，不是网页，浏览器直接打开会显示报错。复制后填进代码或 Cherry Studio 等工具里，<a href="#samples" @click.prevent="toSamples">看调用示例</a></p>
         </div>
         <div class="endpoint-actions">
           <el-button @click="copy(site.apiBaseUrl)">复制地址</el-button>
@@ -36,7 +37,7 @@
         <ModelBrowser key-to="/user?tab=dev" />
       </section>
 
-      <section class="block">
+      <section id="samples" class="block">
         <h2>调用示例</h2>
         <div class="card code-card">
           <div class="code-tabs">
@@ -185,6 +186,8 @@ const goRedeem = () => {
   router.push(isLoggedIn() ? { path: '/user', query: { tab: 'dev' } } : { path: '/login', query: { redirect: '/user?tab=dev' } });
 };
 
+const toSamples = () => document.getElementById('samples')?.scrollIntoView({ behavior: 'smooth' });
+
 const copy = async (text: string) => {
   try {
     await navigator.clipboard.writeText(text);
@@ -210,6 +213,7 @@ const copy = async (text: string) => {
 }
 
 .endpoint-main {
+  flex: 1 1 320px;
   min-width: 0;
 }
 
@@ -224,6 +228,18 @@ const copy = async (text: string) => {
   font-family: var(--portal-mono);
   font-size: 18px;
   overflow-wrap: anywhere;
+}
+
+.endpoint-tip {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--portal-text-2);
+}
+
+.endpoint-tip a {
+  color: var(--primary);
+  white-space: nowrap;
 }
 
 .endpoint-actions {
@@ -287,7 +303,7 @@ const copy = async (text: string) => {
   align-items: baseline;
   gap: 8px 16px;
   flex-wrap: wrap;
-  margin-bottom: 4px;
+  margin-bottom: 12px;
 }
 
 .block-head h2 {
@@ -296,6 +312,10 @@ const copy = async (text: string) => {
 
 .block-head span {
   font-size: 13px;
+}
+
+.block :deep(.filter-bar) {
+  margin-top: 0;
 }
 
 .block-desc {
