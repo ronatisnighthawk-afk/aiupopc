@@ -33,11 +33,15 @@ PORTAL_HOST=ai.aiupopc.cn
 ADMIN_HOST=ai-ops.aiupopc.cn
 # Token 超市（园区版、校园版也在用）
 API_HOST=api.aiupopc.cn
+# AIGC 创作台里 AI 平台用户的入口（用 AI 平台账号单点登录）
+AIGC_HOST=ai-studio.aiupopc.cn
 # 网站底部展示的备案号
 ICP=${icp}
 EOF
   log "  已生成 config.env"
 fi
+# 后来加的配置项：旧的 config.env 里没有就补上
+grep -q '^AIGC_HOST=' config.env || echo 'AIGC_HOST=ai-studio.aiupopc.cn' >> config.env
 touch secrets.env
 chmod 600 secrets.env
 rand_hex() { openssl rand -hex "$1"; }
@@ -127,6 +131,7 @@ EOF
   cat > "$R/portal-web/.env.production.local" <<EOF
 VITE_APP_RSA_PUBLIC_KEY = '${API_REQUEST_PUBLIC_KEY}'
 VITE_APP_API_BASE_URL = 'https://${API_HOST}/v1'
+VITE_APP_STUDIO_URL = 'https://${AIGC_HOST}'
 VITE_APP_ICP = '${ICP:-}'
 EOF
 )

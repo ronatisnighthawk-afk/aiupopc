@@ -1,9 +1,16 @@
 <template>
   <div class="create">
+    <div class="create-head">
+      <span class="create-kicker">创作工作区</span>
+      <h1>把想法变成视频</h1>
+      <p>描述画面，选好参数，剩下的交给 AI。进度和结果会保存在「我的作品」。</p>
+      <a href="#generation-results" class="results-shortcut">查看生成进度与结果 ↓</a>
+    </div>
     <section class="form panel">
       <div class="form-scroll">
+        <h2 class="section-title"><span>01</span> 选择创作方式</h2>
         <div class="modes">
-          <button v-for="m in modes" :key="m.value" type="button" :class="{ on: mode === m.value }" @click="setMode(m.value)">
+          <button v-for="m in modes" :key="m.value" type="button" :class="{ on: mode === m.value }" :aria-pressed="mode === m.value" @click="setMode(m.value)">
             <b>{{ m.label }}</b>
             <span>{{ m.desc }}</span>
           </button>
@@ -60,11 +67,13 @@
 
         <!-- 提示词 -->
         <div class="block">
+          <h2 class="section-title"><span>02</span> 描述画面</h2>
           <div class="label-row">
-            <label class="label">提示词</label>
+            <label class="label" for="video-prompt">提示词</label>
             <span class="muted count">{{ prompt.length }}/2000</span>
           </div>
           <textarea
+            id="video-prompt"
             v-model="prompt"
             class="textarea"
             rows="6"
@@ -73,7 +82,7 @@
           ></textarea>
           <div class="prompt-tools">
             <button type="button" class="btn btn-sm magic" :disabled="enhancing" @click="enhance">
-              <span v-if="enhancing" class="spinner"></span>✨ AI 帮写
+              <span v-if="enhancing" class="spinner"></span>AI 帮写
             </button>
             <button v-if="undoPrompt !== null" type="button" class="btn btn-sm btn-ghost" @click="undo">撤销</button>
             <button type="button" class="btn btn-sm btn-ghost" @click="inspire">随机灵感</button>
@@ -95,6 +104,7 @@
 
         <!-- 模型 -->
         <div class="block">
+          <h2 class="section-title"><span>03</span> 模型与生成参数</h2>
           <label class="label">模型</label>
           <div class="models">
             <button
@@ -103,6 +113,7 @@
               type="button"
               class="model"
               :class="{ on: model === m.id }"
+              :aria-pressed="model === m.id"
               :disabled="m.available === false"
               @click="chooseModel(m)"
             >
@@ -125,6 +136,7 @@
               :key="r.value"
               type="button"
               :class="{ on: ratio === r.value }"
+              :aria-pressed="ratio === r.value"
               @click="ratio = r.value"
             >
               <i v-if="r.value !== 'adaptive'" class="ratio-icon" :style="ratioIcon(r.value)"></i>{{ r.label }}
@@ -135,7 +147,7 @@
           <div>
             <label class="label">分辨率</label>
             <div class="seg">
-              <button v-for="res in currentModel?.resolutions || []" :key="res" type="button" :class="{ on: resolution === res }" @click="resolution = res">
+              <button v-for="res in currentModel?.resolutions || []" :key="res" type="button" :class="{ on: resolution === res }" :aria-pressed="resolution === res" @click="resolution = res">
                 {{ res }}
               </button>
             </div>
@@ -143,14 +155,14 @@
           <div>
             <label class="label">生成数量</label>
             <div class="seg">
-              <button v-for="n in 4" :key="n" type="button" :class="{ on: count === n }" @click="count = n">{{ n }}</button>
+              <button v-for="n in 4" :key="n" type="button" :class="{ on: count === n }" :aria-pressed="count === n" @click="count = n">{{ n }}</button>
             </div>
           </div>
         </div>
         <div class="block">
           <label class="label">时长</label>
           <div class="seg">
-            <button v-for="d in durations" :key="d.value" type="button" :class="{ on: duration === d.value }" @click="duration = d.value">
+            <button v-for="d in durations" :key="d.value" type="button" :class="{ on: duration === d.value }" :aria-pressed="duration === d.value" @click="duration = d.value">
               {{ d.label }}
             </button>
           </div>
@@ -161,7 +173,7 @@
               <b>原生音效</b>
               <em>同步生成对白、音效和背景音乐</em>
             </span>
-            <button type="button" class="switch" :class="{ on: audio }" @click="audio = !audio"></button>
+            <button type="button" class="switch" role="switch" :aria-checked="audio" aria-label="原生音效" :class="{ on: audio }" @click="audio = !audio"></button>
           </div>
           <div class="switch-row" title="按《人工智能生成合成内容标识办法》，平台生成的视频都带 AI 生成标识">
             <span>
@@ -170,21 +182,21 @@
             </span>
             <button type="button" class="switch on" disabled aria-label="AI 生成标识（始终开启）"></button>
           </div>
-          <button type="button" class="advanced-toggle" @click="advanced = !advanced">{{ advanced ? '收起高级设置 ▲' : '高级设置 ▼' }}</button>
+          <button type="button" class="advanced-toggle" :aria-expanded="advanced" @click="advanced = !advanced">{{ advanced ? '收起高级设置 ▲' : '高级设置 ▼' }}</button>
           <template v-if="advanced">
             <div class="seed-row">
               <span>
                 <b>随机种子</b>
                 <em>相同种子与参数可复现相近结果，留空为随机</em>
               </span>
-              <input v-model="seed" class="input" placeholder="随机" inputmode="numeric" />
+              <input v-model="seed" class="input" aria-label="随机种子" placeholder="随机" inputmode="numeric" />
             </div>
           </template>
         </div>
       </div>
 
       <div class="form-foot">
-        <div class="summary muted">{{ summary }}</div>
+        <div class="summary muted"><span>本次生成</span>{{ summary }}</div>
         <button type="button" class="btn btn-primary btn-lg go" :disabled="submitting" @click="submit">
           <span v-if="submitting" class="spinner"></span>
           {{ submitting ? '提交中…' : '生成视频' }}
@@ -192,15 +204,20 @@
       </div>
     </section>
 
-    <section class="results">
+    <section id="generation-results" class="results" tabindex="-1" aria-label="生成结果" :aria-busy="loadingJobs">
       <div class="results-head">
-        <h2>最近生成</h2>
-        <span class="muted">{{ activeCount ? `${activeCount} 个进行中，完成后自动刷新` : '鼠标移到视频上预览，点击查看大图' }}</span>
+        <h2>生成进度与结果</h2>
+        <span class="muted" role="status">{{ jobsLoadError ? '生成记录暂未更新' : activeCount ? `${activeCount} 个进行中，完成后自动刷新` : '预览视频、查看详情或复用参数' }}</span>
         <router-link to="/works" class="btn btn-sm btn-ghost">全部作品 →</router-link>
       </div>
-      <div v-if="!jobs.length && !loadingJobs" class="empty panel">
-        <b>还没有作品</b>
-        在左侧写下你的想法，点击「生成视频」，1–3 分钟就能出片。
+      <div v-if="loadingJobs && !jobs.length" class="empty panel" role="status"><span class="spinner" aria-hidden="true"></span><p>正在加载生成记录…</p></div>
+      <div v-else-if="jobsLoadError" class="load-feedback" role="alert">
+        <div><b>{{ jobs.length ? '生成记录未能刷新，下方为上次载入的作品' : '生成记录暂时没有加载出来' }}</b><p>{{ jobsLoadError }}</p></div>
+        <button type="button" class="btn btn-sm" :disabled="loadingJobs" @click="loadJobs">重新加载</button>
+      </div>
+      <div v-else-if="!jobs.length" class="empty panel">
+        <b>你的第一件作品，从这里开始</b>
+        完善提示词与参数后，点击「生成视频」。<br />生成进度与完成结果会显示在这里。
       </div>
       <div class="result-grid">
         <JobCard v-for="job in jobs" :key="job.id" :job="job" @open="detail = job" @changed="loadJobs" @removed="onRemoved" />
@@ -277,6 +294,7 @@ const enhancing = ref(false);
 const submitting = ref(false);
 const jobs = ref([]);
 const loadingJobs = ref(true);
+const jobsLoadError = ref('');
 const detail = ref(null);
 
 const durations = [
@@ -500,10 +518,12 @@ const submit = async () => {
 
 // ---------------------------------------------------------------- 作品列表
 const loadJobs = async () => {
+  loadingJobs.value = true;
+  jobsLoadError.value = '';
   try {
     jobs.value = (await api.get('/api/jobs?limit=30')).jobs;
-  } catch {
-    // 忽略
+  } catch (e) {
+    jobsLoadError.value = e.message || '请稍后重试。';
   } finally {
     loadingJobs.value = false;
   }
@@ -591,367 +611,76 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <style scoped>
-.create {
-  display: grid;
-  grid-template-columns: 420px minmax(0, 1fr);
-  gap: 20px;
-  padding: 20px 24px;
-  min-height: 100vh;
-}
-
-.form {
-  position: sticky;
-  top: 20px;
-  display: flex;
-  flex-direction: column;
-  height: calc(100vh - 40px);
-  overflow: hidden;
-}
-
-.form-scroll {
-  flex: 1;
-  overflow: auto;
-  padding: 16px 16px 8px;
-}
-
-.modes {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  margin-bottom: 16px;
-}
-
-.modes button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 4px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--bg-2);
-  color: var(--text-2);
-}
-
-.modes button b {
-  font-size: 13px;
-}
-
-.modes button span {
-  font-size: 11px;
-  color: var(--text-3);
-}
-
-.modes button.on {
-  border-color: transparent;
-  background: linear-gradient(var(--panel-2), var(--panel-2)) padding-box, var(--brand-grad) border-box;
-  border: 1px solid transparent;
-  color: #fff;
-}
-
-.block {
-  margin-bottom: 18px;
-}
-
-.block.two {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 16px;
-}
-
-.label-row {
-  display: flex;
-  justify-content: space-between;
-}
-
-.count {
-  font-size: 12px;
-}
-
-.tip {
-  margin: 8px 0 0;
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--text-3);
-}
-
-.frames {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.swap {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  background: var(--bg-2);
-}
-
-.refs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-:deep(.slot) {
-  position: relative;
-  width: 116px;
-  height: 116px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  overflow: hidden;
-  border-radius: 12px;
-  border: 1.5px dashed var(--line-2);
-  background: var(--bg-2);
-  color: var(--text-3);
-  font-size: 22px;
-}
-
-:deep(.slot span) {
-  font-size: 12px;
-}
-
-:deep(.slot.add:hover) {
-  border-color: var(--brand);
-  color: #fff;
-}
-
-:deep(.slot.filled) {
-  border-style: solid;
-  border-color: var(--line);
-}
-
-:deep(.slot.small) {
-  width: 80px;
-  height: 80px;
-  font-size: 12px;
-}
-
-:deep(.slot img) {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-:deep(.slot em) {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 2px;
-  font-size: 11px;
-  font-style: normal;
-  text-align: center;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.6);
-}
-
-:deep(.slot .x) {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 22px;
-  height: 22px;
-  border: none;
-  border-radius: 50%;
-  font-size: 14px;
-  line-height: 1;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.65);
-}
-
-:deep(.slot.audio) {
-  font-size: 26px;
-  color: var(--brand-2);
-}
-
-.prompt-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 10px;
-}
-
-.magic {
-  border: 1px solid transparent;
-  background: linear-gradient(var(--panel-2), var(--panel-2)) padding-box, var(--brand-grad) border-box;
-}
-
-.presets {
-  padding: 10px;
-  border-radius: 10px;
-  background: var(--bg-2);
-}
-
-.preset-tabs {
-  display: flex;
-  gap: 14px;
-  margin-bottom: 8px;
-}
-
-.preset-tabs button {
-  padding: 0 0 4px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: none;
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.preset-tabs button.on {
-  border-bottom-color: var(--brand);
-  color: #fff;
-}
-
-.models {
-  display: grid;
-  gap: 8px;
-}
-
-.model {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--bg-2);
-  text-align: left;
-}
-
-.model.on {
-  border-color: var(--brand);
-  background: rgba(79, 140, 255, 0.1);
-}
-
-.model:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.model-top {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.model-desc {
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.ratio-icon {
-  display: inline-block;
-  margin-right: 5px;
-  vertical-align: -2px;
-  border: 1.5px solid currentColor;
-  border-radius: 2px;
-}
-
-.switches {
-  padding: 4px 0;
-}
-
-.switch-row,
-.seed-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-}
-
-.switch-row span,
-.seed-row span {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.switch-row b,
-.seed-row b {
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.switch-row em,
-.seed-row em {
-  font-size: 11px;
-  font-style: normal;
-  color: var(--text-3);
-}
-
-.seed-row .input {
-  width: 120px;
-}
-
-.advanced-toggle {
-  padding: 4px 0;
-  border: none;
-  background: none;
-  font-size: 12px;
-  color: var(--text-3);
-}
-
-.form-foot {
-  padding: 12px 16px 16px;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
-}
-
-.summary {
-  margin-bottom: 8px;
-  font-size: 12px;
-  text-align: center;
-}
-
-.go {
-  width: 100%;
-}
-
-.results {
-  min-width: 0;
-}
-
-.results-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.results-head h2 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.results-head .btn {
-  margin-left: auto;
-}
-
-.result-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 16px;
-  align-items: start;
-}
-
-@media (max-width: 1100px) {
-  .create {
-    grid-template-columns: 1fr;
-    padding: 14px;
-  }
-
-  .form {
-    position: static;
-    height: auto;
-  }
-}
+.create { display: grid; grid-template-columns: minmax(340px, 420px) minmax(0, 1fr); align-items: start; gap: 24px; padding: 28px 32px 40px; max-width: 1800px; margin-inline: auto; }
+.create-head { position: relative; grid-column: 1 / -1; padding-right: 180px; }
+.results-shortcut { position: absolute; right: 0; bottom: 0; font-size: 12px; color: var(--brand); }
+.results-shortcut:hover { text-decoration: underline; text-underline-offset: 4px; }
+.create-kicker { display: block; margin-bottom: 7px; color: var(--brand-2); font-size: 12px; }
+.create-head h1 { margin: 0; font-size: 28px; line-height: 1.4; font-weight: 600; letter-spacing: -.6px; }
+.create-head p { margin: 8px 0 0; color: var(--text-2); font-size: 14px; }
+.form { position: sticky; top: 24px; display: flex; flex-direction: column; height: calc(100vh - 48px); height: calc(100dvh - 48px); max-height: 1100px; overflow: hidden; }
+.form-scroll { flex: 1; min-height: 0; overflow: auto; padding: 20px 20px 4px; }
+.section-title { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding-top: 8px; font-size: 14px; font-weight: 600; }
+.section-title span { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--coral-soft); color: #9B4E3A; font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+.modes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-bottom: 24px; }
+.modes button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 72px; padding: 10px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); }
+.modes button b { font-size: 12px; font-weight: 500; white-space: nowrap; }
+.modes button span { font-size: 10px; color: var(--text-3); line-height: 1.4; }
+.modes button.on { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+.modes button.on b { font-weight: 600; }
+.block { margin-bottom: 24px; }
+.block.two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.label-row { display: flex; justify-content: space-between; }
+.count { font-size: 12px; }
+.tip { margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-3); }
+.frames { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.swap { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); }
+.refs { display: flex; flex-wrap: wrap; gap: 8px; }
+:deep(.slot) { position: relative; width: 116px; height: 116px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; border-radius: 6px; border: 1.5px dashed var(--line-2); background: var(--bg-2); color: var(--text-2); font-size: 22px; }
+:deep(.slot span) { font-size: 12px; }
+:deep(.slot.add:hover) { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); }
+:deep(.slot.filled) { border-style: solid; border-color: var(--line); }
+:deep(.slot.small) { width: 80px; height: 80px; font-size: 12px; }
+:deep(.slot img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+:deep(.slot em) { position: absolute; left: 0; right: 0; bottom: 0; padding: 2px; font-size: 11px; font-style: normal; text-align: center; color: #FFF; background: rgba(16, 44, 67, .8); }
+:deep(.slot .x) { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: none; border-radius: 50%; font-size: 14px; line-height: 1; color: #FFF; background: rgba(16, 44, 67, .8); }
+:deep(.slot.audio) { font-size: 26px; color: var(--brand-2); }
+.prompt-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+.magic { border-color: #B9D1EC; background: var(--brand-soft); color: var(--brand); }
+.presets { padding: 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg-2); }
+.preset-tabs { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 10px; }
+.preset-tabs button { padding: 0 0 6px; border: none; border-bottom: 2px solid transparent; background: none; font-size: 12px; color: var(--text-2); }
+.preset-tabs button.on { border-bottom-color: var(--brand); color: var(--brand); font-weight: 600; }
+.models { display: grid; gap: 8px; }
+.model { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); text-align: left; }
+.model.on { border-color: var(--brand); background: var(--brand-soft); }
+.model:disabled { opacity: .5; cursor: not-allowed; }
+.model-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.model-top b { font-size: 13px; font-weight: 500; }
+.model.on .model-top b { color: var(--brand); font-weight: 600; }
+.model-desc { font-size: 12px; color: var(--text-2); }
+.ratio-icon { display: inline-block; margin-right: 5px; vertical-align: -2px; border: 1.5px solid currentColor; border-radius: 2px; }
+.switches { padding-top: 4px; border-top: 1px solid var(--line); }
+.switch-row, .seed-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.switch-row span, .seed-row span { display: flex; flex-direction: column; gap: 4px; }
+.switch-row b, .seed-row b { font-size: 13px; font-weight: 500; }
+.switch-row em, .seed-row em { font-size: 12px; line-height: 1.5; font-style: normal; color: var(--text-3); }
+.seed-row .input { width: 108px; flex-shrink: 0; }
+.advanced-toggle { padding: 10px 0; border: none; background: none; font-size: 12px; color: var(--brand); }
+.form-foot { padding: 16px 20px 20px; border-top: 1px solid var(--line); background: var(--panel); }
+.summary { margin-bottom: 12px; font-size: 12px; line-height: 1.6; }
+.summary span { display: block; margin-bottom: 4px; color: var(--text-2); font-weight: 500; }
+.go { width: 100%; }
+.results { min-width: 0; scroll-margin-top: 24px; }
+.results .load-feedback { margin-bottom: 16px; }
+.results-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; margin-bottom: 16px; }
+.results-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.results-head > .muted { font-size: 12px; }
+.results-head .btn { margin-left: auto; }
+.result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; align-items: start; }
+.results .empty { padding-block: 64px; }
+@media (max-width: 1340px) { .create { grid-template-columns: 360px minmax(0, 1fr); padding: 24px; } .block.two { grid-template-columns: 1fr; } }
+@media (max-width: 1100px) { .create { grid-template-columns: minmax(0, 1fr); } .form { position: static; height: auto; max-height: none; } .form-scroll { overflow: visible; } .block.two { grid-template-columns: 1fr 1fr; } .form-foot { position: sticky; bottom: 0; z-index: 10; } }
+@media (max-width: 760px) { .create { padding: 24px 16px 36px; gap: 20px; } .create-head { padding-right: 0; } .create-head h1 { font-size: 22px; } .results-shortcut { position: static; display: inline-block; padding: 10px 0 0; } .form-scroll { padding: 16px 16px 0; } .form-foot { padding: 16px; } .block.two { grid-template-columns: 1fr; } .modes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .modes button { min-height: 64px; } .modes button b { font-size: 13px; } .modes button span { font-size: 12px; } .preset-tabs button { min-height: 36px; } .results-head .btn { margin-left: 0; } }
 </style>
+

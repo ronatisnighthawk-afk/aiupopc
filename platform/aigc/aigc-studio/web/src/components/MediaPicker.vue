@@ -1,6 +1,6 @@
 <template>
   <div v-if="open" class="mask" @click.self="close">
-    <div class="dialog panel">
+    <div class="dialog panel" role="dialog" aria-modal="true" :aria-label="title" @keydown.esc="close">
       <div class="dlg-head">
         <b>{{ title }}</b>
         <span class="muted">{{ hint }}</span>
@@ -8,7 +8,7 @@
       </div>
 
       <label class="drop" :class="{ busy: uploading }" @dragover.prevent @drop.prevent="onDrop">
-        <input type="file" :accept="accept" :multiple="max > 1" hidden @change="onPick" />
+        <input type="file" class="upload-input" :aria-label="title + '：上传素材'" :accept="accept" :multiple="max > 1" @change="onPick" />
         <span v-if="uploading" class="spinner"></span>
         <b>{{ uploading ? '上传中…' : '点击或拖拽上传' }}</b>
         <span class="muted">{{ rule }}</span>
@@ -27,6 +27,8 @@
           type="button"
           class="item"
           :class="{ on: picked.includes(a.id) }"
+          :aria-pressed="picked.includes(a.id)"
+          :aria-label="a.name || kindLabel"
           @click="toggle(a)"
         >
           <img v-if="a.kind === 'image'" :src="a.url" alt="" loading="lazy" />
@@ -157,8 +159,7 @@ const confirm = () => {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(3, 5, 10, 0.72);
-  backdrop-filter: blur(4px);
+  background: rgba(16, 44, 67, 0.55);
 }
 
 .dialog {
@@ -186,12 +187,13 @@ const confirm = () => {
 }
 
 .drop {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 6px;
   padding: 22px;
-  border-radius: 12px;
+  border-radius: 6px;
   border: 1.5px dashed var(--line-2);
   background: var(--bg-2);
   cursor: pointer;
@@ -201,6 +203,9 @@ const confirm = () => {
 .drop:hover {
   border-color: var(--brand);
 }
+
+.drop:focus-within { outline: 2px solid var(--brand); outline-offset: 3px; }
+.upload-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
 .drop.busy {
   pointer-events: none;
@@ -265,6 +270,7 @@ const confirm = () => {
   font-size: 10px;
   font-style: normal;
   background: rgba(0, 0, 0, 0.6);
+  color: #fff;
 }
 
 .item i {
@@ -280,6 +286,7 @@ const confirm = () => {
   font-style: normal;
   font-weight: 700;
   background: var(--brand);
+  color: #fff;
 }
 
 .dlg-foot {
@@ -288,4 +295,6 @@ const confirm = () => {
   gap: 10px;
   margin-top: 16px;
 }
+
+@media (max-width: 760px) { .mask { padding: 16px; } .dialog { padding: 16px; } .dlg-head { flex-wrap: wrap; gap: 8px; } .dlg-head > .muted { order: 3; width: 100%; font-size: 12px; } }
 </style>

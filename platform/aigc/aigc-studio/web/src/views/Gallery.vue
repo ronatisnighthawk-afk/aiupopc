@@ -1,47 +1,37 @@
 <template>
-  <div class="gallery">
-    <section class="hero">
-      <div class="hero-glow"></div>
-      <div class="hero-inner">
-        <span class="kicker">AIupOPC · AIGC 创作平台</span>
-        <h1>一句话出片，<span>一个人就是一个制片团队</span></h1>
-        <p>文生视频、图生视频、首尾帧、全能参考与分镜创作，Seedance 系列视频模型一站可用，原生音画同步。{{ copy.perk }}。</p>
-        <div class="hero-actions">
-          <router-link to="/create" class="btn btn-primary btn-lg">开始创作</router-link>
-          <router-link to="/storyboard" class="btn btn-lg">分镜创作 · 一键成片</router-link>
-        </div>
+  <div class="gallery page">
+    <header class="creator-head">
+      <div class="creator-copy">
+        <p class="creator-kicker"><span aria-hidden="true"></span>从灵感到作品</p>
+        <h1>开始你的下一件作品</h1>
+        <p>用文字、图片或分镜描述想法，生成结果会保存在「我的作品」。</p>
       </div>
-      <div class="features">
-        <router-link v-for="f in features" :key="f.title" :to="f.to" class="feature">
-          <span class="f-icon">{{ f.icon }}</span>
-          <b>{{ f.title }}</b>
-          <em>{{ f.desc }}</em>
-        </router-link>
+      <div class="creator-actions">
+        <router-link to="/create" class="btn btn-primary">+ 新建视频</router-link>
+        <router-link to="/storyboard" class="btn">分镜创作 →</router-link>
       </div>
-    </section>
+    </header>
 
-    <section class="feed">
+    <section class="feed" aria-labelledby="gallery-title" :aria-busy="loading">
       <div class="feed-head">
-        <h2>灵感广场</h2>
-        <div class="seg">
-          <button v-for="t in tabs" :key="t.value" type="button" :class="{ on: tab === t.value }" @click="switchTab(t.value)">
-            {{ t.label }}
-          </button>
-        </div>
+        <div><h2 id="gallery-title">灵感广场</h2><p>浏览社区公开作品，查看提示词或继续做同款。</p></div>
+        <router-link to="/works" class="works-link">我的作品 →</router-link>
+      </div>
+      <div class="gallery-filters seg" aria-label="按创作方式筛选">
+        <button v-for="t in tabs" :key="t.value" type="button" :class="{ on: tab === t.value }" :aria-pressed="tab === t.value" :disabled="loading" @click="switchTab(t.value)">{{ t.label }}</button>
       </div>
 
-      <div v-if="!jobs.length && !loading" class="empty panel">
-        <b>灵感广场刚刚开张</b>
-        在「我的作品」里把满意的作品点「发布」，就会出现在这里，供大家欣赏和「做同款」。
+      <div v-if="loading && !jobs.length" class="empty gallery-empty" role="status"><span class="spinner" aria-hidden="true"></span><p>正在加载公开作品…</p></div>
+      <div v-else-if="loadError && !jobs.length" class="load-feedback" role="status"><div><b>作品暂时没有加载出来</b><p>{{ loadError }}</p></div><button type="button" class="btn" @click="load(true)">重新加载</button></div>
+      <div v-else-if="!jobs.length" class="empty gallery-empty">
+        <svg class="empty-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="4"/><path d="m20 18 11 6-11 6zM14 10v28M34 10v28"/></svg>
+        <b>当前暂无公开作品</b><p>可以先创建自己的视频。已发布的作品会在这里供社区浏览。</p><router-link to="/create" class="works-link">开始视频创作 →</router-link>
       </div>
+      <div v-if="loadError && jobs.length" class="load-feedback compact" role="status"><p>更多作品暂未加载：{{ loadError }}</p><button type="button" class="btn btn-sm" @click="load(false)">重试</button></div>
       <div class="masonry">
-        <div v-for="job in jobs" :key="job.id" class="m-item">
-          <JobCard :job="job" gallery @open="detail = job" />
-        </div>
+        <div v-for="job in jobs" :key="job.id" class="m-item"><JobCard :job="job" gallery @open="detail = job" /></div>
       </div>
-      <div v-if="hasMore" class="more">
-        <button type="button" class="btn" :disabled="loading" @click="load(false)">{{ loading ? '加载中…' : '加载更多' }}</button>
-      </div>
+      <div v-if="hasMore" class="more"><button type="button" class="btn" :disabled="loading" @click="load(false)">{{ loading ? '加载中…' : '加载更多' }}</button></div>
     </section>
 
     <JobDetail :job="detail" @close="detail = null" />
@@ -53,16 +43,6 @@ import { onMounted, ref } from 'vue';
 import { api } from '@/api';
 import JobCard from '@/components/JobCard.vue';
 import JobDetail from '@/components/JobDetail.vue';
-import { copy } from '@/store';
-
-const features = [
-  { icon: '✍️', title: '文生视频', desc: '一句话描述，直接出片', to: '/create' },
-  { icon: '🖼️', title: '图生视频', desc: '让商品图、海报动起来', to: '/create' },
-  { icon: '🎞️', title: '首尾帧', desc: '指定开头和结尾，精准转场', to: '/create' },
-  { icon: '🧩', title: '全能参考', desc: '人物、服装、动作、配乐都能参考', to: '/create' },
-  { icon: '🎬', title: '分镜创作', desc: '故事一键拆分镜，尾帧衔接合成成片', to: '/storyboard' },
-  { icon: '🔁', title: '尾帧续写', desc: '接着上一段继续拍，长视频不跳戏', to: '/works' }
-];
 
 const tabs = [
   { value: '', label: '全部' },
@@ -74,20 +54,26 @@ const tabs = [
 
 const tab = ref('');
 const jobs = ref([]);
-const loading = ref(false);
+const loading = ref(true);
+const loadError = ref('');
 const hasMore = ref(false);
 const detail = ref(null);
 const PAGE = 24;
 
 const load = async (reset = true) => {
   loading.value = true;
+  loadError.value = '';
+  if (reset) {
+    jobs.value = [];
+    hasMore.value = false;
+  }
   try {
     const offset = reset ? 0 : jobs.value.length;
     const res = await api.get(`/api/gallery?limit=${PAGE}&offset=${offset}&mode=${tab.value}`);
     jobs.value = reset ? res.jobs : [...jobs.value, ...res.jobs];
     hasMore.value = res.jobs.length === PAGE;
-  } catch {
-    // 忽略
+  } catch (e) {
+    loadError.value = e.message || '请稍后重试。';
   } finally {
     loading.value = false;
   }
@@ -102,157 +88,28 @@ onMounted(() => load(true));
 </script>
 
 <style scoped>
-.hero {
-  position: relative;
-  overflow: hidden;
-  padding: 56px 40px 32px;
-  border-bottom: 1px solid var(--line);
-}
-
-.hero-glow {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(700px 320px at 15% 0%, rgba(79, 140, 255, 0.28), transparent 70%),
-    radial-gradient(600px 300px at 90% 20%, rgba(31, 209, 178, 0.18), transparent 70%);
-  pointer-events: none;
-}
-
-.hero-inner {
-  position: relative;
-  max-width: 860px;
-}
-
-.kicker {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  color: #b9cdf6;
-  border: 1px solid rgba(79, 140, 255, 0.35);
-  background: rgba(79, 140, 255, 0.1);
-}
-
-.hero h1 {
-  margin: 18px 0 12px;
-  font-size: clamp(28px, 3.4vw, 44px);
-  line-height: 1.25;
-  letter-spacing: 1px;
-}
-
-.hero h1 span {
-  background: var(--brand-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hero p {
-  max-width: 700px;
-  margin: 0 0 26px;
-  font-size: 15px;
-  line-height: 1.9;
-  color: var(--text-2);
-}
-
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.features {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 36px;
-}
-
-.feature {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: rgba(21, 25, 34, 0.75);
-  transition: border-color 0.15s, transform 0.15s;
-}
-
-.feature:hover {
-  border-color: var(--brand);
-  transform: translateY(-2px);
-}
-
-.f-icon {
-  font-size: 22px;
-}
-
-.feature b {
-  font-size: 14px;
-}
-
-.feature em {
-  font-size: 12px;
-  font-style: normal;
-  color: var(--text-3);
-  line-height: 1.5;
-}
-
-.feed {
-  padding: 28px 40px 48px;
-}
-
-.feed-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-
-.feed-head h2 {
-  margin: 0;
-  font-size: 20px;
-}
-
-.masonry {
-  columns: 4 280px;
-  column-gap: 16px;
-}
-
-.m-item {
-  break-inside: avoid;
-  margin-bottom: 16px;
-}
-
-.more {
-  display: flex;
-  justify-content: center;
-  margin-top: 20px;
-}
-
-@media (max-width: 1200px) {
-  .features {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 760px) {
-  .hero,
-  .feed {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
-
-  .features {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .feed-head {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
+.gallery { max-width: 1720px; }
+.creator-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px 32px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+.creator-copy { min-width: 0; }
+.creator-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 11px; color: var(--text-2); }
+.creator-kicker > span { width: 6px; height: 6px; border-radius: 50%; background: var(--brand-coral); }
+.creator-head h1 { margin: 0; font-size: 28px; line-height: 1.4; letter-spacing: -.5px; font-weight: 600; }
+.creator-copy > p:last-child { margin: 8px 0 0; color: var(--text-2); font-size: 13px; line-height: 1.8; }
+.creator-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.feed { padding-top: 24px; }
+.feed-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; }
+.feed-head h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.feed-head p { margin: 5px 0 0; color: var(--text-3); font-size: 12px; }
+.works-link { font-size: 12px; color: var(--brand); }
+.works-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.gallery-filters { margin: 20px 0 24px; }
+.gallery-empty { padding-block: 56px; border-block: 1px solid var(--line); background: transparent; }
+.gallery-empty p { margin: 0 0 18px; font-size: 13px; }
+.gallery-empty .spinner + p { margin-top: 12px; }
+.empty-icon { display: block; width: 48px; height: 48px; margin: 0 auto 18px; color: #8daba0; }
+.masonry { columns: 4 260px; column-gap: 20px; }
+.m-item { break-inside: avoid; margin-bottom: 20px; }
+.more { display: flex; justify-content: center; margin-top: 24px; }
+@media (max-width: 1100px) { .creator-head { align-items: flex-start; gap: 20px; } }
+@media (max-width: 760px) { .creator-head { padding-bottom: 24px; gap: 18px; } .creator-head h1 { font-size: 24px; } .creator-actions { width: 100%; } .creator-actions .btn { flex: 1; } .feed { padding-top: 24px; } .gallery-filters { gap: 6px; margin-top: 18px; } .gallery-filters button { padding-inline: 10px; font-size: 12px; } .masonry { columns: auto; } .gallery-empty { padding: 40px 8px; } }
 </style>

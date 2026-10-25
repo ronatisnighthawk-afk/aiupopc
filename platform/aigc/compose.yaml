@@ -1,5 +1,5 @@
-# AIupOPC AIGC 创作平台：园区/政府版与校园版共用一个。按访问地址区分版本：
-#   park-studio → 园区/政府版门户单点登录；edu-studio → 校园版门户单点登录。两个版本的账号与余额互相独立，
+# AIupOPC AIGC 创作平台：园区/政府版、校园版和公共 AI 平台共用一个。按访问地址区分版本：
+#   park-studio → 园区/政府版门户单点登录；edu-studio → 校园版门户单点登录；ai-studio → AI 平台单点登录。各版本的账号与余额互相独立，
 #   每个用户用自己在 Token 超市的令牌生成（扣自己的余额）。
 # 不开放宿主机端口：Caddy 通过共享的 edge 网络访问 aigc-studio:8800（两个地址都指向它）。
 # 平台层：服务器 /opt/aiupopc-platform/aigc。变量来自同目录的 .env（由 deploy-aigc.sh 生成：会话密钥在平台层 secrets.env，
@@ -30,6 +30,11 @@ services:
       EDU_PORTAL_API: http://campus-server:8080
       EDU_PUBLIC_URL: https://${EDU_AIGC_HOST}
       EDU_SSO_SECRET: ${EDU_SSO_SECRET}
+      # 公共 AI 平台（ai-studio → AI 平台账号单点登录）
+      AI_PORTAL_URL: https://${AI_PORTAL_HOST}
+      AI_PORTAL_API: http://platform-server:8080
+      AI_PUBLIC_URL: https://${AI_AIGC_HOST}
+      AI_SSO_SECRET: ${AI_SSO_SECRET}
       SESSION_SECRET: ${STUDIO_SESSION_SECRET}
       CHAT_MODELS: qwen3.8-flash,deepseek-flash
     volumes:

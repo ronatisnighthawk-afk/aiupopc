@@ -3,10 +3,10 @@
     <section class="hero">
       <div class="container hero-inner">
         <div class="hero-text">
-          <span class="hero-kicker">AI 办公 · 大模型 API</span>
+          <span class="hero-kicker">AI 办公 · 模型 API · AIGC 创作</span>
           <h1>让团队真正用上 AI</h1>
           <p class="hero-lead">
-            办公智能体帮你选型、试用、开通和培训；大模型 API 一个令牌调用国产主流模型，按量计费，企业可对公采购。
+            办公智能体帮你选型、试用、开通和培训；大模型 API 一个令牌调用国产主流模型；AIGC 创作台做视频与图片。按量计费，企业可对公采购。
           </p>
           <div class="hero-actions">
             <el-button type="primary" size="large" @click="router.push('/office')">浏览 AI 办公</el-button>
@@ -46,6 +46,15 @@
           <span v-for="vendor in vendors.slice(0, 4)" :key="vendor" class="mini-tag">{{ vendor }}</span>
         </div>
         <span class="pillar-more">查看模型与接入方式 →</span>
+      </router-link>
+      <router-link v-if="site.studioUrl" to="/sso?target=studio" class="card pillar">
+        <span class="pillar-kicker">AIGC 创作</span>
+        <h2>视频与图片创作台</h2>
+        <p>文生视频、图生视频、首尾帧、全能参考与分镜成片，用同一个账号和余额；生成内容按规定带「AI 生成」标识。</p>
+        <div class="pillar-tags">
+          <span v-for="tag in studioTags" :key="tag" class="mini-tag">{{ tag }}</span>
+        </div>
+        <span class="pillar-more">进入创作台 →</span>
       </router-link>
     </section>
 
@@ -151,6 +160,7 @@ import { isLoggedIn } from '@/store/user';
 import { formatPrice } from '@/utils/format';
 
 const router = useRouter();
+const studioTags = ['Seedance 视频', '分镜成片', '灵感广场'];
 const products = ref<OfficeProduct[]>([]);
 const models = ref<ModelItem[]>([]);
 const { leadVisible, leadTarget, leadType, openLead } = useOfficeLead();
@@ -304,7 +314,7 @@ onMounted(async () => {
 .pillars {
   margin-top: 40px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 

@@ -5,17 +5,19 @@
         <h1>素材库</h1>
         <p>上传的参考图、参考视频和音频都在这里，生成时可以直接选用。</p>
       </div>
-      <label class="btn btn-primary">
-        <input type="file" multiple hidden accept="image/*,video/mp4,video/quicktime,video/webm,audio/*" @change="onPick" />
+      <label class="btn btn-primary upload-control">
+        <input type="file" class="upload-input" aria-label="上传素材" multiple accept="image/*,video/mp4,video/quicktime,video/webm,audio/*" @change="onPick" />
         {{ uploading ? '上传中…' : '上传素材' }}
       </label>
     </div>
 
     <div class="seg tabs">
-      <button v-for="t in tabs" :key="t.value" type="button" :class="{ on: kind === t.value }" @click="kind = t.value">{{ t.label }}</button>
+      <button v-for="t in tabs" :key="t.value" type="button" :class="{ on: kind === t.value }" :aria-pressed="kind === t.value" @click="kind = t.value">{{ t.label }}</button>
     </div>
 
-    <div v-if="!filtered.length && !loading" class="empty panel">
+    <div v-if="loading && !assets.length" class="empty panel" role="status"><span class="spinner" aria-hidden="true"></span><p>正在加载素材…</p></div>
+    <div v-else-if="loadError" class="load-feedback" role="alert"><div><b>{{ assets.length ? '素材列表未能更新，下方为已载入的素材' : '素材暂时没有加载出来' }}</b><p>{{ loadError }}</p></div><button type="button" class="btn btn-sm" :disabled="loading" @click="load">重新加载</button></div>
+    <div v-else-if="!filtered.length" class="empty panel">
       <b>还没有{{ tabs.find(t => t.value === kind)?.label || '素材' }}</b>
       图片：JPG/PNG，边长 300–6000 像素；视频：2–15 秒、50MB 以内；音频：15 秒、15MB 以内。
     </div>
@@ -50,14 +52,18 @@ const tabs = [
 const kind = ref('');
 const assets = ref([]);
 const loading = ref(true);
+const loadError = ref('');
 const uploading = ref(false);
 
 const filtered = computed(() => (kind.value ? assets.value.filter(a => a.kind === kind.value) : assets.value));
 
 const load = async () => {
   loading.value = true;
+  loadError.value = '';
   try {
     assets.value = (await api.get('/api/assets')).assets;
+  } catch (e) {
+    loadError.value = e.message || '请稍后重试。';
   } finally {
     loading.value = false;
   }
@@ -93,7 +99,7 @@ onMounted(load);
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -105,7 +111,7 @@ onMounted(load);
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  background: #07080c;
+  background: var(--media-bg);
 }
 
 .thumb img,
@@ -137,4 +143,8 @@ onMounted(load);
   align-self: flex-start;
   margin-left: -10px;
 }
+
+.upload-control { position: relative; cursor: pointer; }
+.upload-control:focus-within { outline: 2px solid var(--brand); outline-offset: 3px; }
+.upload-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 </style>

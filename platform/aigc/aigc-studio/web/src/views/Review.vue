@@ -23,7 +23,7 @@
         <div class="info">
           <div class="meta">
             <span class="tag ai-tag">AI 生成</span>
-            <span class="tag">{{ job.edition === 'edu' ? '校园版' : '园区/政府版' }}</span>
+            <span class="tag">{{ ({ edu: '校园版', ai: 'AI 平台' })[job.edition] || '园区/政府版' }}</span>
             <span class="tag">{{ job.mode_label }}</span>
             <span class="tag">{{ job.model_label }}</span>
             <span class="muted">{{ job.author }} · {{ timeAgo(job.created_at) }}</span>
@@ -151,8 +151,8 @@ onMounted(load);
 }
 
 .ai-tag {
-  color: #fff;
-  background: rgba(240, 96, 60, 0.85);
+  color: var(--brand-2);
+  background: var(--teal-soft);
 }
 
 .prompt {
@@ -165,7 +165,7 @@ onMounted(load);
 .note {
   margin: 0;
   font-size: 13px;
-  color: #ff7a7a;
+  color: var(--danger);
 }
 
 .actions {

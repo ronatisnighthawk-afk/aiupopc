@@ -19,11 +19,11 @@ def _env(name: str, default: str = "") -> str:
 # Token 平台（new-api），容器内直连
 NEWAPI_BASE_URL = _env("NEWAPI_BASE_URL", "http://newapi:3000").rstrip("/")
 
-# 门户（统一身份）。一个创作平台同时服务两个版本：park = 园区/政府版，edu = 校园版。
-# 每个版本有自己的访问地址（PUBLIC_URL），用户从哪个地址进来，就用哪个版本的门户账号单点登录、显示哪个版本的文案；
-# 两个版本的账号与余额互相独立。变量：PARK_PORTAL_URL / PARK_PORTAL_API / PARK_SSO_SECRET / PARK_PUBLIC_URL，
-# EDU_ 开头的同理。只服务一个版本时，也可以继续用不带前缀的旧变量（PORTAL_URL 等）加 STUDIO_EDITION。
-EDITION_NAMES = ("park", "edu")
+# 门户（统一身份）。一个创作平台同时服务三个版本：park = 园区/政府版，edu = 校园版，ai = 公共 AI 平台。
+# 每个版本有自己的访问地址（PUBLIC_URL），用户从哪个地址进来，就用哪个版本的账号单点登录、显示哪个版本的文案；
+# 各版本的账号与余额互相独立。变量：PARK_PORTAL_URL / PARK_PORTAL_API / PARK_SSO_SECRET / PARK_PUBLIC_URL，
+# EDU_、AI_ 开头的同理。只服务一个版本时，也可以继续用不带前缀的旧变量（PORTAL_URL 等）加 STUDIO_EDITION。
+EDITION_NAMES = ("park", "edu", "ai")
 _LEGACY_EDITION = _env("STUDIO_EDITION", "park")
 
 

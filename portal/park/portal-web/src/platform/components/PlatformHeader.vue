@@ -69,6 +69,8 @@ const navItems = [
   { path: '/', label: '首页' },
   { path: '/office', label: 'AI 办公' },
   { path: '/models', label: '模型 API' },
+  // AIGC 创作台在单独的地址，经 /sso 单点登录进入（没配地址时不显示）
+  ...(site.studioUrl ? [{ path: '/sso?target=studio', label: 'AIGC 创作' }] : []),
   { path: '/contact', label: '企业采购' }
 ];
 

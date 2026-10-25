@@ -1,9 +1,9 @@
 <template>
   <div v-if="job" class="mask" @click.self="$emit('close')">
-    <div class="detail panel">
+    <div class="detail panel" role="dialog" aria-modal="true" aria-label="作品详情" @keydown.esc="$emit('close')">
       <div class="player">
         <video v-if="job.video_url" :src="job.video_url" :poster="job.poster_url || undefined" controls autoplay playsinline></video>
-        <div v-else class="muted no-video">视频还没生成好</div>
+        <div v-else class="no-video" role="status"><b>{{ job.status === 'failed' ? '生成失败' : job.status === 'succeeded' ? '视频暂不可用' : job.status === 'running' ? '视频正在生成中' : '视频正在排队中' }}</b><span>{{ job.status === 'failed' ? job.error || '请查看作品记录，稍后重试。' : job.status === 'succeeded' ? '已收到完成状态，但暂无可播放视频。' : '完成后可以在作品记录中查看结果。' }}</span></div>
       </div>
       <div class="info">
         <div class="info-head">
@@ -63,8 +63,8 @@ const roleLabel = role =>
 
 <style scoped>
 .ai-tag {
-  color: #fff;
-  background: rgba(240, 96, 60, 0.85);
+  color: var(--brand-2);
+  background: var(--teal-soft);
 }
 
 .mask {
@@ -74,8 +74,7 @@ const roleLabel = role =>
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(3, 5, 10, 0.8);
-  backdrop-filter: blur(6px);
+  background: rgba(16, 44, 67, 0.55);
 }
 
 .detail {
@@ -91,7 +90,7 @@ const roleLabel = role =>
   display: grid;
   place-items: center;
   min-height: 300px;
-  background: #000;
+  background: var(--media-bg);
 }
 
 .player video {
@@ -101,8 +100,15 @@ const roleLabel = role =>
 }
 
 .no-video {
+  display: grid;
+  gap: 8px;
   padding: 40px;
+  text-align: center;
+  color: var(--media-text);
 }
+
+.no-video b { font-size: 16px; font-weight: 500; }
+.no-video span { font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 
 .info {
   display: flex;
@@ -171,6 +177,7 @@ const roleLabel = role =>
   font-style: normal;
   text-align: center;
   background: rgba(0, 0, 0, 0.6);
+  color: #fff;
 }
 
 .acts {
@@ -181,8 +188,13 @@ const roleLabel = role =>
 }
 
 @media (max-width: 860px) {
+  .mask { padding: 16px; }
   .detail {
     grid-template-columns: 1fr;
+    overflow: auto;
   }
+  .player { min-height: 160px; }
+  .player video { max-height: 45vh; }
+  .info { overflow: visible; }
 }
 </style>

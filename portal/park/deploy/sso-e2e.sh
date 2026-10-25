@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # 单点登录端到端测试（不花钱）：在 Redis 放一张一次性票据（等同于门户已登录的用户点了「进入 AIGC」），
 # 走真实的换票、开户流程，再用拿到的会话查询账号信息。只打印非敏感字段；会话 Cookie 用完即删。
-# 用法：bash sso-e2e.sh [park|edu] [门户用户ID，默认 1761100000000000001 = 平台管理员]
+# 用法：bash sso-e2e.sh [park|edu|ai] [门户用户ID，默认 1761100000000000001 = 平台管理员]（ai = 公共 AI 平台，入口 ai-studio）
 set -euo pipefail
 EDITION=${1:-park}
 TEST_UID=${2:-1761100000000000001}
 case "$EDITION" in
   park) B=/opt/aiupopc; REDIS=redis; MYSQL=mysql; PREFIX=aiup ;;
   edu) B=/opt/aiupopc-campus; REDIS=campus-redis; MYSQL=campus-mysql; PREFIX=edu ;;
-  *) echo "版本只能是 park 或 edu" >&2; exit 1 ;;
+  ai) B=/opt/aiupopc-platform; REDIS=platform-redis; MYSQL=platform-mysql; PREFIX=aip ;;
+  *) echo "版本只能是 park、edu 或 ai" >&2; exit 1 ;;
 esac
 set -a; . "$B/config.env"; set +a
 S=https://${AIGC_HOST}

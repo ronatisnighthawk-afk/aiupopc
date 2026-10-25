@@ -3,7 +3,7 @@ import { site } from '@/config/site';
 import { isLoggedIn } from '@/store/user';
 import { captureRef } from '@/utils/promo';
 
-/** 独立平台的路由：首页、AI 办公、模型 API（模型与价格 + 接入）、企业采购、账号相关；页面大多与门户共用 */
+/** 独立平台的路由：首页、AI 办公、模型 API（模型与价格 + 接入）、AIGC 创作入口、企业采购、账号相关；页面大多与门户共用 */
 const router = createRouter({
   history: createWebHistory(),
   scrollBehavior: to => (to.hash ? { el: to.hash, top: 80 } : { top: 0 }),
@@ -21,6 +21,8 @@ const router = createRouter({
     { path: '/agreement', name: 'agreement', component: () => import('@/views/Legal.vue'), props: { kind: 'agreement' }, meta: { title: '用户服务协议' } },
     { path: '/privacy', name: 'privacy', component: () => import('@/views/Legal.vue'), props: { kind: 'privacy' }, meta: { title: '隐私政策' } },
     { path: '/user', name: 'user', component: () => import('./views/User.vue'), meta: { title: '个人中心', auth: true } },
+    // 进入 AIGC 创作台：签发一次性票据后跳到 AIGC（VITE_APP_STUDIO_URL），AIGC 用 AI 平台账号单点登录
+    { path: '/sso', name: 'sso', component: () => import('@/views/SsoBridge.vue'), meta: { title: '正在进入', auth: true } },
     // 协议页里「联系我们」指向门户的合作页，平台用自己的联系页
     { path: '/cooperation', redirect: '/contact' },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('@/views/NotFound.vue'), meta: { title: '页面不存在' } }

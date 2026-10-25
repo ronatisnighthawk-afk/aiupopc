@@ -1,6 +1,6 @@
 <template>
   <div class="card" :class="`is-${job.status}`">
-    <div class="screen" :style="screenStyle" @click="$emit('open', job)" @mouseenter="hover(true)" @mouseleave="hover(false)">
+    <div class="screen" :style="screenStyle" role="button" tabindex="0" aria-label="查看作品详情" @click="$emit('open', job)" @keydown.enter="$emit('open', job)" @keydown.space.prevent="$emit('open', job)" @mouseenter="hover(true)" @mouseleave="hover(false)">
       <video
         v-if="job.status === 'succeeded' && job.video_url"
         ref="videoRef"
@@ -15,10 +15,14 @@
         <b>生成失败</b>
         <span>{{ job.error || '未知原因' }}</span>
       </div>
+      <div v-else-if="job.status === 'succeeded'" class="state">
+        <b>生成已完成</b>
+        <span>视频暂不可用，请打开详情查看</span>
+      </div>
       <div v-else class="state">
         <span class="spinner"></span>
         <b>{{ job.status === 'running' ? '生成中' : '排队中' }}{{ progressText }}</b>
-        <span>通常 1–3 分钟出片，可以先去做别的</span>
+        <span>状态会自动更新，可以稍后回来查看</span>
       </div>
       <span v-if="job.status === 'succeeded'" class="ai-mark" title="本内容由人工智能生成">AI 生成</span>
       <span v-if="job.status === 'succeeded' && job.duration" class="dur">{{ Math.round(job.duration) }}s</span>
@@ -30,13 +34,14 @@
 
     <div class="body">
       <div class="meta">
+        <span v-if="!gallery" class="job-status" :class="`status-${job.status}`">{{ job.status === 'succeeded' ? '已完成' : job.status === 'failed' ? '生成失败' : job.status === 'running' ? '生成中' : '排队中' }}</span>
         <span class="tag">{{ job.mode_label }}</span>
         <span class="tag">{{ job.model_label }}</span>
         <span v-if="job.params?.ratio" class="muted">{{ job.params.ratio === 'adaptive' ? '智能比例' : job.params.ratio }}</span>
         <span v-if="job.params?.resolution" class="muted">{{ job.params.resolution }}</span>
         <span class="time muted">{{ gallery ? job.author : timeAgo(job.created_at) }}</span>
       </div>
-      <p class="prompt" :title="job.prompt" @click="job.prompt && copyText(job.prompt)">{{ job.prompt || '（无提示词）' }}</p>
+      <p class="prompt" :title="job.prompt" role="button" tabindex="0" aria-label="复制作品提示词" @click="job.prompt && copyText(job.prompt)" @keydown.enter="job.prompt && copyText(job.prompt)" @keydown.space.prevent="job.prompt && copyText(job.prompt)">{{ job.prompt || '（无提示词）' }}</p>
       <p v-if="!gallery && job.review_status === 'rejected' && job.review_note" class="review-note">未通过审核：{{ job.review_note }}</p>
 
       <div v-if="gallery" class="actions">
@@ -132,7 +137,7 @@ const remove = async () => {
   border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--panel);
-  transition: border-color 0.15s, transform 0.15s;
+  transition: border-color 0.15s;
 }
 
 .card:hover {
@@ -142,7 +147,7 @@ const remove = async () => {
 .screen {
   position: relative;
   max-height: 520px;
-  background: #07080c;
+  background: var(--media-bg);
   cursor: pointer;
   overflow: hidden;
 }
@@ -154,6 +159,8 @@ const remove = async () => {
   display: block;
 }
 
+.screen:focus-visible { outline-offset: -3px; }
+
 .state {
   position: absolute;
   inset: 0;
@@ -164,9 +171,7 @@ const remove = async () => {
   gap: 8px;
   padding: 16px;
   text-align: center;
-  background:
-    radial-gradient(400px 200px at 50% 0%, rgba(79, 140, 255, 0.18), transparent 70%),
-    #0a0c12;
+  background: var(--bg-2);
 }
 
 .state b {
@@ -200,6 +205,7 @@ const remove = async () => {
 
 .dur {
   right: 8px;
+  color: #fff;
 }
 
 /* 《人工智能生成合成内容标识办法》：在内容周边添加显著的提示标识 */
@@ -219,24 +225,27 @@ const remove = async () => {
 .pub {
   left: 8px;
   color: var(--brand-2);
+  background: var(--teal-soft);
 }
 
 .pub.pending {
-  color: #f5b544;
+  color: var(--warn);
+  background: #FFF3DE;
 }
 
 .pub.rejected {
-  color: #ff7a7a;
+  color: var(--danger);
+  background: #FCECEE;
 }
 
 .review-note {
   margin: 4px 0 0;
   font-size: 12px;
-  color: #ff7a7a;
+  color: var(--danger);
 }
 
 .body {
-  padding: 12px 12px 10px;
+  padding: 16px 18px 14px;
 }
 
 .meta {
@@ -250,6 +259,10 @@ const remove = async () => {
 .time {
   margin-left: auto;
 }
+
+.job-status { font-size: 12px; font-weight: 500; color: var(--brand); }
+.status-succeeded { color: var(--brand-2); }
+.status-failed { color: var(--danger); }
 
 .prompt {
   margin: 8px 0 6px;
@@ -267,7 +280,7 @@ const remove = async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  margin: 0 -6px;
+  margin: 8px -6px 0;
 }
 
 .actions .btn-primary {

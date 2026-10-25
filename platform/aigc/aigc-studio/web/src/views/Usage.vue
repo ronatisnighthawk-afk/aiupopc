@@ -120,8 +120,11 @@ td {
 
 th {
   font-weight: 500;
-  color: var(--text-3);
+  color: var(--text-2);
+  background: var(--bg-2);
 }
+
+tbody tr:hover { background: var(--brand-soft); }
 
 .right {
   text-align: right;

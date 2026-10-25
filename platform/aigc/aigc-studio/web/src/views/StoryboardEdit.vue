@@ -2,7 +2,7 @@
   <div class="page sb" v-if="project">
     <div class="sb-head">
       <router-link to="/storyboard" class="btn btn-ghost btn-sm">← 返回</router-link>
-      <input v-model="project.title" class="input title" maxlength="40" @change="save" />
+      <input v-model="project.title" class="input title" aria-label="分镜项目名称" maxlength="40" @change="save" />
       <span class="muted saved">{{ savedText }}</span>
     </div>
 
@@ -11,6 +11,7 @@
       <section class="panel side">
         <label class="label">故事梗概</label>
         <textarea
+          aria-label="故事梗概"
           v-model="project.story"
           class="textarea"
           rows="9"
@@ -20,20 +21,20 @@
         <div class="two">
           <div>
             <label class="label">镜头数</label>
-            <select v-model.number="shotCount" class="select">
+            <select v-model.number="shotCount" class="select" aria-label="镜头数">
               <option v-for="n in [3, 4, 5, 6, 8, 10, 12]" :key="n" :value="n">{{ n }} 个</option>
             </select>
           </div>
           <div>
             <label class="label">画面风格</label>
-            <select v-model="project.style" class="select">
+            <select v-model="project.style" class="select" aria-label="画面风格">
               <option value="">不限</option>
               <option v-for="s in styles" :key="s" :value="s">{{ s }}</option>
             </select>
           </div>
         </div>
         <button type="button" class="btn btn-primary full" :disabled="splitting" @click="split">
-          <span v-if="splitting" class="spinner"></span>✨ AI 拆分镜
+          <span v-if="splitting" class="spinner"></span>AI 拆分镜
         </button>
 
         <div class="divider"></div>
@@ -41,7 +42,7 @@
         <label class="label">生成设置</label>
         <div class="setting">
           <span>模型</span>
-          <select v-model="project.settings.model" class="select" @change="onModelChange">
+          <select v-model="project.settings.model" class="select" aria-label="生成模型" @change="onModelChange">
             <option v-for="m in state.models" :key="m.id" :value="m.id" :disabled="m.available === false">{{ m.label }}</option>
           </select>
         </div>
@@ -64,14 +65,14 @@
             尾帧衔接
             <em>下一镜从上一镜的最后一帧开始，人物场景更连贯</em>
           </span>
-          <button type="button" class="switch" :class="{ on: project.settings.chain }" @click="setSetting('chain', !project.settings.chain)"></button>
+          <button type="button" class="switch" role="switch" aria-label="尾帧衔接" :aria-checked="project.settings.chain" :class="{ on: project.settings.chain }" @click="setSetting('chain', !project.settings.chain)"></button>
         </div>
         <div class="setting">
           <span>
             原生音效
             <em>同步生成对白、音效和配乐</em>
           </span>
-          <button type="button" class="switch" :class="{ on: project.settings.audio }" @click="setSetting('audio', !project.settings.audio)"></button>
+          <button type="button" class="switch" role="switch" aria-label="原生音效" :aria-checked="project.settings.audio" :class="{ on: project.settings.audio }" @click="setSetting('audio', !project.settings.audio)"></button>
         </div>
       </section>
 
@@ -111,15 +112,15 @@
             <div class="shot-no">{{ i + 1 }}</div>
             <div class="shot-edit">
               <div class="shot-top">
-                <input v-model="shot.title" class="input shot-title" maxlength="16" @change="save" />
-                <select v-model.number="shot.duration" class="select dur" @change="save">
+                <input v-model="shot.title" class="input shot-title" :aria-label="`第 ${i + 1} 镜名称`" maxlength="16" @change="save" />
+                <select v-model.number="shot.duration" class="select dur" :aria-label="`第 ${i + 1} 镜时长`" @change="save">
                   <option v-for="d in [4, 5, 6, 8, 10, 12, 15]" :key="d" :value="d">{{ d }} 秒</option>
                 </select>
-                <button type="button" class="btn btn-sm btn-ghost" :disabled="i === 0" @click="move(i, -1)">↑</button>
-                <button type="button" class="btn btn-sm btn-ghost" :disabled="i === project.shots.length - 1" @click="move(i, 1)">↓</button>
+                <button type="button" class="btn btn-sm btn-ghost" aria-label="上移镜头" :disabled="i === 0" @click="move(i, -1)">↑</button>
+                <button type="button" class="btn btn-sm btn-ghost" aria-label="下移镜头" :disabled="i === project.shots.length - 1" @click="move(i, 1)">↓</button>
                 <button type="button" class="btn btn-sm btn-ghost btn-danger" @click="removeShot(i)">删除</button>
               </div>
-              <textarea v-model="shot.prompt" class="textarea" rows="3" maxlength="600" placeholder="这个镜头的画面描述" @change="save"></textarea>
+              <textarea v-model="shot.prompt" class="textarea" :aria-label="`第 ${i + 1} 镜画面描述`" rows="3" maxlength="600" placeholder="这个镜头的画面描述" @change="save"></textarea>
               <div class="shot-foot">
                 <span class="muted">{{ shotStatus(shot) }}</span>
                 <button type="button" class="btn btn-sm" :disabled="busyShot(shot)" @click="generateShot(i)">
@@ -301,12 +302,14 @@ onBeforeUnmount(() => clearInterval(timer));
 <style scoped>
 .sb-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-bottom: 18px;
 }
 
 .title {
+  flex: 1 1 180px;
   max-width: 360px;
   font-size: 16px;
   font-weight: 600;
@@ -334,7 +337,7 @@ onBeforeUnmount(() => clearInterval(timer));
 .side {
   position: sticky;
   top: 20px;
-  padding: 16px;
+  padding: 20px;
 }
 
 .two {
@@ -367,7 +370,7 @@ onBeforeUnmount(() => clearInterval(timer));
   display: flex;
   flex-direction: column;
   gap: 2px;
-  flex-shrink: 0;
+  min-width: 0;
 }
 
 .setting em {
@@ -378,7 +381,8 @@ onBeforeUnmount(() => clearInterval(timer));
 }
 
 .setting .select {
-  width: 190px;
+  width: 60%;
+  max-width: 190px;
 }
 
 .setting .seg {
@@ -453,6 +457,7 @@ onBeforeUnmount(() => clearInterval(timer));
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .shot-top {
@@ -481,7 +486,7 @@ onBeforeUnmount(() => clearInterval(timer));
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 10px;
-  background: #07080c;
+  background: var(--bg-2);
 }
 
 .shot-preview video {
@@ -515,5 +520,17 @@ onBeforeUnmount(() => clearInterval(timer));
   .shot {
     grid-template-columns: 1fr;
   }
+}
+
+@media (max-width: 760px) {
+  .side { padding: 16px; }
+  .sb-head { gap: 8px; }
+  .saved { width: 100%; padding-left: 10px; }
+  .shot-top { flex-wrap: wrap; }
+  .shot-title { flex: 1 1 100%; }
+  .merged { grid-template-columns: minmax(0, 1fr); }
+  .bar-acts { margin-left: 0; }
+  .bar-acts .btn { white-space: normal; text-align: center; }
+  .shot { padding: 16px; }
 }
 </style>

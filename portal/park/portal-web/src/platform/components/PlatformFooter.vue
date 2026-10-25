@@ -9,6 +9,7 @@
         <h4>产品</h4>
         <router-link to="/office">AI 办公</router-link>
         <router-link to="/models">模型 API</router-link>
+        <router-link v-if="site.studioUrl" to="/sso?target=studio">AIGC 创作</router-link>
         <router-link :to="{ path: '/models', hash: '#topup' }">充值方式</router-link>
       </div>
       <div class="p-footer-col">

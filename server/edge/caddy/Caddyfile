@@ -75,27 +75,8 @@ park-ops.aiupopc.cn {
 }
 
 park-studio.aiupopc.cn {
-    encode zstd gzip
-    @community_park_studio_static {
-        method GET HEAD
-        path /assets/* /brand-symbol.svg /favicon.svg
-    }
-    @community_park_studio_html {
-        method GET HEAD
-        path_regexp community_park_studio_html ^/(?:$|(?:create|works|storyboard|assets|usage|review|storyboard/[^/]+)/?)$
-    }
-    route {
-        handle @community_park_studio_static {
-            reverse_proxy aiupopc-community-ui:80
-        }
-        handle @community_park_studio_html {
-            reverse_proxy aiupopc-community-ui:80
-        }
-        handle {
-            # In particular /api/*, /auth/* and /files/* retain the old service.
-            reverse_proxy aigc-studio:8800
-        }
-    }
+	encode zstd gzip
+	reverse_proxy aigc-studio:8800
 }
 
 edu.aiupopc.cn {
@@ -120,26 +101,8 @@ edu-ops.aiupopc.cn {
 }
 
 edu-studio.aiupopc.cn {
-    encode zstd gzip
-    @community_edu_studio_static {
-        method GET HEAD
-        path /assets/* /brand-symbol.svg /favicon.svg
-    }
-    @community_edu_studio_html {
-        method GET HEAD
-        path_regexp community_edu_studio_html ^/(?:$|(?:create|works|storyboard|assets|usage|review|storyboard/[^/]+)/?)$
-    }
-    route {
-        handle @community_edu_studio_static {
-            reverse_proxy aiupopc-community-ui:80
-        }
-        handle @community_edu_studio_html {
-            reverse_proxy aiupopc-community-ui:80
-        }
-        handle {
-            reverse_proxy aigc-studio:8800
-        }
-    }
+	encode zstd gzip
+	reverse_proxy aigc-studio:8800
 }
 
 park-api.aiupopc.cn, edu-api.aiupopc.cn {
@@ -214,4 +177,10 @@ ai.aiupopc.cn {
 ai-ops.aiupopc.cn {
 	encode zstd gzip
 	reverse_proxy platform-admin:80
+}
+
+# AIGC 创作台（/opt/aiupopc-platform/aigc）
+ai-studio.aiupopc.cn {
+	encode zstd gzip
+	reverse_proxy aigc-studio:8800
 }

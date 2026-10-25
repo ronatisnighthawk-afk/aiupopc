@@ -10,16 +10,16 @@ const env = import.meta.env;
 export const site = {
   ...portalSite,
   name: 'AIupOPC AI 平台',
-  nameLines: ['AIupOPC AI 平台', 'AI 办公 · 大模型 API'],
-  slogan: 'AI 办公智能体 + 大模型 API，一站选型、试用、接入',
+  nameLines: ['AIupOPC AI 平台', 'AI 办公 · 模型 API · AIGC 创作'],
+  slogan: 'AI 办公 + 模型 API + AIGC 创作，一站选型、接入、创作',
   description:
-    '精选主流 AI 办公智能体，提供选型咨询、试用开通与培训落地；模型 API 统一调用国产大模型，按量计费，企业可对公采购。',
+    '精选主流 AI 办公智能体，提供选型咨询、试用开通与培训落地；模型 API 统一调用国产大模型；AIGC 创作台做视频与图片。按量计费，企业可对公采购。',
   /** 平台展示的都是真实产品和模型，不显示门户的演示环境提示 */
   demoNotice: '',
 
   auth: {
-    loginTitle: 'AI 办公与大模型 API，一个账号全搞定',
-    loginPoints: ['AI 办公产品选型、试用与开通协助', '一个令牌调用国产主流大模型，按量计费', '企业可对公采购、批量开通'],
+    loginTitle: 'AI 办公、模型 API、AIGC 创作，一个账号全搞定',
+    loginPoints: ['AI 办公产品选型、试用与开通协助', '一个令牌调用国产主流大模型，按量计费', 'AIGC 创作台做视频与图片，同一份余额'],
     registerTitle: '用 AI 提升团队效率',
     registerPoints: ['申请 AI 办公产品试用，顾问协助开通与培训', '获取 API Key，调用平台接入的全部大模型']
   },

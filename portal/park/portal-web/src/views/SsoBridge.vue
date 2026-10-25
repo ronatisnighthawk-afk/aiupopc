@@ -10,7 +10,7 @@
       <template v-else>
         <span class="loader"></span>
         <h2>正在进入 {{ targetName }}</h2>
-        <p>使用你的社区账号登录，无需另外注册</p>
+        <p>使用你的{{ site.name }}账号登录，无需另外注册</p>
       </template>
     </div>
   </div>
