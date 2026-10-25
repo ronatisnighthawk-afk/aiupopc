@@ -145,7 +145,7 @@ const statItems = computed(() => {
 
 const markets = computed(() => [
   {
-    title: 'Token 超市',
+    title: '模型 API',
     desc: '统一接口，按量计费',
     icon: 'developer',
     to: '/developer',

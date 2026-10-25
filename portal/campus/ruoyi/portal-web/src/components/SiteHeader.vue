@@ -115,7 +115,7 @@ const navItems: NavItem[] = [
     children: [
       { path: '/models', label: '模型超市', desc: '按需选择模型，查看调用方式', icon: 'model' },
       { path: '/agents', label: '智能体广场', desc: '现成的智能体，点开就能用', icon: 'agent' },
-      { path: '/developer', label: '开发者中心', desc: 'API 接入指南与控制台', icon: 'developer' },
+      { path: '/developer', label: '模型 API', desc: '统一接口调用平台接入的大模型', icon: 'developer' },
       { path: '/compute', label: '算力资源', desc: '训练、微调需要显卡时在这里申请', icon: 'compute' },
       { path: '/office', label: 'AI 办公', desc: '办公智能体了解、试用与采购咨询', icon: 'job' },
       ...(site.studioUrl

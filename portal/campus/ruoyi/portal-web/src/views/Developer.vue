@@ -2,8 +2,8 @@
   <div>
     <PageHero
       kicker="大模型聚合平台"
-      title="开发者中心"
-      desc="平台提供 OpenAI 兼容接口：注册一个账号、创建一个令牌，即可统一调用模型超市中的全部大模型，无需分别与各模型厂商签约接入。"
+      title="模型 API"
+      desc="平台提供 OpenAI 兼容接口：注册一个账号，在个人中心拿到自动开通的令牌，即可统一调用模型超市中的全部大模型，无需分别与各模型厂商签约接入。"
     />
 
     <div class="container dev-page">
@@ -14,7 +14,7 @@
         </div>
         <div class="dev-endpoint-actions">
           <el-button @click="copy(site.apiBaseUrl)">复制地址</el-button>
-          <el-button type="primary" @click="openConsole">打开 API 控制台</el-button>
+          <el-button type="primary" @click="goKey">获取 API Key</el-button>
         </div>
       </div>
 
@@ -63,13 +63,16 @@
 <script setup lang="ts">
 import { ElMessage } from 'element-plus';
 import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import PageHero from '@/components/PageHero.vue';
 import SectionTitle from '@/components/SectionTitle.vue';
 import { site } from '@/config/site';
 
+const router = useRouter();
+
 const steps = [
-  { title: '注册登录', desc: '打开 API 控制台，注册并登录账号' },
-  { title: '创建令牌', desc: '在控制台创建令牌（API Key），妥善保管' },
+  { title: '注册登录', desc: '注册并登录社区账号' },
+  { title: '获取令牌', desc: '在个人中心「Token 与 API」查看自动开通的 API Key，妥善保管' },
   { title: '选择模型', desc: '在模型超市查看模型标识与价格' },
   { title: '发起调用', desc: '替换接口地址与令牌，按 OpenAI 规范调用' }
 ];
@@ -82,7 +85,7 @@ const samples = computed(() => [
       `curl ${site.apiBaseUrl}/chat/completions \\`,
       '  -H "Authorization: Bearer sk-你的令牌" \\',
       '  -H "Content-Type: application/json" \\',
-      `  -d '{"model": "deepseek-chat", "messages": [{"role": "user", "content": "你好"}]}'`
+      `  -d '{"model": "qwen3.8-flash", "messages": [{"role": "user", "content": "你好"}]}'`
     ].join('\n')
   },
   {
@@ -93,7 +96,7 @@ const samples = computed(() => [
       '',
       `client = OpenAI(base_url="${site.apiBaseUrl}", api_key="sk-你的令牌")`,
       'resp = client.chat.completions.create(',
-      '    model="deepseek-chat",',
+      '    model="qwen3.8-flash",',
       '    messages=[{"role": "user", "content": "帮我写一份 OPC 创业计划书大纲"}],',
       ')',
       'print(resp.choices[0].message.content)'
@@ -107,7 +110,7 @@ const samples = computed(() => [
       '',
       `const client = new OpenAI({ baseURL: '${site.apiBaseUrl}', apiKey: 'sk-你的令牌' });`,
       'const resp = await client.chat.completions.create({',
-      "  model: 'deepseek-chat',",
+      "  model: 'qwen3.8-flash',",
       "  messages: [{ role: 'user', content: '你好' }]",
       '});',
       'console.log(resp.choices[0].message.content);'
@@ -119,13 +122,14 @@ const activeKey = ref('curl');
 const currentSample = computed(() => samples.value.find(item => item.key === activeKey.value)?.code || '');
 
 const faqs = [
-  { q: '怎么计费？', a: '按实际调用的 Token 用量计费，各模型单价见模型超市，以 API 控制台账单为准。' },
+  { q: '怎么计费？', a: '按实际调用的 Token 用量计费，各模型单价见模型超市，以个人中心的用量记录为准。' },
   { q: '学生有什么优惠？', a: '完成学生认证的同学可以领取社区发放的模型调用额度；额度用完可以在个人中心申请追加。' },
   { q: '支持哪些开发工具？', a: '兼容 OpenAI 接口规范，可直接使用 OpenAI 官方 SDK、LangChain、Dify 等工具，只需替换接口地址与令牌。' },
-  { q: 'API Key 如何保管？', a: '令牌由使用者自行保管，请勿写入前端代码或公开仓库，不得转借、转售；如有泄露请立即在控制台删除并重新创建。' }
+  { q: 'API Key 如何保管？', a: '令牌由使用者自行保管，请勿写入前端代码或公开仓库，不得转借、转售；如有泄露请立即联系平台运营重置。' }
 ];
 
-const openConsole = () => window.open(site.apiConsoleUrl, '_blank', 'noopener');
+/** 令牌在个人中心「Token 与 API」自动开通（未登录会先去登录） */
+const goKey = () => router.push('/user?tab=dev');
 
 const copy = async (text: string) => {
   try {

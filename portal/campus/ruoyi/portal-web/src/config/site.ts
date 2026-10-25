@@ -1,6 +1,6 @@
 /**
- * 站点配置：名称、介绍、成长路径、联系方式、开发者控制台地址等。
- * 改完重新构建门户镜像即可。API 控制台地址可在构建时用 .env.production.local 覆盖。
+ * 站点配置：名称、介绍、成长路径、联系方式、模型 API 接口地址等。
+ * 改完重新构建门户镜像即可。接口地址可在构建时用 .env.production.local 覆盖。
  */
 const env = import.meta.env;
 
@@ -42,8 +42,6 @@ export const site = {
   },
   /** 网站底部展示的备案号（按部署域名在构建时用 VITE_APP_ICP 设置），设成空字符串则不展示 */
   icp: env.VITE_APP_ICP ?? '冀ICP备2026006567号-2',
-  /** API 控制台（new-api），「获取 API Key」会跳转到这里 */
-  apiConsoleUrl: env.VITE_APP_API_CONSOLE_URL || 'http://localhost:3000',
   /** OpenAI 兼容接口地址，展示给开发者 */
   apiBaseUrl: env.VITE_APP_API_BASE_URL || 'http://localhost:3000/v1',
   /** AIGC 创作台（用社区账号单点登录） */

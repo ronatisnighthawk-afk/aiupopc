@@ -18,7 +18,7 @@
         </div>
         <div class="footer-col">
           <h4>AI 能力中心</h4>
-          <router-link to="/developer">Token 超市</router-link>
+          <router-link to="/developer">模型 API</router-link>
           <router-link to="/models">模型广场</router-link>
           <router-link to="/compute">算力超市</router-link>
           <router-link to="/agents">智能体广场</router-link>

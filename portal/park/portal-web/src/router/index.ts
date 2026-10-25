@@ -48,7 +48,7 @@ const router = createRouter({
       meta: { title: '社区共建' }
     },
     { path: '/about', name: 'about', component: () => import('@/views/About.vue'), meta: { title: '关于平台' } },
-    { path: '/developer', name: 'developer', component: () => import('@/views/Developer.vue'), meta: { title: 'Token 超市' } },
+    { path: '/developer', name: 'developer', component: () => import('@/views/Developer.vue'), meta: { title: '模型 API' } },
     { path: '/models', name: 'models', component: () => import('@/views/Models.vue'), meta: { title: '模型广场' } },
     { path: '/agents', name: 'agents', component: () => import('@/views/Agents.vue'), meta: { title: '智能体广场' } },
     {

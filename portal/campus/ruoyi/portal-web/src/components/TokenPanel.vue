@@ -29,7 +29,7 @@
         </div>
       </div>
       <p class="hint">
-        账号由平台自动开通，AIGC 创作、Token 超市调用共用这份余额；学生认证领取的 AI 额度会直接充到这里。令牌请勿泄露，不要写进前端代码。
+        账号由平台自动开通，AIGC 创作和模型 API 调用共用这份余额；学生认证领取的 AI 额度会直接充到这里。令牌请勿泄露，不要写进前端代码。
       </p>
       <div class="acts">
         <a v-if="site.studioUrl" :href="site.studioUrl" target="_blank" rel="noopener" class="el-button el-button--primary">打开 AIGC 创作台 ↗</a>

@@ -18,7 +18,7 @@ const router = createRouter({
       meta: { title: '企业合作' }
     },
     { path: '/about', name: 'about', component: () => import('@/views/About.vue'), meta: { title: '关于社区' } },
-    { path: '/developer', name: 'developer', component: () => import('@/views/Developer.vue'), meta: { title: '开发者中心' } },
+    { path: '/developer', name: 'developer', component: () => import('@/views/Developer.vue'), meta: { title: '模型 API' } },
     { path: '/models', name: 'models', component: () => import('@/views/Models.vue'), meta: { title: '模型超市' } },
     { path: '/agents', name: 'agents', component: () => import('@/views/Agents.vue'), meta: { title: '智能体广场' } },
     {

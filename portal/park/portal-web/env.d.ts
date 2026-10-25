@@ -11,7 +11,6 @@ interface ImportMetaEnv {
   readonly VITE_APP_CLIENT_ID: string;
   readonly VITE_APP_ENCRYPT: string;
   readonly VITE_APP_RSA_PUBLIC_KEY: string;
-  readonly VITE_APP_API_CONSOLE_URL?: string;
   readonly VITE_APP_API_BASE_URL?: string;
   readonly VITE_APP_STUDIO_URL?: string;
   readonly VITE_APP_DEMO_NOTICE?: string;

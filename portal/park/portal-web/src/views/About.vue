@@ -201,7 +201,7 @@ const matchRows = [
   {
     need: '专业服务',
     points: '普惠算力、模型调用、AI 工具栈与 API 接口支撑',
-    caps: ['Token 超市', '模型广场', '算力超市', '智能体广场', 'AIGC 创作']
+    caps: ['模型 API', '模型广场', '算力超市', '智能体广场', 'AIGC 创作']
   },
   {
     need: '场地设施',

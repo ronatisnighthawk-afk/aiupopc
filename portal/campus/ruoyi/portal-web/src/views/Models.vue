@@ -52,12 +52,12 @@
         <div>
           <h3>如何调用</h3>
           <ol>
-            <li>登录 API 控制台，创建令牌（API Key）</li>
+            <li>在个人中心「Token 与 API」获取自动开通的令牌（API Key）</li>
             <li>接口地址填写 <code>{{ site.apiBaseUrl }}</code></li>
             <li>把模型卡片上的模型标识作为 <code>model</code> 参数传入</li>
           </ol>
         </div>
-        <el-button type="primary" @click="openConsole">打开 API 控制台</el-button>
+        <el-button type="primary" @click="goKey">获取 API Key</el-button>
       </div>
     </div>
 
@@ -77,14 +77,14 @@
             <span class="muted">（{{ current.priceUnit }}<template v-if="(current.priceNote || '').startsWith('阶梯计价')"> 起</template>）</span>
             <div v-if="(current.priceNote || '').startsWith('阶梯计价')" class="muted">{{ current.priceNote }}</div>
           </template>
-          <span v-else class="muted">{{ current.priceNote || '价格以控制台为准' }}</span>
+          <span v-else class="muted">{{ current.priceNote || '价格以页面公示为准' }}</span>
         </div>
         <div class="code-title">调用示例</div>
         <pre class="code-block">{{ curlExample }}</pre>
       </template>
       <template #footer>
         <el-button @click="copyExample">复制示例</el-button>
-        <el-button type="primary" @click="openConsole">获取 API Key</el-button>
+        <el-button type="primary" @click="goKey">获取 API Key</el-button>
       </template>
     </el-dialog>
   </div>
@@ -93,12 +93,15 @@
 <script setup lang="ts">
 import { ElMessage } from 'element-plus';
 import { computed, onMounted, reactive, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { listModels, type ModelItem } from '@/api/portal';
 import ModelCard from '@/components/ModelCard.vue';
 import PageHero from '@/components/PageHero.vue';
 import { site } from '@/config/site';
 import { labelOf, modelTypes } from '@/constants/dicts';
 import { formatPrice } from '@/utils/format';
+
+const router = useRouter();
 
 const loading = ref(true);
 const all = ref<ModelItem[]>([]);
@@ -138,7 +141,8 @@ const showDetail = (item: ModelItem) => {
   detailVisible.value = true;
 };
 
-const openConsole = () => window.open(site.apiConsoleUrl, '_blank', 'noopener');
+/** 令牌在个人中心「Token 与 API」自动开通（未登录会先去登录） */
+const goKey = () => router.push('/user?tab=dev');
 
 const copyExample = async () => {
   try {

@@ -19,7 +19,7 @@ export const site = {
     loginPoints: [
       '入驻即享算力券、模型券与企业服务',
       '供需大厅承接真实订单，履约全程留痕',
-      'Token 超市、模型广场、算力超市、智能体广场一站获取'
+      '模型 API、模型广场、算力超市、智能体广场一站获取'
     ],
     registerTitle: '开启 AI 时代的创业之路',
     registerPoints: ['申请入驻、承接需求、办理服务，进度随时可查', '获取 API Key，调用模型广场的全部大模型']
@@ -93,8 +93,6 @@ export const site = {
   },
   /** 网站底部展示的备案号（按部署域名在构建时用 VITE_APP_ICP 设置），设成空字符串则不展示 */
   icp: env.VITE_APP_ICP ?? '冀ICP备2026006567号-2',
-  /** API 控制台（Token 聚合平台），「获取 API Key」会跳转到这里 */
-  apiConsoleUrl: env.VITE_APP_API_CONSOLE_URL || 'http://localhost:3000',
   /** OpenAI 兼容接口地址，展示给开发者 */
   apiBaseUrl: env.VITE_APP_API_BASE_URL || 'http://localhost:3000/v1',
   /** AIGC 创作平台 */

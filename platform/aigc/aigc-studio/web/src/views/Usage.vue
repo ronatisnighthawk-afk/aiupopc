@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h1>消耗记录</h1>
-        <p>AIGC 创作、AI 帮写、分镜拆解都从你在 Token 平台的账户扣费，与 Token 超市共用余额。</p>
+        <p>AIGC 创作、AI 帮写、分镜拆解都从你的模型 API 账户扣费，与 API 调用共用余额。</p>
       </div>
       <a :href="couponUrl" target="_blank" rel="noopener" class="btn btn-primary">{{ copy.wallet }} ↗</a>
     </div>

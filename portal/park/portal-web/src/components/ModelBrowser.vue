@@ -57,7 +57,7 @@
             <span class="muted">（{{ current.priceUnit }}<template v-if="tiered"> 起</template>）</span>
             <div v-if="tiered" class="muted">{{ current.priceNote }}</div>
           </template>
-          <span v-else class="muted">{{ current.priceNote || '价格以控制台为准' }}</span>
+          <span v-else class="muted">{{ current.priceNote || '价格以页面公示为准' }}</span>
         </div>
         <div class="code-title">调用示例</div>
         <pre class="code-block">{{ curlExample }}</pre>
@@ -82,7 +82,7 @@ import { formatPrice } from '@/utils/format';
 
 /**
  * 模型列表：按类型、厂商筛选与搜索，点卡片看详情和调用示例。门户模型广场与 AI 平台「模型 API」共用。
- * keyTo：「获取 API Key」跳转的站内地址；不传时打开 Token 控制台。
+ * keyTo：「获取 API Key」跳转的站内地址，默认个人中心「Token 与 API」（令牌在那里自动开通）。
  */
 const props = defineProps<{ keyTo?: string }>();
 const router = useRouter();
@@ -129,12 +129,8 @@ const showDetail = (item: ModelItem) => {
 };
 
 const getKey = () => {
-  if (props.keyTo) {
-    detailVisible.value = false;
-    router.push(props.keyTo);
-  } else {
-    window.open(site.apiConsoleUrl, '_blank', 'noopener');
-  }
+  detailVisible.value = false;
+  router.push(props.keyTo || '/user?tab=dev');
 };
 
 const copyExample = async () => {

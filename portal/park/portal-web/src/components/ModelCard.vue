@@ -29,7 +29,7 @@
         <span v-if="model.outputPrice != null">输出 <b>{{ formatPrice(model.outputPrice) }}</b></span>
         <span class="muted" :title="tiered ? model.priceNote : undefined">{{ model.priceUnit }}<template v-if="tiered"> 起（阶梯价）</template></span>
       </template>
-      <span v-else class="muted">{{ model.priceNote || '价格以控制台为准' }}</span>
+      <span v-else class="muted">{{ model.priceNote || '价格以页面公示为准' }}</span>
     </div>
   </div>
 </template>
