@@ -114,7 +114,7 @@ park-api.aiupopc.cn, edu-api.aiupopc.cn {
 api.aiupopc.cn {
     @community_token_css {
         method GET HEAD
-        path /aiupopc-ui/community-20261021-01a15483-v1/*
+        path /aiupopc-ui/*
     }
     @community_token_html {
         method GET HEAD

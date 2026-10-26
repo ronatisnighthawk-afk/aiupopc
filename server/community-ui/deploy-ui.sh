@@ -2,8 +2,8 @@
 # 部署模型聚合平台控制台的皮肤层（community-ui：nginx 反代 new-api 的页面，并用 sub_filter 注入 community.css）。
 # 服务器目录 /opt/aiupopc-ui：compose.yaml + releases/<release>/（nginx.conf、public/）。每个 release 一个目录，旧的留着回退。
 # 本地打包（仓库根目录）：tar -czf community-ui.tgz -C server community-ui → 传到服务器 /tmp/community-ui.tgz，然后：
-#   bash /opt/aiupopc-ui/deploy-ui.sh community-20261026-2a-v2      切到这个 release
-#   bash /opt/aiupopc-ui/deploy-ui.sh community-20261021-01a15483-v1  回退到旧 release
+#   bash /opt/aiupopc-ui/deploy-ui.sh community-20261026-2a-v3      切到这个 release
+#   bash /opt/aiupopc-ui/deploy-ui.sh community-20261026-2a-v2      回退到上一个 release（v1 = community-20261021-01a15483-v1）
 # 做的事：
 #   1. 服务器上还没有这个 release 时从包里放进去（已有的不覆盖）；
 #   2. token-home.html（模型聚合平台首页，由 newapi/deploy-token.sh brand 维护）沿用正在用的那份；
@@ -11,6 +11,8 @@
 #   4. 网关里 api.aiupopc.cn 的样式路由（@community_token_css）如果还写死某个 release 的路径，改成 /aiupopc-ui/*，
 #      以后换 release 不用再改网关（Caddyfile 是单文件挂载：原地写回、先备份、校验不过就还原）。
 set -euo pipefail
+# 整个流程包在 main 里：第 1 步会用包里的新版本覆盖本脚本，bash 先读完整个函数再执行，覆盖不会读串
+main() {
 U=/opt/aiupopc-ui
 E=/opt/edge/caddy
 REL=${1:?用法：deploy-ui.sh <release 名>}
@@ -107,3 +109,6 @@ sleep 2
 docker compose -p aiupopc-community-ui ps --format "table {{.Service}}\t{{.Status}}"
 log "  挂载：$(docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' aiupopc-community-ui)"
 echo "UI-DONE $(date +%T)"
+}
+
+main "$@"; exit $?

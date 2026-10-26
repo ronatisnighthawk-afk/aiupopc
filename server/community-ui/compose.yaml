@@ -5,8 +5,8 @@
       "container_name": "aiupopc-community-ui",
       "restart": "unless-stopped",
       "volumes": [
-        "/opt/aiupopc-ui/releases/community-20261021-01a15483-v1/public:/ui:ro",
-        "/opt/aiupopc-ui/releases/community-20261021-01a15483-v1/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
+        "/opt/aiupopc-ui/releases/community-20261026-2a-v3/public:/ui:ro",
+        "/opt/aiupopc-ui/releases/community-20261026-2a-v3/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
       ],
       "networks": {
         "edge": {

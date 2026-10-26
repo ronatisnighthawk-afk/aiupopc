@@ -46,7 +46,7 @@
           </template>
         </el-table-column>
         <el-table-column label="说明" prop="remark" min-width="140" :show-overflow-tooltip="true" />
-        <el-table-column label="操作人" align="center" prop="createByName" width="100" />
+        <el-table-column label="操作人" align="center" prop="createByName" width="130" />
         <el-table-column label="时间" align="center" prop="createTime" width="165" />
         <el-table-column label="操作" align="center" width="90">
           <template #default="scope">

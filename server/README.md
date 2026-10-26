@@ -11,5 +11,6 @@
 | `restore-drill.sh` | `/opt/backups/` | 备份恢复演练（手动，建议每月一次）：解密一个 hourly 包和一个 daily 包，在 `--internal` 隔离网络里恢复平台库和 Token 库，和生产逐表比行数，再用备份的原密钥把两个后端各起一份验证，最后删掉全部临时容器与文件。用法和真实恢复步骤见 `docs/` 部署总结「十二、备份恢复」 |
 | `edge/ops-gate.sh` | `/opt/edge/caddy/` | 网关门禁（共用运维账号 ops）：三个运营后台整站，模型聚合平台只罩管理页（10-26 起，`@community_token_admin_html`）；同时维护 api 站点块的开放规则（首页、价格页公开，注册跳 AI 平台，`POST /api/oauth/state` 给 AI 平台补跨域头）。口令只在服务器 `guards/ops-gate.txt`；`rotate` 换口令；可重复执行，原地写回、校验失败自动还原 |
 | `etc/docker-daemon.json` | `/etc/docker/daemon.json` | 镜像加速与容器日志轮转（20m × 3） |
+| `community-ui/`（`compose.yaml`、`deploy-ui.sh`、`releases/<release>/`） | `/opt/aiupopc-ui/` | 模型聚合平台控制台的皮肤层：nginx 反代 new-api 的页面，用 `sub_filter` 注入 `community.css`，并提供 `token-home.html`（首页，由 `platform/token/deploy-token.sh brand` 维护）。每个 release 一个目录，旧的留着回退。10-26 起用 `community-20261026-2a-v2`（钱包页隐藏兑换码输入，兑换码只在 AI 平台用）；上一个 `community-20261021-01a15483-v1` 原样入库。换 release：打包 `tar -czf community-ui.tgz -C server community-ui` 传到 `/tmp`，`bash /opt/aiupopc-ui/deploy-ui.sh <release>`（先在 edge 网络里校验 nginx 配置，再切挂载、重建容器；容器的 compose 项目名是 `aiupopc-community-ui`）。网关里 api 站点块的样式路由 10-26 起是通用的 `/aiupopc-ui/*`，换 release 不用再改 Caddyfile |
 
 `/opt/edge/caddy/guards/aigc.caddy`（旧的 Basic Auth 口令哈希）已不再使用，不入库。各应用的 `secrets.env`、`ACCESS.txt` 永远不入库。

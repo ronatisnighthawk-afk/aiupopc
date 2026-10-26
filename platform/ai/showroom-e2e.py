@@ -160,7 +160,7 @@ def main():
     check("驳回的作品不出现在展厅", code == 200 and portal_work(job3) is None, portal_work(job3))
 
     res = park.api("PUT", "/portal/user/work", {"workId": w["workId"] if w else "0", "title": "改个名", "workType": "1",
-                                                "linkUrl": "https://example.com", "description": "x"}, token=park_token)
+                                                "linkUrl": "https://example.com", "description": "E2E 测试：试着在门户里改 AIGC 同步来的作品"}, token=park_token)
     check("园区里不能改 AIGC 同步来的作品", res.get("code") != 200 and "AIGC" in (res.get("msg") or ""), res.get("msg"))
 
     res = ai.api("GET", "/portal/user/works", token=ai_token)

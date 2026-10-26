@@ -32,6 +32,8 @@ public class PortalWalletService {
      * 「快到期」提醒的天数
      */
     private static final int EXPIRING_DAYS = 7;
+    private static final int PACE_FROM = 100;
+    private static final long PACE_MS = 600;
 
     private final PortalWalletLedger ledger;
     private final PortalVoucherMapper voucherMapper;
@@ -113,7 +115,8 @@ public class PortalWalletService {
         int settled = 0;
         int expired = 0;
         int failed = 0;
-        for (Long userId : voucherMapper.selectUsersWithModelVouchers()) {
+        List<Long> users = voucherMapper.selectUsersWithModelVouchers();
+        for (Long userId : users) {
             try {
                 ledger.settle(userId);
                 settled++;
@@ -121,6 +124,7 @@ public class PortalWalletService {
                 failed++;
                 log.warn("用户 {} 记账失败，下一轮再试：{}", userId, e.getMessage());
             }
+            paceIfMany(users.size());
         }
         List<PortalVoucher> due = voucherMapper.selectList(new LambdaQueryWrapper<PortalVoucher>()
             .select(PortalVoucher::getVoucherId)
@@ -138,12 +142,26 @@ public class PortalWalletService {
                 failed++;
                 log.warn("券 {} 到期作废失败，下一轮再试：{}", voucher.getVoucherId(), e.getMessage());
             }
+            paceIfMany(due.size());
         }
         Map<String, Integer> result = new LinkedHashMap<>();
         result.put("settled", settled);
         result.put("expired", expired);
         result.put("failed", failed);
         return result;
+    }
+
+    /**
+     * 人多时每个人之间停一下：Token 超市按来源 IP 限流（接口每 180 秒 360 次），记账一人一次、作废一张两次
+     */
+    private static void paceIfMany(int total) {
+        if (total > PACE_FROM) {
+            try {
+                Thread.sleep(PACE_MS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
     }
 
     /**

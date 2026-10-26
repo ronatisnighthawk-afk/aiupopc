@@ -49,6 +49,7 @@ PLATFORM_PERMS = ["portal:voucherRule:list", "portal:voucherRule:query", "portal
 
 results = []
 ai, park, edu = Site("ai"), Site("park"), Site("edu")
+ops = park_ops = edu_ops = None
 NEWAPI = "https://" + env_value("/opt/aiupopc-platform/config.env", "API_HOST")
 NEWAPI_TOKEN = env_value("/opt/aiupopc-platform/secrets.env", "NEWAPI_ADMIN_TOKEN")
 
@@ -127,26 +128,26 @@ def rule_id(name):
 
 def new_rule(token, name, voucher_type, amount, days, trigger):
     ai.clear_limits()
-    res = ai.api("POST", "/portal/voucherRule", {"ruleName": name, "voucherType": voucher_type, "amount": amount, "validDays": days,
+    res = ops.api("POST", "/portal/voucherRule", {"ruleName": name, "voucherType": voucher_type, "amount": amount, "validDays": days,
                                                  "scopeNote": "E2E 测试", "triggerEvent": trigger, "remark": MARK}, token=token)
     return res, rule_id(name)
 
 
 def set_rule(token, rid, status):
     ai.clear_limits()
-    return ai.api("PUT", "/portal/voucherRule/status", {"ruleId": rid, "status": status}, token=token)
+    return ops.api("PUT", "/portal/voucherRule/status", {"ruleId": rid, "status": status}, token=token)
 
 
 def report(token, edition):
     today = time.strftime("%Y-%m-%d")
-    res = ai.api("GET", "/portal/voucherReport/list", token=token, params={"startDate": today, "endDate": today, "edition": edition})
+    res = ops.api("GET", "/portal/voucherReport/list", token=token, params={"startDate": today, "endDate": today, "edition": edition})
     rows = {(r.get("edition"), r.get("voucherType")): r for r in (res.get("data") or [])}
     return res, rows
 
 
 def vouchers_of(uid, extra=""):
     out = ai.sql("select voucher_id, voucher_type, rule_id, status, ifnull(quota, 0), ifnull(remain_quota, 0), remain_amount, "
-                 "ifnull(void_quota, ''), edition, ifnull(ref_key, ''), ifnull(batch_no, '') from portal_voucher where user_id = %s %s "
+                 "ifnull(void_quota, ''), edition, ifnull(ref_key, ''), ifnull(batch_no, ''), 'end' from portal_voucher where user_id = %s %s "
                  "order by create_time" % (uid, extra))
     rows = []
     for line in out.split("\n"):
@@ -160,13 +161,13 @@ def vouchers_of(uid, extra=""):
 def batch_issue(token, rid, phones, edition="ai", remark=MARK):
     """按名单预览并确认，等发完；返回 (预览结果, 批次号, 批次状态)"""
     ai.clear_limits()
-    res = ai.api("POST", "/portal/voucherBatch/preview", {"ruleId": rid, "targetType": "phones", "phones": phones,
+    res = ops.api("POST", "/portal/voucherBatch/preview", {"ruleId": rid, "targetType": "phones", "phones": phones,
                                                           "edition": edition, "remark": remark}, token=token)
     if not ok(res):
         return res, None, None
     preview = res["data"]
     ai.clear_limits()
-    res2 = ai.api("POST", "/portal/voucherBatch/confirm", {"token": preview["token"]}, token=token)
+    res2 = ops.api("POST", "/portal/voucherBatch/confirm", {"token": preview["token"]}, token=token)
     batch_no = res2.get("data") if ok(res2) else None
     status = None
     for _ in range(30):
@@ -177,7 +178,20 @@ def batch_issue(token, rid, phones, edition="ai", remark=MARK):
     return dict(res, preview=preview, confirm=res2), batch_no, status
 
 
+def admin_site(site):
+    """后台接口只在运营后台的 nginx 上（门户域名只转发用户接口，运营后台的公网入口有网关门禁）：
+    测试在服务器上直接连运营后台容器（内网），登录令牌和门户域名上拿到的通用"""
+    container = {"ai": "aiupopc-platform-platform-admin-1", "park": "aiupopc-web-1", "edu": "aiupopc-campus-campus-admin-1"}[site.name]
+    ip = subprocess.run(["docker", "inspect", "-f", "{{range .NetworkSettings.Networks}}{{.IPAddress}} {{end}}", container],
+                        capture_output=True, text=True).stdout.split()[0]
+    admin = Site(site.name)
+    admin.api_base = "http://%s/prod-api" % ip
+    return admin
+
+
 def main():
+    global ops, park_ops, edu_ops
+    ops, park_ops, edu_ops = admin_site(ai), admin_site(park), admin_site(edu)
     print("[钱包与券补 2A] 平台 %s，园区 %s，校园 %s" % (ai.host, park.host, edu.host))
 
     print("— 测试账号与临时角色")
@@ -244,7 +258,7 @@ def main():
         newapi_a = ai.sql("select newapi_user_id from portal_newapi_account where user_id = %s" % uid_a)
         quota_before, _ = newapi_user(newapi_a)
         park.clear_limits()
-        res = park.api("PUT", "/portal/opcApply/audit", {"applyId": apply_a, "status": "1", "auditRemark": "E2E 审核通过"}, token=park_token)
+        res = park_ops.api("PUT", "/portal/opcApply/audit", {"applyId": apply_a, "status": "1", "auditRemark": "E2E 审核通过"}, token=park_token)
         check("园区后台审核通过，说明里带自动发券结果", ok(res) and "已自动发放" in (res.get("msg") or ""), res.get("msg"))
 
         reg_c, ai_token_c = ai.register_and_login(PHONE_C, PASSWORD)
@@ -257,7 +271,7 @@ def main():
         check("B 提交学生认证", ok(res), res.get("msg"))
         auth_b = edu.sql("select auth_id from portal_student_auth where create_by = %s order by create_time desc limit 1" % edu_uid_b)
         edu.clear_limits()
-        res = edu.api("PUT", "/portal/studentAuth/audit", {"authId": auth_b, "status": "1", "auditRemark": "E2E 认证通过"}, token=edu_token)
+        res = edu_ops.api("PUT", "/portal/studentAuth/audit", {"authId": auth_b, "status": "1", "auditRemark": "E2E 认证通过"}, token=edu_token)
         check("校园后台认证通过，说明里带自动发券结果", ok(res) and "已自动发放" in (res.get("msg") or ""), res.get("msg"))
     finally:
         res = set_rule(ai_token, rule_settle, "1")
@@ -309,19 +323,19 @@ def main():
     check("预览样例里手机号打码", all("****" in (s.get("phone") or "****") for s in pv.get("sample") or []), pv.get("sample"))
     check("确认后在后台发完（1/1，无失败）", status == "1/1/0", status)
     ai.clear_limits()
-    res = ai.api("POST", "/portal/voucherBatch/confirm", {"token": pv.get("token")}, token=ai_token)
+    res = ops.api("POST", "/portal/voucherBatch/confirm", {"token": pv.get("token")}, token=ai_token)
     check("同一份预览不能再确认", not ok(res), res.get("msg"))
     vbatch = [v for v in vouchers_of(uid_a) if v["batch"] == batch1]
     check("批量券到账（记入 AI 平台）", len(vbatch) == 1 and vbatch[0]["edition"] == "ai" and vbatch[0]["quota"] == quota_of(0.02), vbatch)
     ai.clear_limits()
-    res = ai.api("POST", "/portal/voucherBatch/preview", {"ruleId": rule_batch, "targetType": "edition", "targetEdition": "park",
+    res = ops.api("POST", "/portal/voucherBatch/preview", {"ruleId": rule_batch, "targetType": "edition", "targetEdition": "park",
                                                           "verifiedOnly": True}, token=ai_token)
     ids = [str(s.get("userId")) for s in ((res.get("data") or {}).get("sample") or [])]
     check("按版本预览：园区版已入驻的用户里有 A（只预览，不发）", ok(res) and str(uid_a) in ids, (res.get("msg"), (res.get("data") or {}).get("count")))
     ai.clear_limits()
-    res = ai.api("POST", "/portal/voucherBatch/preview", {"ruleId": rule_zero, "targetType": "phones", "phones": PHONE_A}, token=ai_token)
+    res = ops.api("POST", "/portal/voucherBatch/preview", {"ruleId": rule_zero, "targetType": "phones", "phones": PHONE_A}, token=ai_token)
     check("面值为 0 的券种不能批量发", not ok(res), res.get("msg"))
-    res = ai.api("GET", "/portal/voucherBatch/list", token=ai_token, params={"pageNum": 1, "pageSize": 10})
+    res = ops.api("GET", "/portal/voucherBatch/list", token=ai_token, params={"pageNum": 1, "pageSize": 10})
     check("发放记录里有这个批次", ok(res) and any(r.get("batchNo") == batch1 for r in res["data"]["rows"]))
 
     print("— ③ 先扣券、后扣余额")
@@ -361,7 +375,7 @@ def main():
     remain_settle = after[settle_v["id"]]["remain"]
     ai.sql("update portal_voucher set expire_time = date_sub(now(), interval 1 minute) where voucher_id = %s" % settle_v["id"])
     ai.clear_limits()
-    res = ai.api("POST", "/portal/voucher/expire/run", token=ai_token)
+    res = ops.api("POST", "/portal/voucher/expire/run", token=ai_token)
     check("手动执行到期处理", ok(res) and (res.get("data") or {}).get("expired", 0) >= 1, res.get("data"))
     v = {x["id"]: x for x in vouchers_of(uid_a)}[settle_v["id"]]
     quota2, _ = newapi_user(newapi_a)
@@ -374,7 +388,7 @@ def main():
     newapi_sql("update users set quota = 300 where id = %s" % newapi_a)
     ai.sql("update portal_voucher set expire_time = date_sub(now(), interval 1 minute) where voucher_id = %s" % v2["id"])
     ai.clear_limits()
-    ai.api("POST", "/portal/voucher/expire/run", token=ai_token)
+    ops.api("POST", "/portal/voucher/expire/run", token=ai_token)
     v2 = {x["id"]: x for x in vouchers_of(uid_a)}[v2["id"]]
     quota3, _ = newapi_user(newapi_a)
     remark = ai.sql("select ifnull(remark, '') from portal_voucher where voucher_id = %s" % v2["id"])
@@ -425,10 +439,10 @@ def main():
     apply1 = ai.sql("select apply_id from portal_compute_apply where company_name = '%s 算力单位' order by create_time desc limit 1" % MARK)
     check("A 在平台提交算力申请（记下平台用户）", ok(res) and ai.sql("select platform_user_id from portal_compute_apply where apply_id = %s" % apply1) == str(uid_a),
           res.get("msg"))
-    res = ai.api("GET", "/portal/computeApply/%s/vouchers" % apply1, token=ai_token)
+    res = ops.api("GET", "/portal/computeApply/%s/vouchers" % apply1, token=ai_token)
     check("审核时能看到申请人的算力券", ok(res) and any(str(x.get("voucherId")) == cv["id"] for x in res.get("data") or []), res.get("data"))
     ai.clear_limits()
-    res = ai.api("PUT", "/portal/computeApply/audit", {"applyId": apply1, "status": "1", "auditRemark": "E2E 通过，用券抵扣",
+    res = ops.api("PUT", "/portal/computeApply/audit", {"applyId": apply1, "status": "1", "auditRemark": "E2E 通过，用券抵扣",
                                                         "voucherAmount": 0.6}, token=ai_token)
     got = ai.sql("select concat(status, '/', ifnull(voucher_amount, '')) from portal_compute_apply where apply_id = %s" % apply1)
     cv2 = {x["id"]: x for x in vouchers_of(uid_a)}[cv["id"]]
@@ -440,17 +454,17 @@ def main():
     res = ai.api("POST", "/portal/user/computeApply", body, token=ai_token)
     apply2 = ai.sql("select apply_id from portal_compute_apply where company_name = '%s 算力单位' and status = '0' order by create_time desc limit 1" % MARK)
     ai.clear_limits()
-    res = ai.api("PUT", "/portal/computeApply/audit", {"applyId": apply2, "status": "1", "voucherAmount": 5}, token=ai_token)
+    res = ops.api("PUT", "/portal/computeApply/audit", {"applyId": apply2, "status": "1", "voucherAmount": 5}, token=ai_token)
     still = ai.sql("select status from portal_compute_apply where apply_id = %s" % apply2)
     check("券不够时整笔不审（申请仍待审核）", not ok(res) and still == "0", (res.get("msg"), still))
     ai.clear_limits()
-    res = ai.api("PUT", "/portal/computeApply/audit", {"applyId": apply2, "status": "2", "auditRemark": "E2E 驳回"}, token=ai_token)
+    res = ops.api("PUT", "/portal/computeApply/audit", {"applyId": apply2, "status": "2", "auditRemark": "E2E 驳回"}, token=ai_token)
     park.clear_limits()
     res = park.api("POST", "/portal/user/computeApply", dict(body, companyName=MARK + " 园区算力单位"), token=park_token)
     apply3 = ai.sql("select apply_id from portal_compute_apply where company_name = '%s 园区算力单位' order by create_time desc limit 1" % MARK)
     pu = ai.sql("select concat(ext_source, '/', ifnull(platform_user_id, '')) from portal_compute_apply where apply_id = %s" % (apply3 or 0))
     check("园区版转来的算力申请带上了平台用户", pu == "park/%s" % uid_a, pu)
-    res = ai.api("GET", "/portal/computeApply/%s/vouchers" % apply3, token=ai_token)
+    res = ops.api("GET", "/portal/computeApply/%s/vouchers" % apply3, token=ai_token)
     check("园区版转来的申请也能用申请人的算力券", ok(res) and any(str(x.get("voucherId")) == cv["id"] for x in res.get("data") or []))
 
     print("— ⑥ 兑换码只在 AI 平台")
@@ -478,13 +492,13 @@ def main():
     res = ai.api("POST", "/portal/user/cooperationApply", {"coopType": "17", "orgName": MARK + " 采购单位", "contactName": "测试",
                                                            "contactPhone": PHONE_A, "content": "E2E 自动化测试，请忽略"}, token=ai_token)
     check("A 提交采购与合作需求", ok(res), res.get("msg"))
-    res = ai.api("GET", "/portal/applyCenter/list", token=ai_token, params={"keyword": MARK, "pageNum": 1, "pageSize": 50})
+    res = ops.api("GET", "/portal/applyCenter/list", token=ai_token, params={"keyword": MARK, "pageNum": 1, "pageSize": 50})
     kinds = {r.get("kind") for r in (res.get("data") or {}).get("rows") or []}
     check("申请中心看得到四类：AI 办公、算力、采购合作、入驻 / 学生认证",
           {"office", "compute", "coop", "settle"} <= kinds and ("student" in kinds), sorted(kinds))
     settle_row = next((r for r in (res.get("data") or {}).get("rows") or [] if r.get("kind") == "settle" and str(r.get("extApplyId")) == str(apply_a)), {})
     check("入驻申请这一行能定位到门户里的申请、带发券结果", (settle_row.get("voucherNote") or "").startswith("已自动发放"), settle_row.get("voucherNote"))
-    res = ai.api("GET", "/portal/applyCenter/counts", token=ai_token)
+    res = ops.api("GET", "/portal/applyCenter/counts", token=ai_token)
     check("申请中心计数", ok(res) and "settle" in (res.get("data") or {}), res.get("data"))
     res = ai.api("GET", "/portal/user/apply/mine", token=ai_token, params={"pageNum": 1, "pageSize": 50})
     rows = (res.get("data") or {}).get("rows") or []
@@ -496,7 +510,7 @@ def main():
           [r.get("kind") for r in (res.get("data") or {}).get("rows") or []])
     res = park.api("GET", "/portal/user/wallet", token=park_token)
     check("门户没有钱包接口（钱包在 AI 平台）", not ok(res), res.get("msg"))
-    res = ai.api("GET", "/portal/voucher/list", params={"pageNum": 1, "pageSize": 1}, token=ai_token_b)
+    res = ops.api("GET", "/portal/voucher/list", params={"pageNum": 1, "pageSize": 1}, token=ai_token_b)
     check("没有权限的账号看不到券记录", not ok(res), res.get("code"))
 
 

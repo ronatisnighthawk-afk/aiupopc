@@ -83,6 +83,13 @@ public class PortalVoucherServiceImpl implements IPortalVoucherService {
     private static final int MAX_BATCH_USERS = 5000;
     private static final int PREVIEW_SAMPLE = 50;
     private static final int EXPORT_MAX = 10000;
+    /**
+     * 批量发放的节奏：超过 PACE_FROM 人时每人间隔 PACE_MS；遇到 Token 超市限流（HTTP 429）等 LIMIT_WAIT_MS 再试，最多 LIMIT_RETRIES 次
+     */
+    private static final int PACE_FROM = 20;
+    private static final long PACE_MS = 1500;
+    private static final long LIMIT_WAIT_MS = 60_000;
+    private static final int LIMIT_RETRIES = 25;
     private static final DateTimeFormatter BATCH_TIME = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -443,29 +450,57 @@ public class PortalVoucherServiceImpl implements IPortalVoucherService {
         List<String> fails = new ArrayList<>();
         for (int i = 0; i < ids.size(); i++) {
             Long userId = ids.get(i);
-            try {
-                boolean done = voucherMapper.exists(new LambdaQueryWrapper<PortalVoucher>()
-                    .eq(PortalVoucher::getBatchNo, batchNo).eq(PortalVoucher::getUserId, userId));
-                if (!done) {
-                    walletService.issue(new IssueSpec(userId, batch.getVoucherType(), batch.getVoucherName(), batch.getAmount(),
-                        batch.getValidDays(), scope, "batch", batch.getEdition(), batch.getRuleId(), batchNo, null, remark,
-                        batch.getCreateBy()));
+            String error = null;
+            for (int attempt = 0; attempt <= LIMIT_RETRIES; attempt++) {
+                try {
+                    boolean done = voucherMapper.exists(new LambdaQueryWrapper<PortalVoucher>()
+                        .eq(PortalVoucher::getBatchNo, batchNo).eq(PortalVoucher::getUserId, userId));
+                    if (!done) {
+                        walletService.issue(new IssueSpec(userId, batch.getVoucherType(), batch.getVoucherName(), batch.getAmount(),
+                            batch.getValidDays(), scope, "batch", batch.getEdition(), batch.getRuleId(), batchNo, null, remark,
+                            batch.getCreateBy()));
+                    }
+                    error = null;
+                    break;
+                } catch (Exception e) {
+                    error = e.getMessage();
+                    if (error == null || !error.contains("HTTP 429") || attempt == LIMIT_RETRIES || !pause(LIMIT_WAIT_MS)) {
+                        break;
+                    }
+                    // Token 超市按来源 IP 限流（接口每 180 秒 360 次；给新用户开户要登录，每 20 分钟 20 次）：等一会儿再发这个人
+                    log.info("批量发券 {}：Token 超市限流，{} 秒后重试用户 {}", batchNo, LIMIT_WAIT_MS / 1000, userId);
                 }
+            }
+            if (error == null) {
                 issued++;
-            } catch (Exception e) {
+            } else {
                 failed++;
                 if (fails.size() < 10) {
-                    fails.add("用户 " + userId + "：" + e.getMessage());
+                    fails.add("用户 " + userId + "：" + error);
                 }
-                log.warn("批量发券 {} 给用户 {} 失败：{}", batchNo, userId, e.getMessage());
+                log.warn("批量发券 {} 给用户 {} 失败：{}", batchNo, userId, error);
             }
             if ((i + 1) % 20 == 0) {
                 progress(batchNo, issued, failed, null, null);
+            }
+            if (ids.size() > PACE_FROM) {
+                // 人多时放慢一点，给 Token 超市的限流和其他请求留余量（每人约 3 次 Token 超市调用）
+                pause(PACE_MS);
             }
         }
         progress(batchNo, issued, failed, failed == 0 ? PortalVoucherBatch.DONE : PortalVoucherBatch.PARTIAL,
             fails.isEmpty() ? null : StringUtils.substring(String.join("\n", fails), 0, 2000));
         log.info("批量发券 {} 完成：发出 {}，失败 {}", batchNo, issued, failed);
+    }
+
+    private static boolean pause(long millis) {
+        try {
+            Thread.sleep(millis);
+            return true;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
     }
 
     private void progress(String batchNo, int issued, int failed, String status, String failNote) {

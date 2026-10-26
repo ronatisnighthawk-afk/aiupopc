@@ -39,6 +39,7 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
     private static final Set<String> STAGES = Set.of("todo", "doing", "done", "closed");
     private static final Set<String> SUMMARY_KINDS = Set.of(PortalApplySummary.SETTLE, PortalApplySummary.STUDENT);
     private static final Set<String> STATUSES = Set.of("0", "1", "2", "3");
+    private static final Set<String> SOURCES = Set.of("ai", "park", "edu");
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final PortalApplyCenterMapper centerMapper;
@@ -49,9 +50,9 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
 
     @Override
     public PageResult<PortalApplyCenterVo> queryPage(String kind, String stage, String source, String keyword, PageQuery pageQuery) {
-        String k = KINDS.contains(kind) ? kind : null;
-        String s = STAGES.contains(stage) ? stage : null;
-        String src = Set.of("ai", "park", "edu").contains(source) ? source : null;
+        String k = oneOf(KINDS, kind);
+        String s = oneOf(STAGES, stage);
+        String src = oneOf(SOURCES, source);
         String kw = StringUtils.isBlank(keyword) ? null : keyword.trim();
         int size = Math.min(Math.max(pageQuery.getPageSize() == null ? 10 : pageQuery.getPageSize(), 1), 100);
         int num = Math.max(pageQuery.getPageNum() == null ? 1 : pageQuery.getPageNum(), 1);
@@ -74,7 +75,7 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
 
     @Override
     public PageResult<PortalApplyCenterVo> queryMine(Long platformUserId, String kind, PageQuery pageQuery) {
-        String k = KINDS.contains(kind) ? kind : null;
+        String k = oneOf(KINDS, kind);
         int size = Math.min(Math.max(pageQuery.getPageSize() == null ? 10 : pageQuery.getPageSize(), 1), 50);
         int num = Math.max(pageQuery.getPageNum() == null ? 1 : pageQuery.getPageNum(), 1);
         long total = centerMapper.selectCount(k, null, null, null, platformUserId);
@@ -112,7 +113,7 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
 
     @Override
     public Map<String, Object> syncSummary(String source, SummaryBody body) {
-        if (body == null || !SUMMARY_KINDS.contains(body.kind()) || body.extApplyId() == null || !STATUSES.contains(body.status())) {
+        if (body == null || oneOf(SUMMARY_KINDS, body.kind()) == null || body.extApplyId() == null || oneOf(STATUSES, body.status()) == null) {
             throw new ServiceException("申请摘要不完整");
         }
         LocalDateTime now = LocalDateTime.now();
@@ -178,6 +179,13 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
             }
         }
         return n;
+    }
+
+    /**
+     * 取值在集合里就返回它，否则（含空）返回 null（Set.of 不接受 contains(null)）
+     */
+    private static String oneOf(Set<String> values, String value) {
+        return value != null && values.contains(value) ? value : null;
     }
 
     private static LocalDateTime parseTime(String text) {
