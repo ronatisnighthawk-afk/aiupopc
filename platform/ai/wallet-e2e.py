@@ -471,7 +471,12 @@ def main():
     with urllib.request.urlopen(urllib.request.Request(NEWAPI + "/wallet", headers={"User-Agent": "wallet-e2e"}), timeout=30) as resp:
         html = resp.read().decode()
     css_path = next((part.split('"')[0] for part in html.split('href="')[1:] if "/aiupopc-ui/" in part.split('"')[0]), "")
-    check("控制台钱包页注入了新的皮肤样式", "community-20261026-2a-v2" in css_path, css_path)
+    # 皮肤 release 会继续升级，按 community-ui 容器当前挂载的 release 核对（…/releases/<release>/public）
+    mounted = subprocess.run(["docker", "inspect", "-f", '{{range .Mounts}}{{if eq .Destination "/ui"}}{{.Source}}{{end}}{{end}}',
+                              "aiupopc-community-ui"], capture_output=True, text=True).stdout.strip().rstrip("/")
+    release = mounted.split("/")[-2] if mounted.count("/") >= 2 else ""
+    check("控制台钱包页注入了当前皮肤样式", bool(release) and ("/aiupopc-ui/%s/" % release) in css_path,
+          "%s（容器挂载 %s）" % (css_path, release))
     css = ""
     if css_path:
         with urllib.request.urlopen(urllib.request.Request(NEWAPI + css_path, headers={"User-Agent": "wallet-e2e"}), timeout=30) as resp:
