@@ -141,15 +141,18 @@ def test_user(site, phone, password=None):
 
 
 def newapi_delete_user(newapi_user_id):
-    """在 Token 超市删除测试账号（管理员系统令牌）"""
-    host = env_value("/opt/aiupopc-platform/config.env", "API_HOST")
-    token = env_value("/opt/aiupopc-platform/secrets.env", "NEWAPI_ADMIN_TOKEN")
-    req = urllib.request.Request("https://%s/api/user/manage" % host, method="POST",
-                                 data=json.dumps({"id": int(newapi_user_id), "action": "delete"}).encode(),
-                                 headers={"Authorization": "Bearer " + token, "New-Api-User": "1",
-                                          "Content-Type": "application/json", "User-Agent": "e2e"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode())
+    """在 Token 超市删除测试账号：直接删库里的用户和它的 API Key。
+    new-api rc.41 起管理员删用户要网页二次验证，管理令牌删不了；测试账号只在这里删，真实用户不要用。"""
+    uid = int(newapi_user_id)
+    if uid <= 1:
+        raise ValueError("不能删管理员")
+    out = subprocess.run(["docker", "exec", "-i", "newapi-postgres-1", "psql", "-U", "newapi", "-d", "new-api",
+                          "-At", "-v", "ON_ERROR_STOP=1"],
+                         input="delete from tokens where user_id = %d; delete from users where id = %d and role < 10;" % (uid, uid),
+                         capture_output=True, text=True, timeout=30)
+    if out.returncode != 0:
+        raise RuntimeError(out.stderr.strip())
+    return {"success": True}
 
 
 def cleanup_phone(phone, sites=("ai", "park", "edu")):

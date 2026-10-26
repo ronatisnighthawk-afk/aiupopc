@@ -5,7 +5,7 @@ name: newapi
 
 services:
   new-api:
-    image: calciumion/new-api:${NEW_API_VERSION:-v1.0.0-rc.37}
+    image: calciumion/new-api:${NEW_API_VERSION:-v1.0.0-rc.46}
     restart: unless-stopped
     command: --log-dir /app/logs
     volumes:
@@ -17,6 +17,8 @@ services:
       - SESSION_SECRET=${SESSION_SECRET:?SESSION_SECRET is required}
       - CRYPTO_SECRET=${CRYPTO_SECRET:?CRYPTO_SECRET is required}
       - TZ=Asia/Shanghai
+      # rc.43 起后端的报错、邮件、通知、日志分语言，默认英文；门户和 AIGC 按中文报错文字提示用户
+      - DEFAULT_LANGUAGE=zh-CN
       - ERROR_LOG_ENABLED=true
       - BATCH_UPDATE_ENABLED=true
       - NODE_NAME=new-api-1

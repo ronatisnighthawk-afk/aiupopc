@@ -5,6 +5,10 @@
 #   brand：再写一遍 newapi-brand.sql 里的站点名称、页脚、关于页、充值链接（会覆盖在后台改过的这几项），并部署首页 token-home.html
 # 对外名称「AIupOPC 模型聚合平台」（2026-10-26 起对用户开放）；一键登录（OIDC）的配置由公共 AI 平台的 deploy-platform.sh 写入。
 # 自动定价（/opt/aiupopc-platform/pricing，每天 04:00）用同一个管理令牌，见 pricing/aiupopc-pricing.cron。
+# 管理令牌：new-api rc.41 起是具名访问令牌（nap_ 开头，库里只存 SHA-256 指纹，表 user_access_tokens）。网页上建要登录再做二次验证，
+#   这里直接写库（和以前写 users.access_token 一样）；旧的系统令牌升级后还能用 30 天，旧值另存为 NEWAPI_ADMIN_TOKEN_LEGACY 备查。
+#   换令牌：删掉 secrets.env 里的 NEWAPI_ADMIN_TOKEN 再跑本脚本，然后重新部署平台、园区、校园后端，最后在库里删掉旧的那条具名令牌。
+# 升级前先用 upgrade-rehearsal.sh 在临时容器里演练，正式升级用 upgrade-prod.sh（备份、升级、检查）。
 set -euo pipefail
 P=/opt/aiupopc-platform
 N=$P/newapi
@@ -25,8 +29,21 @@ add_secret NEWAPI_POSTGRES_PASSWORD "$(openssl rand -hex 16)"
 add_secret NEWAPI_REDIS_PASSWORD "$(openssl rand -hex 16)"
 add_secret NEWAPI_SESSION_SECRET "$(openssl rand -hex 32)"
 add_secret NEWAPI_CRYPTO_SECRET "$(openssl rand -hex 32)"
-# 管理员（用户 1）的系统访问令牌：门户开户、充值和自动定价都用它；new-api 的这个字段是 char(32)
-add_secret NEWAPI_ADMIN_TOKEN "$(openssl rand -hex 16)"
+# 管理员（用户 1）的具名访问令牌：门户开户、充值、发券和自动定价都用它
+gen_nap() { echo "nap_$(openssl rand -base64 96 | tr -dc 'A-Za-z0-9' | head -c 43)"; }
+cur=$(grep -m1 '^NEWAPI_ADMIN_TOKEN=' "$P/secrets.env" | cut -d= -f2- || true)
+if [ -z "$cur" ]; then
+  echo "NEWAPI_ADMIN_TOKEN=$(gen_nap)" >> "$P/secrets.env"
+  log "  已生成 NEWAPI_ADMIN_TOKEN（具名令牌）"
+elif [[ "$cur" != nap_* ]]; then
+  grep -q '^NEWAPI_ADMIN_TOKEN_LEGACY=' "$P/secrets.env" || echo "NEWAPI_ADMIN_TOKEN_LEGACY=$cur" >> "$P/secrets.env"
+  tmp=$(mktemp "$P/.secrets.XXXXXX")
+  grep -v '^NEWAPI_ADMIN_TOKEN=' "$P/secrets.env" > "$tmp"
+  echo "NEWAPI_ADMIN_TOKEN=$(gen_nap)" >> "$tmp"
+  chmod 600 "$tmp"
+  mv -f "$tmp" "$P/secrets.env"
+  log "  管理令牌换成具名令牌（旧的系统令牌另存为 NEWAPI_ADMIN_TOKEN_LEGACY，30 天内还能用）"
+fi
 set -a
 . "$P/secrets.env"
 set +a
@@ -35,7 +52,7 @@ log "[1] 编排变量"
 (
   umask 077
   cat > .env.new <<EOF
-NEW_API_VERSION=${NEW_API_VERSION:-v1.0.0-rc.37}
+NEW_API_VERSION=${NEW_API_VERSION:-v1.0.0-rc.46}
 POSTGRES_PASSWORD=${NEWAPI_POSTGRES_PASSWORD}
 REDIS_PASSWORD=${NEWAPI_REDIS_PASSWORD}
 SESSION_SECRET=${NEWAPI_SESSION_SECRET}
@@ -58,12 +75,21 @@ log "[2] 启动"
 docker compose up -d --pull never --wait --wait-timeout 180 > /dev/null
 log "  状态：$(docker compose exec -T new-api wget -qO- http://localhost:3000/api/status | grep -o '"success":[a-z]*' | head -1)"
 
-log "[3] 管理员系统令牌"
-docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -q' <<EOF
-update users set access_token = '${NEWAPI_ADMIN_TOKEN}', access_token_created_at = extract(epoch from now())::bigint
- where id = 1 and access_token is distinct from '${NEWAPI_ADMIN_TOKEN}';
+log "[3] 管理令牌（具名令牌，写进 user_access_tokens）"
+psql_n() { docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -At -v ON_ERROR_STOP=1 -q'; }
+if [ "$(echo "select count(*) from information_schema.tables where table_name = 'user_access_tokens';" | psql_n)" != 1 ]; then
+  echo "  库里没有 user_access_tokens 表：new-api 低于 rc.41，用不了具名令牌，先升级" >&2
+  exit 1
+fi
+# 权限只给平台要用的：开户与加减额度、读写配置（定价、一键登录）、读用量、读写和测试渠道（自动定价）
+SCOPES='["user:read","user:write","option:read","option:write","log:read","channel:read","channel:operate","channel:write"]'
+hash=$(printf '%s' "$NEWAPI_ADMIN_TOKEN" | sha256sum | cut -c1-64)
+psql_n <<EOF
+insert into user_access_tokens (user_id, name, token_hash, token_hint, scopes, expires_at, last_used_at, last_used_ip, created_at)
+select 1, 'AIupOPC 平台服务', '$hash', '${NEWAPI_ADMIN_TOKEN: -4}', '$SCOPES', 0, 0, '', extract(epoch from now())::bigint
+ where not exists (select 1 from user_access_tokens where token_hash = '$hash');
 EOF
-log "  已就绪"
+log "  已就绪（尾号 ${NEWAPI_ADMIN_TOKEN: -4}，不过期；平台、园区、校园后端重新部署后才换用它）"
 
 if [ "${1:-}" = brand ]; then
   log "[4] 站点品牌"

@@ -107,15 +107,26 @@ public class PortalNewapiAccountService {
         String displayName = StringUtils.substring(brief == null ? username : Objects.toString(brief.get("nickName"), username), 0, 20);
 
         Long newapiUserId = newApi.findUserId(username);
+        if (newapiUserId != null) {
+            // 上次开户中途失败留下的账号：重设密码后继续。new-api rc.41 起管理员重设密码要网页二次验证，
+            // 重设不了就换一个用户名重新开户（留下的那个账号没有记录，也没有余额）
+            try {
+                newApi.resetPassword(newapiUserId, password);
+            } catch (ServiceException e) {
+                if (StringUtils.startsWith(e.getMessage(), "Token 平台暂时无法访问")) {
+                    throw e;
+                }
+                log.warn("Token 平台账号 {} 已存在且重设不了密码（{}），换用户名开户", username, e.getMessage());
+                username = freeUsername(username);
+                newapiUserId = null;
+            }
+        }
         if (newapiUserId == null) {
             newApi.createUser(username, password, displayName);
             newapiUserId = newApi.findUserId(username);
             if (newapiUserId == null) {
                 throw new ServiceException("Token 平台开户失败，请稍后再试");
             }
-        } else {
-            // 上次开户中途失败留下的账号：重设密码后继续
-            newApi.resetPassword(newapiUserId, password);
         }
         String accessToken = newApi.login(username, password);
         String tokenKey = newApi.createTokenKey(newapiUserId, accessToken, tokenName);
@@ -145,6 +156,19 @@ public class PortalNewapiAccountService {
         }
         log.info("门户用户 {} 已开通 Token 平台账号 {}（体验额度 {}）", userId, username, trial);
         return new Account(userId, newapiUserId, username, tokenKey);
+    }
+
+    /**
+     * 原用户名被占用时依次试 base2 … base9
+     */
+    private String freeUsername(String base) {
+        for (int i = 2; i <= 9; i++) {
+            String candidate = base + i;
+            if (newApi.findUserId(candidate) == null) {
+                return candidate;
+            }
+        }
+        throw new ServiceException("Token 平台开户失败，请联系平台运营");
     }
 
     /**
