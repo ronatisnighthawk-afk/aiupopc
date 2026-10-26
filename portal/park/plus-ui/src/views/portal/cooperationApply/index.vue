@@ -270,8 +270,18 @@ const handleDelete = async (row?: Partial<PortalCooperationApplyVO>) => {
   modal.msgSuccess('删除成功');
 };
 
-onMounted(() => {
+const route = useRoute();
+
+onMounted(async () => {
   getList();
+  // 从申请中心「去处理」过来：直接打开这一条（待审核的打开审核，其他打开详情）
+  const id = route.query.id as string | undefined;
+  if (id) {
+    const { data } = await getPortalCooperationApply(id);
+    if (data) {
+      data.status === '0' ? handleAudit(data) : handleDetail(data);
+    }
+  }
 });
 </script>
 

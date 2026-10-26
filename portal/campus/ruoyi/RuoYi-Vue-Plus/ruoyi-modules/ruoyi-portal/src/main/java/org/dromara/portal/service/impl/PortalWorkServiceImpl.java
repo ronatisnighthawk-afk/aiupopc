@@ -42,6 +42,7 @@ public class PortalWorkServiceImpl implements IPortalWorkService {
     private static final String PASSED = "1";
     private static final String REJECTED = "2";
     private static final String TAKEN_DOWN = "3";
+    private static final String SOURCE_AIGC = "aigc";
 
     /**
      * 同一个人最多同时有几件作品在审核中，防止刷屏
@@ -175,6 +176,7 @@ public class PortalWorkServiceImpl implements IPortalWorkService {
         if (TAKEN_DOWN.equals(work.getAuditStatus())) {
             throw new ServiceException("这件作品已被下架，不能再修改，如有疑问请联系社区运营");
         }
+        requireOwnWork(work);
         PortalWork edited = new PortalWork();
         applyEditable(edited, bo);
         // 改过的作品要重新审核；显式赋值，清空的标签和赛道要真的清掉
@@ -196,7 +198,71 @@ public class PortalWorkServiceImpl implements IPortalWorkService {
         if (work == null || !Objects.equals(work.getCreateBy(), userId)) {
             throw new ServiceException("作品不存在");
         }
+        requireOwnWork(work);
         return baseMapper.deleteById(workId) > 0;
+    }
+
+    /**
+     * 从 AIGC 同步来的作品由 AIGC 管：在那边撤回发布，这里会跟着下架
+     */
+    private static void requireOwnWork(PortalWork work) {
+        if (SOURCE_AIGC.equals(work.getSource())) {
+            throw new ServiceException("这件作品来自 AIGC 创作平台，请在 AIGC「我的作品」里修改或撤回发布");
+        }
+    }
+
+    @Override
+    public Long syncAigcWork(Long authorId, AigcWork aigc) {
+        if (StringUtils.isBlank(aigc.jobId())) {
+            throw new ServiceException("作品编号不能为空");
+        }
+        PortalWork old = baseMapper.selectOne(new LambdaQueryWrapper<PortalWork>()
+            .eq(PortalWork::getSource, SOURCE_AIGC)
+            .eq(PortalWork::getSourceRef, aigc.jobId()));
+        LocalDateTime now = LocalDateTime.now();
+        if ("withdraw".equals(aigc.action())) {
+            if (old == null) {
+                return null;
+            }
+            baseMapper.update(null, new LambdaUpdateWrapper<PortalWork>()
+                .eq(PortalWork::getWorkId, old.getWorkId())
+                .set(PortalWork::getAuditStatus, TAKEN_DOWN)
+                .set(PortalWork::getAuditRemark, StringUtils.substring(StringUtils.blankToDefault(aigc.note(), "已在 AIGC 创作平台撤回发布"), 0, 500))
+                .set(PortalWork::getAuditTime, now));
+            return old.getWorkId();
+        }
+        for (String url : new String[]{aigc.pageUrl(), aigc.coverUrl(), aigc.mediaUrl()}) {
+            if (StringUtils.isNotBlank(url) && !PortalTextUtils.isHttpUrl(url)) {
+                throw new ServiceException("作品地址不正确");
+            }
+        }
+        String prompt = StringUtils.trimToEmpty(aigc.prompt());
+        String title = StringUtils.isNotBlank(aigc.title()) ? aigc.title().strip()
+            : prompt.isEmpty() ? "AIGC 视频作品" : prompt.length() > 30 ? prompt.substring(0, 30) + "…" : prompt;
+        PortalWork work = old != null ? old : new PortalWork();
+        work.setTitle(StringUtils.substring(title, 0, 60));
+        work.setWorkType("1");
+        work.setLinkUrl(StringUtils.substring(aigc.pageUrl(), 0, 500));
+        // 显式标识（《人工智能生成合成内容标识办法》）：说明里写明由 AI 生成
+        work.setDescription(StringUtils.substring((prompt.isEmpty() ? "" : prompt + "\n\n")
+            + "本作品由 AIupOPC AIGC 创作平台使用 AI 生成（" + StringUtils.blankToDefault(aigc.modeLabel(), "视频生成") + "）。", 0, 2000));
+        work.setTags(StringUtils.substring("AI 生成" + (StringUtils.isBlank(aigc.modeLabel()) ? "" : "," + aigc.modeLabel()), 0, 120));
+        work.setAuditStatus(PASSED);
+        work.setAuditRemark("AIGC 创作平台审核通过");
+        work.setAuditTime(now);
+        work.setSource(SOURCE_AIGC);
+        work.setSourceRef(aigc.jobId());
+        work.setCoverUrl(StringUtils.substring(aigc.coverUrl(), 0, 500));
+        work.setMediaUrl(StringUtils.substring(aigc.mediaUrl(), 0, 500));
+        if (old == null) {
+            work.setCreateBy(authorId);
+            work.setViewCount(0);
+            work.setSort(99);
+            baseMapper.insert(work);
+        } else {
+            baseMapper.updateById(work);
+        }
+        return work.getWorkId();
     }
 
     /**

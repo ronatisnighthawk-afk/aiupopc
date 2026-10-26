@@ -304,8 +304,16 @@ const handleDelete = async (row?: Partial<PortalOfficeLeadVO>) => {
   modal.msgSuccess('删除成功');
 };
 
-onMounted(() => {
+onMounted(async () => {
   getList();
+  // 从申请中心「去处理」过来：直接打开这条线索的跟进
+  const id = route.query.id as string | undefined;
+  if (id) {
+    const { data } = await getPortalOfficeLead(id);
+    if (data) {
+      handleFollow(data);
+    }
+  }
 });
 </script>
 

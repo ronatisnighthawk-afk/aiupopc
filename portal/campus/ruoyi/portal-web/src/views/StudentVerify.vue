@@ -204,11 +204,11 @@ const canSubmit = computed(() => !mine.value || mine.value.status === '2' || min
 const quotaText = computed(() => {
   switch (mine.value?.quotaStatus) {
     case '1':
-      return 'AI 额度已经发放，去 AI 工具箱开始练手吧。';
+      return `AI 额度已经发放（${mine.value?.quotaRemark || '已到账'}），在 AI 平台「钱包与券」可以看到余额和到期日，去 AI 工具箱开始练手吧。`;
     case '2':
       return `额度发放遇到问题：${mine.value?.quotaRemark || '请联系社区运营'}。`;
     default:
-      return 'AI 额度正在准备，发放后会在这里显示。现在已经可以去任务广场报名了。';
+      return 'AI 额度发放后会在这里显示，也可以在 AI 平台「钱包与券」查看。现在已经可以去任务广场报名了。';
   }
 });
 

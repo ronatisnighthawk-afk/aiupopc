@@ -53,6 +53,7 @@ public class PortalOfficeLeadServiceImpl implements IPortalOfficeLeadService {
     private final PortalOfficeProductMapper productMapper;
     private final IPortalPromoService promoService;
     private final PlatformClient platform;
+    private final PortalCentralAuthService centralAuth;
 
     @Override
     public PageResult<PortalOfficeLeadVo> queryPageList(PortalOfficeLeadBo bo, PageQuery pageQuery) {
@@ -117,21 +118,23 @@ public class PortalOfficeLeadServiceImpl implements IPortalOfficeLeadService {
             Map<String, Object> query = new HashMap<>();
             query.put("extUserId", LoginHelper.getUserId());
             query.put("sourceHost", currentHost());
+            query.put("platformUserId", centralAuth.platformUserIdOf(LoginHelper.getUserId()));
             platform.post("/portal/internal/office/lead", query, leadBody(bo), null);
             return true;
         }
-        return save(bo, null, LoginHelper.getUserId(), currentHost());
+        return save(bo, null, LoginHelper.getUserId(), currentHost(), LoginHelper.getUserId());
     }
 
     @Override
-    public Boolean submitExternal(String source, Long extUserId, String sourceHost, PortalOfficeLeadBo bo) {
-        return save(bo, source, extUserId, StringUtils.substring(sourceHost, 0, 100));
+    public Boolean submitExternal(String source, Long extUserId, String sourceHost, Long platformUserId, PortalOfficeLeadBo bo) {
+        return save(bo, source, extUserId, StringUtils.substring(sourceHost, 0, 100), platformUserId);
     }
 
     /**
-     * 写入线索。source 为空时 userId 是本平台的用户，否则是来源版本（park / edu）里的用户
+     * 写入线索。source 为空时 userId 是本平台的用户，否则是来源版本（park / edu）里的用户；
+     * platformUserId 是提交人的平台用户（门户的用户统一认证关联了才有，「我的申请」按它查）
      */
-    private boolean save(PortalOfficeLeadBo bo, String source, Long userId, String sourceHost) {
+    private boolean save(PortalOfficeLeadBo bo, String source, Long userId, String sourceHost, Long platformUserId) {
         PortalOfficeProduct product = productMapper.selectById(bo.getProductId());
         if (product == null || !ON_SHELF.equals(product.getStatus())) {
             throw new ServiceException("该产品不存在或已下架");
@@ -153,6 +156,7 @@ public class PortalOfficeLeadServiceImpl implements IPortalOfficeLeadService {
         lead.setSourceHost(sourceHost);
         lead.setExtSource(source);
         lead.setExtUserId(source == null ? null : userId);
+        lead.setPlatformUserId(platformUserId);
         lead.setStatus(NEW);
         lead.setFollowNote(null);
         lead.setFollowBy(null);

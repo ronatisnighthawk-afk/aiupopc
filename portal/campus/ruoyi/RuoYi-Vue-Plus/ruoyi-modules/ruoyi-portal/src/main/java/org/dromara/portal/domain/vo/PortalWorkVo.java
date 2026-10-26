@@ -53,6 +53,21 @@ public class PortalWorkVo implements Serializable {
     private Integer sort;
 
     /**
+     * 来源（空为成员自己提交，aigc 为 AIGC 创作平台审核通过后同步，门户显示「AI 生成」标识）
+     */
+    private String source;
+
+    /**
+     * 封面图地址（AIGC 作品）
+     */
+    private String coverUrl;
+
+    /**
+     * 视频地址（AIGC 作品）
+     */
+    private String mediaUrl;
+
+    /**
      * 作者ID
      */
     private Long createBy;

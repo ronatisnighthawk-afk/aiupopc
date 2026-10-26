@@ -23,7 +23,7 @@ export const site = {
     park: { name: 'AIupOPC 园区社区', url: env.VITE_APP_PARK_URL || 'https://park.aiupopc.cn', callback: '/auth/platform', withTarget: true },
     edu: { name: 'AIupOPC 校园社区', url: env.VITE_APP_EDU_URL || 'https://edu.aiupopc.cn', callback: '/auth/platform', withTarget: true }
   },
-  tokenNote: '账号由平台自动开通，模型调用和 AIGC 创作共用这份余额，可在本页用兑换码充值。令牌请勿泄露，不要写进前端代码。',
+  tokenNote: '账号由平台自动开通，模型调用和 AIGC 创作共用这份余额（先扣券、后扣余额），兑换码充值在「钱包与券」。令牌请勿泄露，不要写进前端代码。',
   computeDesc:
     '训练、微调与推理部署所需的 GPU 与国产算力，明示卡数、显存、存储与最短租期。登录后在线提交申请，运营确认方案后开通，进度可在个人中心查看。',
   agentsDesc: '覆盖办公、营销、研发、财税、政务等场景的智能体，无需开发即可使用；更多智能体陆续上线。',

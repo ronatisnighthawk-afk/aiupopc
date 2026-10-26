@@ -19,6 +19,8 @@ export interface PortalComputeApplyVO extends BaseEntity {
   auditBy?: string | number;
   auditByName: string;
   auditTime: string;
+  /** 审批时用算力券抵扣的金额（元） */
+  voucherAmount?: number | string | null;
   createByName: string;
 }
 
@@ -33,4 +35,6 @@ export interface PortalComputeApplyAuditForm {
   applyId?: string | number;
   status: string;
   auditRemark?: string;
+  /** 用算力券抵扣的金额（元），不抵扣为 0 */
+  voucherAmount?: number;
 }

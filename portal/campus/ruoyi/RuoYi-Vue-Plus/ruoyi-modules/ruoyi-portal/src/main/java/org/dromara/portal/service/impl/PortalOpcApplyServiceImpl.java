@@ -9,10 +9,12 @@ import org.dromara.common.core.utils.MapstructUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.satoken.utils.LoginHelper;
+import org.dromara.portal.domain.PortalApplySummary;
 import org.dromara.portal.domain.PortalOpcApply;
 import org.dromara.portal.domain.bo.PortalOpcApplyBo;
 import org.dromara.portal.domain.vo.PortalOpcApplyVo;
 import org.dromara.portal.mapper.PortalOpcApplyMapper;
+import org.dromara.portal.platform.PortalApplySync;
 import org.dromara.portal.service.IPortalOpcApplyService;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +24,8 @@ import java.util.Objects;
 
 /**
  * OPC 入驻申请 服务层实现
+ * <p>
+ * 提交、审核、撤回时把摘要推给公共 AI 平台的申请中心；审核通过时平台按规则自动发券（默认不发）。
  */
 @RequiredArgsConstructor
 @Service
@@ -33,6 +37,7 @@ public class PortalOpcApplyServiceImpl implements IPortalOpcApplyService {
     private static final String CANCELED = "3";
 
     private final PortalOpcApplyMapper baseMapper;
+    private final PortalApplySync applySync;
 
     @Override
     public PageResult<PortalOpcApplyVo> queryPageList(PortalOpcApplyBo bo, PageQuery pageQuery) {
@@ -59,7 +64,7 @@ public class PortalOpcApplyServiceImpl implements IPortalOpcApplyService {
     }
 
     @Override
-    public Boolean audit(Long applyId, String status, String auditRemark) {
+    public String audit(Long applyId, String status, String auditRemark) {
         if (!APPROVED.equals(status) && !REJECTED.equals(status)) {
             throw new ServiceException("审核结果只能是通过或驳回");
         }
@@ -76,7 +81,12 @@ public class PortalOpcApplyServiceImpl implements IPortalOpcApplyService {
         update.setAuditRemark(auditRemark);
         update.setAuditBy(LoginHelper.getUserId());
         update.setAuditTime(LocalDateTime.now());
-        return baseMapper.updateById(update) > 0;
+        if (baseMapper.updateById(update) == 0) {
+            throw new ServiceException("审核失败，请刷新后重试");
+        }
+        // 摘要推给公共 AI 平台申请中心；审核通过时平台按规则自动发券（默认不发），说明带回给运营
+        String note = applySync.push(PortalApplySummary.SETTLE, applyId);
+        return StringUtils.isBlank(note) ? "审核完成" : "审核完成。" + note;
     }
 
     @Override
@@ -93,7 +103,9 @@ public class PortalOpcApplyServiceImpl implements IPortalOpcApplyService {
         apply.setAuditRemark(null);
         apply.setAuditBy(null);
         apply.setAuditTime(null);
-        return baseMapper.insert(apply) > 0;
+        boolean ok = baseMapper.insert(apply) > 0;
+        applySync.push(PortalApplySummary.SETTLE, apply.getApplyId());
+        return ok;
     }
 
     @Override
@@ -117,7 +129,9 @@ public class PortalOpcApplyServiceImpl implements IPortalOpcApplyService {
         PortalOpcApply update = new PortalOpcApply();
         update.setApplyId(applyId);
         update.setStatus(CANCELED);
-        return baseMapper.updateById(update) > 0;
+        boolean ok = baseMapper.updateById(update) > 0;
+        applySync.push(PortalApplySummary.SETTLE, applyId);
+        return ok;
     }
 
 }

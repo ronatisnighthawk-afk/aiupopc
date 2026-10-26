@@ -73,6 +73,10 @@ CREATE TABLE IF NOT EXISTS jobs (
     review_note     TEXT,                      -- 驳回原因
     reviewed_at     REAL,
     reviewed_by     TEXT,
+    publish_target  TEXT DEFAULT '',           -- 发布到哪个门户的作品展厅：park 园区作品展厅 / edu 校园作品广场
+    showroom_status TEXT DEFAULT '',           -- 同步进门户展厅：synced 已同步 / withdrawn 已下架 / failed 同步失败（启动时、管理员点「重新同步」时重试）
+    showroom_error  TEXT,
+    showroom_work_id TEXT,                     -- 门户 portal_work 的作品ID
     created_at      REAL NOT NULL,
     updated_at      REAL NOT NULL
 );
@@ -122,7 +126,8 @@ def init() -> None:
         # 发布审核：老库补字段；审核功能上线前已发布的作品视为已通过
         job_cols = [r["name"] for r in c.execute("PRAGMA table_info(jobs)").fetchall()]
         for col, ddl in (("review_status", "TEXT DEFAULT ''"), ("review_note", "TEXT"),
-                         ("reviewed_at", "REAL"), ("reviewed_by", "TEXT")):
+                         ("reviewed_at", "REAL"), ("reviewed_by", "TEXT"), ("publish_target", "TEXT DEFAULT ''"),
+                         ("showroom_status", "TEXT DEFAULT ''"), ("showroom_error", "TEXT"), ("showroom_work_id", "TEXT")):
             if col not in job_cols:
                 c.execute("ALTER TABLE jobs ADD COLUMN %s %s" % (col, ddl))
                 if col == "review_status":
@@ -346,6 +351,13 @@ def review_queue(status: str = "pending", limit: int = 100) -> list:
             "SELECT * FROM jobs WHERE review_status = ? AND status = 'succeeded' ORDER BY %s LIMIT ?" % order,
             (status, limit),
         ).fetchall()
+    return [_row(r) for r in rows]
+
+
+def showroom_failed(limit: int = 200) -> list:
+    """同步进门户作品展厅失败、等重试的作品"""
+    with _lock, _conn() as c:
+        rows = c.execute("SELECT * FROM jobs WHERE showroom_status = 'failed' ORDER BY updated_at LIMIT ?", (limit,)).fetchall()
     return [_row(r) for r in rows]
 
 

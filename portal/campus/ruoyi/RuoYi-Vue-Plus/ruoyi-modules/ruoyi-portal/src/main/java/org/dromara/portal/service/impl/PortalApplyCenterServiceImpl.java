@@ -1,0 +1,205 @@
+package org.dromara.portal.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.dromara.common.core.domain.PageResult;
+import org.dromara.common.core.exception.ServiceException;
+import org.dromara.common.core.utils.StringUtils;
+import org.dromara.common.mybatis.core.page.PageQuery;
+import org.dromara.portal.domain.PortalApplySummary;
+import org.dromara.portal.domain.vo.PortalApplyCenterVo;
+import org.dromara.portal.mapper.PortalApplyCenterMapper;
+import org.dromara.portal.mapper.PortalApplySummaryMapper;
+import org.dromara.portal.mapper.PortalUserSiteMapper;
+import org.dromara.portal.service.IPortalApplyCenterService;
+import org.dromara.portal.service.IPortalVoucherService;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * 申请中心 服务层实现（公共 AI 平台）
+ */
+@Slf4j
+@RequiredArgsConstructor
+@Service
+public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
+
+    private static final Set<String> KINDS = Set.of("office", "compute", "coop", PortalApplySummary.SETTLE, PortalApplySummary.STUDENT);
+    private static final Set<String> STAGES = Set.of("todo", "doing", "done", "closed");
+    private static final Set<String> SUMMARY_KINDS = Set.of(PortalApplySummary.SETTLE, PortalApplySummary.STUDENT);
+    private static final Set<String> STATUSES = Set.of("0", "1", "2", "3");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    private final PortalApplyCenterMapper centerMapper;
+    private final PortalApplySummaryMapper summaryMapper;
+    private final PortalUserSiteMapper siteMapper;
+    private final IPortalVoucherService voucherService;
+    private final PortalNotifyService notifyService;
+
+    @Override
+    public PageResult<PortalApplyCenterVo> queryPage(String kind, String stage, String source, String keyword, PageQuery pageQuery) {
+        String k = KINDS.contains(kind) ? kind : null;
+        String s = STAGES.contains(stage) ? stage : null;
+        String src = Set.of("ai", "park", "edu").contains(source) ? source : null;
+        String kw = StringUtils.isBlank(keyword) ? null : keyword.trim();
+        int size = Math.min(Math.max(pageQuery.getPageSize() == null ? 10 : pageQuery.getPageSize(), 1), 100);
+        int num = Math.max(pageQuery.getPageNum() == null ? 1 : pageQuery.getPageNum(), 1);
+        long total = centerMapper.selectCount(k, s, src, kw, null);
+        List<PortalApplyCenterVo> rows = total == 0 ? List.of()
+            : centerMapper.selectPage(k, s, src, kw, null, (long) (num - 1) * size, size);
+        fillSummaries(rows);
+        return PageResult.build(rows, total);
+    }
+
+    @Override
+    public Map<String, Map<String, Long>> stageCounts() {
+        Map<String, Map<String, Long>> out = new LinkedHashMap<>();
+        for (Map<String, Object> row : centerMapper.selectStageCounts()) {
+            out.computeIfAbsent(String.valueOf(row.get("kind")), x -> new LinkedHashMap<>())
+                .put(String.valueOf(row.get("stage")), ((Number) row.get("n")).longValue());
+        }
+        return out;
+    }
+
+    @Override
+    public PageResult<PortalApplyCenterVo> queryMine(Long platformUserId, String kind, PageQuery pageQuery) {
+        String k = KINDS.contains(kind) ? kind : null;
+        int size = Math.min(Math.max(pageQuery.getPageSize() == null ? 10 : pageQuery.getPageSize(), 1), 50);
+        int num = Math.max(pageQuery.getPageNum() == null ? 1 : pageQuery.getPageNum(), 1);
+        long total = centerMapper.selectCount(k, null, null, null, platformUserId);
+        List<PortalApplyCenterVo> rows = total == 0 ? List.of()
+            : centerMapper.selectPage(k, null, null, null, platformUserId, (long) (num - 1) * size, size);
+        fillSummaries(rows);
+        rows.forEach(row -> {
+            // AI 办公的跟进记录是运营内部信息；其他类型的审核意见本来就给申请人看
+            if ("office".equals(row.getKind())) {
+                row.setNote(null);
+            }
+            row.setPlatformUserId(null);
+        });
+        return PageResult.build(rows, total);
+    }
+
+    /**
+     * 入驻、学生认证：补上门户里的申请ID和发券结果
+     */
+    private void fillSummaries(List<PortalApplyCenterVo> rows) {
+        List<Long> ids = rows.stream().filter(r -> SUMMARY_KINDS.contains(r.getKind())).map(PortalApplyCenterVo::getRefId).toList();
+        if (ids.isEmpty()) {
+            return;
+        }
+        Map<Long, PortalApplySummary> map = summaryMapper.selectByIds(ids).stream()
+            .collect(Collectors.toMap(PortalApplySummary::getSummaryId, Function.identity()));
+        rows.forEach(row -> {
+            PortalApplySummary summary = SUMMARY_KINDS.contains(row.getKind()) ? map.get(row.getRefId()) : null;
+            if (summary != null) {
+                row.setExtApplyId(summary.getExtApplyId());
+                row.setVoucherNote(summary.getVoucherNote());
+            }
+        });
+    }
+
+    @Override
+    public Map<String, Object> syncSummary(String source, SummaryBody body) {
+        if (body == null || !SUMMARY_KINDS.contains(body.kind()) || body.extApplyId() == null || !STATUSES.contains(body.status())) {
+            throw new ServiceException("申请摘要不完整");
+        }
+        LocalDateTime now = LocalDateTime.now();
+        PortalApplySummary old = summaryMapper.selectOne(new LambdaQueryWrapper<PortalApplySummary>()
+            .eq(PortalApplySummary::getSource, source)
+            .eq(PortalApplySummary::getApplyKind, body.kind())
+            .eq(PortalApplySummary::getExtApplyId, body.extApplyId()));
+        PortalApplySummary row = old != null ? old : new PortalApplySummary();
+        row.setSource(source);
+        row.setApplyKind(body.kind());
+        row.setExtApplyId(body.extApplyId());
+        row.setExtUserId(body.extUserId());
+        row.setPlatformUserId(body.platformUserId());
+        row.setTitle(StringUtils.substring(body.title(), 0, 200));
+        row.setApplicant(StringUtils.substring(body.applicant(), 0, 100));
+        row.setContactPhone(StringUtils.substring(body.contactPhone(), 0, 20));
+        row.setStatus(body.status());
+        row.setAuditRemark(StringUtils.substring(body.auditRemark(), 0, 500));
+        row.setSubmitTime(parseTime(body.submitTime()));
+        row.setAuditTime(parseTime(body.auditTime()));
+        row.setUpdateTime(now);
+        if (body.platformUserId() != null) {
+            siteMapper.touch(body.platformUserId(), source, body.extUserId());
+        }
+        String note = null;
+        boolean retry = false;
+        if ("1".equals(body.status())) {
+            // 审核通过：按开启的规则自动发券（同一条规则对同一份申请只发一次，重推也不会重复发）
+            String trigger = source + "_" + body.kind();
+            note = voucherService.issueForEvent(trigger, source + ":" + body.kind() + ":" + body.extApplyId(),
+                body.platformUserId(), row.getAuditTime());
+            if (note != null && note.startsWith(PortalVoucherServiceImpl.RETRY_MARK)) {
+                retry = true;
+                note = note.substring(PortalVoucherServiceImpl.RETRY_MARK.length());
+            }
+            if (note != null) {
+                row.setVoucherNote(StringUtils.substring(note, 0, 500));
+            }
+        }
+        if (old == null) {
+            row.setCreateTime(now);
+            summaryMapper.insert(row);
+        } else {
+            summaryMapper.updateById(row);
+        }
+        if (old != null && !Objects.equals(old.getStatus(), body.status()) && body.platformUserId() != null) {
+            notifyService.applyStatusChanged(body.platformUserId(), source, body.kind(), body.title(), body.status());
+        }
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("note", note);
+        data.put("retry", retry);
+        return data;
+    }
+
+    @Override
+    public int touchMembers(String source, List<Map<String, Object>> members) {
+        int n = 0;
+        for (Map<String, Object> member : members == null ? List.<Map<String, Object>>of() : members) {
+            Long platformUserId = toLong(member.get("platformUserId"));
+            if (platformUserId != null) {
+                siteMapper.touch(platformUserId, source, toLong(member.get("extUserId")));
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static LocalDateTime parseTime(String text) {
+        if (StringUtils.isBlank(text)) {
+            return null;
+        }
+        try {
+            return LocalDateTime.parse(text.trim().replace('T', ' ').substring(0, Math.min(19, text.trim().length())), TIME);
+        } catch (DateTimeParseException | StringIndexOutOfBoundsException e) {
+            return null;
+        }
+    }
+
+    private static Long toLong(Object value) {
+        if (value instanceof Number n) {
+            return n.longValue();
+        }
+        try {
+            return value == null || StringUtils.isBlank(value.toString()) ? null : Long.valueOf(value.toString());
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+}

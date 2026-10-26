@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import org.dromara.common.mybatis.core.domain.BaseEntity;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -78,6 +79,11 @@ public class PortalComputeApply extends BaseEntity {
     private Long extUserId;
 
     /**
+     * 公共 AI 平台用户ID（我的申请、算力券按它查；门户转来的申请统一认证关联了才有）
+     */
+    private Long platformUserId;
+
+    /**
      * 状态（0待审核 1已通过 2已驳回 3已取消）
      */
     private String status;
@@ -96,6 +102,11 @@ public class PortalComputeApply extends BaseEntity {
      * 审核时间
      */
     private LocalDateTime auditTime;
+
+    /**
+     * 审批时用算力券抵扣的金额（元）
+     */
+    private BigDecimal voucherAmount;
 
     /**
      * 备注

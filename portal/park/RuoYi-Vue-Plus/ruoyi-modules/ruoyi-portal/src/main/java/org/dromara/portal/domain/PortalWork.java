@@ -83,6 +83,26 @@ public class PortalWork extends BaseEntity {
     private Integer sort;
 
     /**
+     * 来源（空为成员自己提交，aigc 为 AIGC 创作平台审核通过后同步）
+     */
+    private String source;
+
+    /**
+     * 来源里的作品编号（AIGC 作品ID）
+     */
+    private String sourceRef;
+
+    /**
+     * 封面图地址（AIGC 作品的视频封面）
+     */
+    private String coverUrl;
+
+    /**
+     * 视频地址（AIGC 作品，详情页直接播放）
+     */
+    private String mediaUrl;
+
+    /**
      * 备注
      */
     private String remark;

@@ -1,6 +1,7 @@
 import type { PageResult } from '@/api/types';
 import type { AxiosPromise } from '@/utils/api-types';
 import request from '@/utils/request';
+import type { VoucherVO } from '../wallet/types';
 import type { PortalComputeApplyAuditForm, PortalComputeApplyQuery, PortalComputeApplyVO } from './types';
 
 // 查询算力申请列表
@@ -16,6 +17,14 @@ export function listPortalComputeApply(query: PortalComputeApplyQuery): AxiosPro
 export function getPortalComputeApply(applyId: string | number): AxiosPromise<PortalComputeApplyVO> {
   return request({
     url: '/portal/computeApply/' + applyId,
+    method: 'get'
+  });
+}
+
+// 申请人现在可用的算力券（审核通过时可以选择抵扣）
+export function listComputeApplyVouchers(applyId: string | number): AxiosPromise<VoucherVO[]> {
+  return request({
+    url: '/portal/computeApply/' + applyId + '/vouchers',
     method: 'get'
   });
 }

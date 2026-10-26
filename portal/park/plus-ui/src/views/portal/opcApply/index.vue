@@ -252,8 +252,9 @@ const submitAudit = () => {
     }
     auditing.value = true;
     try {
-      await auditPortalOpcApply(auditForm.value);
-      modal.msgSuccess('审核完成');
+      const res: any = await auditPortalOpcApply(auditForm.value);
+      // 后端返回的说明：审核结果已同步到 AI 平台申请中心，审核通过时按规则自动发券的结果
+      modal.msgSuccess(res?.msg || '审核完成');
       closeAuditDialog();
       await getList();
     } finally {
@@ -271,8 +272,18 @@ const handleDelete = async (row?: Partial<PortalOpcApplyVO>) => {
   modal.msgSuccess('删除成功');
 };
 
-onMounted(() => {
+const route = useRoute();
+
+onMounted(async () => {
   getList();
+  // 从公共 AI 平台申请中心「去门户后台」过来：直接打开这一条（待审核的打开审核，其他打开详情）
+  const id = route.query.id as string | undefined;
+  if (id) {
+    const { data } = await getPortalOpcApply(id);
+    if (data) {
+      data.status === '0' ? handleAudit(data) : handleDetail(data);
+    }
+  }
 });
 </script>
 

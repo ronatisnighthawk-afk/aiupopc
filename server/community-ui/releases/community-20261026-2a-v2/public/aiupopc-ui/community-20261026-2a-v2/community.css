@@ -1,0 +1,203 @@
+@charset "UTF-8";
+/*
+ * AIupOPC Token console community style candidate, 2026-10-21.
+ * Target: QuantumNous/new-api v1.0.0-rc.37
+ * Upstream commit: 385d2dfd10d821b25c8a6766bd16eea248cb1652.
+ * Local review only. Load after upstream styles/index.css.
+ *
+ * This stylesheet changes design tokens and visual treatment only. It does not
+ * change dimensions of data tables, content, permissions, visibility, form
+ * behavior, navigation targets, amounts or billing logic. Existing explicit
+ * named color presets, serif preference and density/radius choices still work.
+ * Footer HTML is NOT a full-console stylesheet entry point in this version.
+ */
+
+:root {
+  --aiupopc-paper: #fbf9f4;
+  --aiupopc-surface: #fffdf9;
+  --aiupopc-ink: #172c3e;
+  --aiupopc-muted: #586773;
+  --aiupopc-blue: #1767c9;
+  --aiupopc-blue-hover: #1256a8;
+  --aiupopc-teal: #0b7f78;
+  --aiupopc-coral: #df785e;
+  --aiupopc-line: #d9dfda;
+  --aiupopc-ui-font: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-sans: var(--aiupopc-ui-font);
+}
+
+/* ThemeCustomizationProvider writes non-default presets to body. Apply our
+   brand to the default preset, while allowing those explicit choices to win.
+   Dark mode is a class on html, controlled by upstream ThemeProvider. */
+html:not(.dark) body:not([data-theme-preset]) {
+  --background: var(--aiupopc-paper);
+  --foreground: var(--aiupopc-ink);
+  --card: var(--aiupopc-surface);
+  --card-foreground: var(--aiupopc-ink);
+  --popover: #fffefa;
+  --popover-foreground: var(--aiupopc-ink);
+  --primary: var(--aiupopc-blue);
+  --primary-foreground: #ffffff;
+  --secondary: #edf3fc;
+  --secondary-foreground: #164e91;
+  --muted: #f0f2eb;
+  --muted-foreground: var(--aiupopc-muted);
+  --accent: #eaf2fc;
+  --accent-foreground: #174f92;
+  --border: var(--aiupopc-line);
+  --input: #a1aca6;
+  --ring: var(--aiupopc-blue);
+  --sidebar: #f2f3ec;
+  --sidebar-foreground: var(--aiupopc-ink);
+  --sidebar-primary: var(--aiupopc-blue);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e5edf8;
+  --sidebar-accent-foreground: #164e91;
+  --sidebar-border: var(--aiupopc-line);
+  --sidebar-ring: var(--aiupopc-blue);
+  --skeleton-base: #e9ede7;
+  --skeleton-highlight: #f6f7f1;
+  --table-row: var(--aiupopc-surface);
+  --table-header: #f0f2eb;
+  --table-header-hover: #e6ede7;
+  --table-disabled: #eff0eb;
+  --table-disabled-hover: #e8ebe5;
+  --table-disabled-border: #c9d0ca;
+  --chart-1: #1767c9;
+  --chart-2: #0b7f78;
+  --chart-3: #745ba6;
+  --chart-4: #bd647b;
+  --chart-5: #59834a;
+  --overview-accent-1: #1767c9;
+  --overview-accent-2: #0b7f78;
+  --overview-accent-3: #745ba6;
+}
+
+html.dark body:not([data-theme-preset]) {
+  --background: #142330;
+  --foreground: #e4edf1;
+  --card: #1b2e3d;
+  --card-foreground: #e4edf1;
+  --popover: #203544;
+  --popover-foreground: #e4edf1;
+  --primary: #79aff5;
+  --primary-foreground: #10283b;
+  --secondary: #253f54;
+  --secondary-foreground: #d5e5f6;
+  --muted: #203544;
+  --muted-foreground: #b4c5ce;
+  --accent: #27425a;
+  --accent-foreground: #cce2ff;
+  --border: #3b5161;
+  --input: #688091;
+  --ring: #79aff5;
+  --sidebar: #172937;
+  --sidebar-foreground: #e4edf1;
+  --sidebar-primary: #79aff5;
+  --sidebar-primary-foreground: #10283b;
+  --sidebar-accent: #27425a;
+  --sidebar-accent-foreground: #cce2ff;
+  --sidebar-border: #3b5161;
+  --sidebar-ring: #79aff5;
+  --skeleton-base: #294150;
+  --skeleton-highlight: #3c5667;
+  --table-row: #1b2e3d;
+  --table-header: #203544;
+  --table-header-hover: #2b4354;
+  --table-disabled: #223540;
+  --table-disabled-hover: #2a3e49;
+  --table-disabled-border: #50636d;
+  --chart-1: #79aff5;
+  --chart-2: #67c4b8;
+  --chart-3: #b9a2dc;
+  --chart-4: #e59aaf;
+  --chart-5: #a8cb93;
+  --overview-accent-1: #79aff5;
+  --overview-accent-2: #67c4b8;
+  --overview-accent-3: #b9a2dc;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keep the explicit upstream serif and code/monospace choices. */
+body:not([data-theme-font='serif']) {
+  --font-body: var(--aiupopc-ui-font);
+}
+
+/* Header has no data-slot in this exact upstream tag. The authenticated header
+   is a direct child of the documented sidebar-wrapper; the public header has
+   an immediate div > nav. Do not target modal headers or table headers. */
+[data-slot='sidebar-wrapper'] > header,
+header:has(> div > nav) {
+  background-color: color-mix(in srgb, var(--background) 94%, transparent);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+
+/* Use upstream slots so collapsed/mobile behavior keeps its own rules. */
+[data-slot='sidebar-inner'],
+[data-slot='sidebar'][data-mobile='true'] {
+  background-color: var(--sidebar);
+  color: var(--sidebar-foreground);
+}
+
+[data-slot='sidebar-menu-button'][data-active],
+[data-slot='sidebar-menu-sub-button'][data-active] {
+  background-color: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  font-weight: 600;
+}
+
+[data-slot='card'] {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  --tw-ring-color: var(--border);
+  box-shadow: 0 0 0 1px var(--border),
+    0 2px 8px color-mix(in srgb, var(--foreground) 3%, transparent);
+}
+
+/* Match a token, not a substring: avoid recoloring destructive/outline/ghost
+   actions. No disabled/focus/pointer rules are replaced. */
+[data-slot='button'][class~='bg-primary'] {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+
+html:not(.dark) body:not([data-theme-preset])
+  [data-slot='button'][class~='bg-primary']:hover:not(:disabled):not([aria-disabled='true']) {
+  background-color: var(--aiupopc-blue-hover);
+}
+
+[data-slot='card-title'],
+h1,
+h2 {
+  letter-spacing: -0.015em;
+}
+
+/* Financial/technical values remain in the original font and retain width. */
+code,
+pre,
+.font-mono {
+  -webkit-font-smoothing: auto;
+}
+
+/* 2026-10-26 路线图 2A「兑换码合一」：兑换码只在 AIupOPC AI 平台「我的 → 钱包与券」使用。
+   钱包页（rc.37 features/wallet，chunk 3196）的兑换区块是 div.border-t > [label 行] + [div.grid > input#redemption-code + 按钮] + [p 需要兑换码？点此获取]；
+   这里只隐藏标签行和输入行，保留「需要兑换码？点此获取」——它指向 TopUpLink（AI 平台钱包页），并在区块顶部加一句去向说明。
+   用 :has() 按输入框 id 定位，不改别的卡片；浏览器不支持 :has() 时照旧显示（不影响使用）。 */
+div:has(> div > input#redemption-code) > div:has(> label[for='redemption-code']),
+div:has(> input#redemption-code) {
+  display: none !important;
+}
+
+div:has(> div > input#redemption-code)::before {
+  content: '兑换码请到 AIupOPC AI 平台「我的 → 钱包与券」使用，余额和券在那里统一管理';
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}

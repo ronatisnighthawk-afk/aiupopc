@@ -5,6 +5,7 @@
 """
 import asyncio
 import contextlib
+import hmac
 import logging
 import mimetypes
 import time
@@ -60,6 +61,8 @@ def _public_job(job: dict, authors: dict = None) -> dict:
         "published": bool(job.get("published")),
         "review_status": job.get("review_status") or "",
         "review_note": job.get("review_note") or "",
+        "publish_target": job.get("publish_target") or "",
+        "showroom_status": job.get("showroom_status") or "",
         "hidden": bool(job.get("hidden")),
         "project_id": job.get("project_id"),
         "shot_index": job.get("shot_index"),
@@ -178,7 +181,11 @@ async def _startup() -> None:
     jobs = store.unfinished_jobs()
     for job in jobs:
         _watch(job["id"])
-    log.info("AIGC 创作平台已启动 | Token 平台=%s | 恢复 %d 个进行中的任务", config.NEWAPI_BASE_URL, len(jobs))
+    retry = store.showroom_failed()
+    for job in retry:
+        _sync_later(job["id"])
+    log.info("AIGC 创作平台已启动 | Token 平台=%s | 恢复 %d 个进行中的任务 | 重试 %d 个展厅同步",
+             config.NEWAPI_BASE_URL, len(jobs), len(retry))
 
 
 @app.on_event("shutdown")
@@ -462,6 +469,8 @@ async def delete_job(job_id: str, user: dict = Depends(auth.current_user)):
     task = _pollers.pop(job_id, None)
     if task:
         task.cancel()
+    if job.get("showroom_status") in ("synced", "failed") and job.get("publish_target"):
+        await _sync_showroom(job, "withdraw", "作者已删除作品")
     store.delete_job(job_id)
     media.delete_files(job.get("video_file"), job.get("poster_file"), job.get("last_frame_file"))
     return {"ok": True}
@@ -478,20 +487,63 @@ async def favorite(job_id: str, body: FlagBody, user: dict = Depends(auth.curren
     return {"ok": True}
 
 
+class PublishBody(BaseModel):
+    value: bool
+    target: str = ""  # 发布到哪个门户的作品展厅：park / edu（ai-studio 的用户自己选，park-studio、edu-studio 就是所在门户）
+
+
+SHOWROOMS = {"park": "园区作品展厅", "edu": "校园作品广场"}
+
+
+def _publish_target(request: Request, user: dict, wanted: str) -> str:
+    """作品默认私有；发布到所在门户的展厅：park-studio → 园区，edu-studio → 校园，ai-studio 的用户选一个"""
+    if not store.is_unified(user["id"]):
+        # 没有统一认证的老账号只属于一个门户
+        return user.get("edition") if user.get("edition") in SHOWROOMS else ""
+    edition = auth.edition_of(request)
+    if edition in SHOWROOMS:
+        return edition
+    return wanted if wanted in SHOWROOMS else ""
+
+
+def _author_ref(user: dict) -> dict:
+    """门户里认作者用的身份：统一认证的用户给平台用户ID，老账号给门户用户ID"""
+    if store.is_unified(user["id"]):
+        return {"platformUserId": user["id"].split(":", 1)[1]}
+    return {"userId": str(user.get("portal_user_id") or "")}
+
+
 @app.post("/api/jobs/{job_id}/publish")
-async def publish(job_id: str, body: FlagBody, user: dict = Depends(auth.current_user)):
-    """发布到灵感广场要先经管理员审核；管理员自己发布的直接通过"""
+async def publish(job_id: str, body: PublishBody, request: Request, user: dict = Depends(auth.current_user)):
+    """发布到所在门户的作品展厅：先经管理员审核，通过后公开（同时出现在灵感广场）；管理员自己发布的直接通过"""
     job = _own_job(job_id, user)
     if not body.value:
         store.update_job(job_id, published=0, published_at=None, review_status="", review_note="")
+        if job.get("showroom_status") in ("synced", "failed"):
+            _sync_later(job_id, "withdraw", "作者已撤回发布")
         return {"ok": True, "review_status": ""}
     if job["status"] != "succeeded":
         raise HTTPException(400, "只有生成成功的作品可以发布")
+    target = _publish_target(request, user, body.target.strip())
+    if not target:
+        raise HTTPException(400, "请选择发布到园区作品展厅还是校园作品广场")
+    if target not in config.PORTALS:
+        raise HTTPException(400, "%s暂未接通" % SHOWROOMS[target])
+    try:
+        found = await portal.member(target, _author_ref(user))
+    except portal.PortalError as e:
+        raise HTTPException(502, "%s暂时无法访问：%s" % (SHOWROOMS[target], e))
+    if not (found or {}).get("member"):
+        site = config.PORTALS[target]["portal_url"]
+        raise HTTPException(400, "你还没有加入这个社区：先用同一个账号登录一次 %s，再发布到%s" % (site, SHOWROOMS[target]))
     now = time.time()
     auto = bool(user.get("is_admin"))
     store.update_job(job_id, published=1, published_at=now, review_status="approved" if auto else "pending",
-                     review_note="", reviewed_at=now if auto else None, reviewed_by=user["id"] if auto else None)
-    return {"ok": True, "review_status": "approved" if auto else "pending"}
+                     review_note="", reviewed_at=now if auto else None, reviewed_by=user["id"] if auto else None,
+                     publish_target=target)
+    if auto:
+        _sync_later(job_id)
+    return {"ok": True, "review_status": "approved" if auto else "pending", "publish_target": target}
 
 
 @app.post("/api/jobs/{job_id}/refresh")
@@ -555,11 +607,15 @@ async def admin_review(job_id: str, body: ReviewBody, user: dict = Depends(auth.
     now = time.time()
     if body.approve:
         store.update_job(job_id, review_status="approved", review_note="", reviewed_at=now, reviewed_by=user["id"])
+        # 审核通过：同步进作者所在门户的作品展厅（来源 AIGC，链接到作品页）
+        _sync_later(job_id)
     else:
-        # 驳回：撤下发布，作者在「我的作品」里能看到原因
+        # 驳回：撤下发布，作者在「我的作品」里能看到原因；之前同步过展厅的跟着下架
         note = body.note.strip()[:200] or "内容不符合社区规范"
         store.update_job(job_id, review_status="rejected", review_note=note, published=0,
                          reviewed_at=now, reviewed_by=user["id"])
+        if job.get("showroom_status") in ("synced", "failed"):
+            _sync_later(job_id, "withdraw", "平台审核撤下：" + note)
     log.info("review job=%s by=%s approve=%s", job_id, user["id"], body.approve)
     return {"ok": True, "pending": store.count_pending_reviews()}
 
@@ -570,10 +626,95 @@ class HideBody(BaseModel):
 
 @app.post("/api/admin/jobs/{job_id}/hide")
 async def admin_hide(job_id: str, body: HideBody, user: dict = Depends(auth.admin_user)):
-    if not store.get_job(job_id):
+    job = store.get_job(job_id)
+    if not job:
         raise HTTPException(404, "作品不存在")
     store.update_job(job_id, hidden=1 if body.hidden else 0)
+    if body.hidden and job.get("showroom_status") in ("synced", "failed"):
+        _sync_later(job_id, "withdraw", "平台已从灵感广场撤下")
+    elif not body.hidden and job.get("published") and job.get("review_status") == "approved":
+        _sync_later(job_id)
     return {"ok": True}
+
+
+@app.post("/api/admin/jobs/{job_id}/showroom-sync")
+async def admin_showroom_sync(job_id: str, user: dict = Depends(auth.admin_user)):
+    """重新同步进门户作品展厅（上次失败时用）"""
+    job = store.get_job(job_id)
+    if not job or not job.get("publish_target"):
+        raise HTTPException(404, "作品不存在或没有发布到作品展厅")
+    ok = await _sync_showroom(job, *_showroom_action(job))
+    if not ok:
+        raise HTTPException(502, (store.get_job(job_id) or {}).get("showroom_error") or "同步失败")
+    return {"ok": True, "showroom_status": store.get_job(job_id).get("showroom_status")}
+
+
+# =========================================================================== 作品展厅（门户）
+
+def _showroom_action(job: dict) -> tuple:
+    """按作品现在的状态决定展厅里该公开还是下架"""
+    visible = (job.get("published") and job.get("review_status") == "approved" and not job.get("hidden")
+               and job["status"] == "succeeded")
+    return ("publish", "") if visible else ("withdraw", "已在 AIGC 创作平台撤回或撤下")
+
+
+def _sync_later(job_id: str, action: str = "", note: str = "") -> None:
+    """后台同步，不让审核、发布等操作等门户；失败记下来，启动时和管理员点「重新同步」时重试"""
+    async def run():
+        job = store.get_job(job_id)
+        if job:
+            await _sync_showroom(job, *((action, note) if action else _showroom_action(job)))
+    asyncio.create_task(run())
+
+
+async def _sync_showroom(job: dict, action: str, note: str = "") -> bool:
+    target = job.get("publish_target") or ""
+    portal_cfg = config.PORTALS.get(target)
+    if not portal_cfg:
+        return False
+    user = store.get_user(job.get("user_id")) or {}
+    if not user:
+        store.update_job(job["id"], showroom_status="failed", showroom_error="作者账号不存在")
+        return False
+    base = portal_cfg.get("public_url") or config.PUBLIC_URL
+    payload = dict(_author_ref(user), jobId=job["id"], action=action, note=note[:200],
+                   prompt=(job.get("prompt") or "")[:1500], modeLabel=presets.MODES.get(job.get("mode") or "t2v", ""),
+                   pageUrl="%s/work/%s" % (base, job["id"]),
+                   coverUrl=("%s/files/%s" % (base, job["poster_file"])) if job.get("poster_file") else "",
+                   mediaUrl=("%s/files/%s" % (base, job["video_file"])) if job.get("video_file") else "")
+    try:
+        data = await portal.sync_work(target, {k: str(v) for k, v in payload.items()})
+    except portal.PortalError as e:
+        store.update_job(job["id"], showroom_status="failed", showroom_error=str(e)[:300])
+        log.warning("job %s 同步进%s失败：%s", job["id"], SHOWROOMS.get(target, target), e)
+        return False
+    store.update_job(job["id"], showroom_status="synced" if action == "publish" else "withdrawn", showroom_error="",
+                     showroom_work_id=(data or {}).get("workId") or job.get("showroom_work_id"))
+    log.info("job %s %s %s", job["id"], "同步进" if action == "publish" else "下架自", SHOWROOMS.get(target, target))
+    return True
+
+
+# =========================================================================== 平台「我的作品」（服务端调用）
+
+@app.get("/api/internal/works")
+async def internal_works(request: Request, uid: str = "", limit: int = 60):
+    """公共 AI 平台「我的 → 我的作品」：某个统一认证用户的作品（服务端调用，带 AI 平台的单点登录密钥）"""
+    secret = (config.PORTALS.get("ai") or {}).get("sso_secret") or ""
+    given = request.headers.get("x-sso-secret") or ""
+    if not secret or not hmac.compare_digest(secret, given):
+        raise HTTPException(403, "无权调用")
+    if not store.is_unified(uid):
+        raise HTTPException(400, "只支持统一认证的用户")
+    out = []
+    for job in store.list_jobs(uid, limit=min(max(limit, 1), 200)):
+        item = _public_job(job)
+        item["inputs"] = []
+        target = job.get("publish_target") or ""
+        if job.get("published") and job.get("review_status") == "approved" and not job.get("hidden"):
+            base = (config.PORTALS.get(target) or {}).get("public_url") or config.PUBLIC_URL
+            item["page_url"] = "%s/work/%s" % (base, job["id"])
+        out.append(item)
+    return {"jobs": out}
 
 
 # =========================================================================== AI 帮写

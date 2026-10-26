@@ -56,7 +56,8 @@ public class PortalOpcApplyController extends BaseController {
     @RepeatSubmit()
     @PutMapping("/audit")
     public R<Void> audit(@Validated @RequestBody AuditBody body) {
-        return applyService.audit(body.applyId(), body.status(), body.auditRemark()) ? R.ok() : R.fail();
+        // 返回给运营看的说明：审核结果同步到 AI 平台申请中心，审核通过时平台按规则自动发券
+        return R.ok(applyService.audit(body.applyId(), body.status(), body.auditRemark()), null);
     }
 
     /**

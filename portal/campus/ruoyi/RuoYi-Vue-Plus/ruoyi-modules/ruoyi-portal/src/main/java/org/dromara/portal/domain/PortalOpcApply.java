@@ -103,6 +103,11 @@ public class PortalOpcApply extends BaseEntity {
     private LocalDateTime auditTime;
 
     /**
+     * 摘要是否已推给公共 AI 平台（0未推送 1已推送）
+     */
+    private String platformSync;
+
+    /**
      * 备注
      */
     private String remark;

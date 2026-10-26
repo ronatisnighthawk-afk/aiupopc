@@ -9,10 +9,12 @@ import org.dromara.common.core.utils.MapstructUtils;
 import org.dromara.common.core.utils.StringUtils;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.satoken.utils.LoginHelper;
+import org.dromara.portal.domain.PortalApplySummary;
 import org.dromara.portal.domain.PortalStudentAuth;
 import org.dromara.portal.domain.bo.PortalStudentAuthBo;
 import org.dromara.portal.domain.vo.PortalStudentAuthVo;
 import org.dromara.portal.mapper.PortalStudentAuthMapper;
+import org.dromara.portal.platform.PortalApplySync;
 import org.dromara.portal.service.IPortalStudentAuthService;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +33,8 @@ import java.util.regex.Pattern;
  * <p>
  * 学生提交学信网在线验证码，运营人员到学信网核验后审核。
  * 同一个账号同时只能有一份待审核或已通过的认证；同一个验证码不能被多个账号使用。
+ * 提交、审核、撤回时把摘要推给公共 AI 平台的申请中心；认证通过时平台按规则自动发券（默认不发），
+ * 发放结果记在 quota_status / quota_remark 上，学生在认证页能看到。
  */
 @RequiredArgsConstructor
 @Service
@@ -49,6 +53,7 @@ public class PortalStudentAuthServiceImpl implements IPortalStudentAuthService {
     private static final Pattern CHSI_CODE = Pattern.compile("^[A-Z0-9]{8,32}$");
 
     private final PortalStudentAuthMapper baseMapper;
+    private final PortalApplySync applySync;
 
     @Override
     public PageResult<PortalStudentAuthVo> queryPageList(PortalStudentAuthBo bo, PageQuery pageQuery) {
@@ -74,7 +79,7 @@ public class PortalStudentAuthServiceImpl implements IPortalStudentAuthService {
     }
 
     @Override
-    public Boolean audit(Long authId, String status, String auditRemark) {
+    public String audit(Long authId, String status, String auditRemark) {
         if (!APPROVED.equals(status) && !REJECTED.equals(status)) {
             throw new ServiceException("审核结果只能是通过或驳回");
         }
@@ -94,7 +99,12 @@ public class PortalStudentAuthServiceImpl implements IPortalStudentAuthService {
         update.setAuditRemark(auditRemark);
         update.setAuditBy(LoginHelper.getUserId());
         update.setAuditTime(LocalDateTime.now());
-        return baseMapper.updateById(update) > 0;
+        if (baseMapper.updateById(update) == 0) {
+            throw new ServiceException("审核失败，请刷新后重试");
+        }
+        // 摘要推给公共 AI 平台申请中心；认证通过时平台按规则自动发券（默认不发），结果记在额度发放状态上
+        String note = applySync.push(PortalApplySummary.STUDENT, authId);
+        return StringUtils.isBlank(note) ? "审核完成" : "审核完成。" + note;
     }
 
     @Override
@@ -128,7 +138,9 @@ public class PortalStudentAuthServiceImpl implements IPortalStudentAuthService {
         auth.setAuditTime(null);
         auth.setQuotaStatus(QUOTA_NOT_GRANTED);
         auth.setQuotaRemark(null);
-        return baseMapper.insert(auth) > 0;
+        boolean ok = baseMapper.insert(auth) > 0;
+        applySync.push(PortalApplySummary.STUDENT, auth.getAuthId());
+        return ok;
     }
 
     @Override
@@ -151,7 +163,9 @@ public class PortalStudentAuthServiceImpl implements IPortalStudentAuthService {
         PortalStudentAuth update = new PortalStudentAuth();
         update.setAuthId(authId);
         update.setStatus(CANCELED);
-        return baseMapper.updateById(update) > 0;
+        boolean ok = baseMapper.updateById(update) > 0;
+        applySync.push(PortalApplySummary.STUDENT, authId);
+        return ok;
     }
 
     @Override

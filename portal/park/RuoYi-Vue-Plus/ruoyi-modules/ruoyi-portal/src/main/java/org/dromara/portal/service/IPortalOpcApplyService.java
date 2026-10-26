@@ -32,8 +32,9 @@ public interface IPortalOpcApplyService {
      * 审核申请
      *
      * @param status 1通过 2驳回
+     * @return 给运营看的说明（含同步到 AI 平台申请中心、自动发券的结果）
      */
-    Boolean audit(Long applyId, String status, String auditRemark);
+    String audit(Long applyId, String status, String auditRemark);
 
     /**
      * 门户用户提交申请

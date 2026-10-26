@@ -83,6 +83,11 @@ public class PortalStudentAuth extends BaseEntity {
     private LocalDateTime auditTime;
 
     /**
+     * 摘要是否已推给公共 AI 平台（0未推送 1已推送）
+     */
+    private String platformSync;
+
+    /**
      * 额度发放状态（0未发放 1已发放 2发放失败）
      */
     private String quotaStatus;

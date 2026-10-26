@@ -32,8 +32,9 @@ public interface IPortalStudentAuthService {
      * 审核认证
      *
      * @param status 1通过 2驳回
+     * @return 给运营看的说明（含同步到 AI 平台申请中心、自动发券的结果）
      */
-    Boolean audit(Long authId, String status, String auditRemark);
+    String audit(Long authId, String status, String auditRemark);
 
     /**
      * 门户用户提交认证

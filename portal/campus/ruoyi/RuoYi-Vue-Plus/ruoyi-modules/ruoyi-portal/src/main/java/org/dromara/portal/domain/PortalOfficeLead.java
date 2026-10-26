@@ -83,6 +83,11 @@ public class PortalOfficeLead extends BaseEntity {
     private Long extUserId;
 
     /**
+     * 公共 AI 平台用户ID（我的申请按它查；门户转来的线索统一认证关联了才有）
+     */
+    private Long platformUserId;
+
+    /**
      * 状态（0新线索 1跟进中 2已试用 3已成交 4无效）
      */
     private String status;

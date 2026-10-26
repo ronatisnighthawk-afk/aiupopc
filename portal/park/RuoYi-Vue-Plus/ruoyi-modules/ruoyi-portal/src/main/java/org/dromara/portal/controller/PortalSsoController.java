@@ -8,6 +8,7 @@ import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.common.web.core.BaseController;
 import org.dromara.portal.mapper.PortalNewapiAccountMapper;
 import org.dromara.portal.service.IPortalOpcApplyService;
+import org.dromara.portal.service.IPortalWorkService;
 import org.dromara.portal.service.impl.PortalCentralAuthService;
 import org.dromara.portal.service.impl.PortalNewapiAccountService;
 import org.dromara.portal.service.impl.PortalNewapiAccountService.Account;
@@ -42,6 +43,7 @@ public class PortalSsoController extends BaseController {
     private final PortalSsoTicketService ticketService;
     private final PortalCentralAuthService centralAuth;
     private final IPortalOpcApplyService opcApplyService;
+    private final IPortalWorkService workService;
 
     @Value("${portal.sso.secret:}")
     private String ssoSecret;
@@ -137,6 +139,57 @@ public class PortalSsoController extends BaseController {
         int page = parseInt(body.get("page"), 1);
         int size = parseInt(body.get("size"), 20);
         return R.ok(accountService.consumeLogs(accountService.ensure(userId), Math.max(page, 1), Math.min(Math.max(size, 1), 50)));
+    }
+
+    /**
+     * AIGC 发布到本门户作品展厅前，先确认作者在本门户有账号（统一认证的用户按平台用户找；老账号按本门户用户ID）
+     */
+    @SaIgnore
+    @PostMapping("/portal/open/sso/member")
+    public R<Map<String, Object>> member(@RequestHeader(value = "X-Sso-Secret", required = false) String secret,
+                                         @RequestBody Map<String, String> body) {
+        if (!secretOk(secret)) {
+            return R.fail("无权调用");
+        }
+        Long userId = resolveAuthor(body);
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("member", userId != null);
+        data.put("userId", userId == null ? null : String.valueOf(userId));
+        return R.ok(data);
+    }
+
+    /**
+     * AIGC 创作平台审核通过的作品同步进本门户的作品展厅（action=publish），作者撤回或平台撤下时下架（action=withdraw）
+     */
+    @SaIgnore
+    @PostMapping("/portal/open/sso/work")
+    public R<Map<String, Object>> syncWork(@RequestHeader(value = "X-Sso-Secret", required = false) String secret,
+                                           @RequestBody Map<String, String> body) {
+        if (!secretOk(secret)) {
+            return R.fail("无权调用");
+        }
+        String action = StringUtils.blankToDefault(body.get("action"), "publish");
+        Long authorId = resolveAuthor(body);
+        if (authorId == null && !"withdraw".equals(action)) {
+            return R.fail("作者在本社区还没有账号，请先登录一次社区门户再发布");
+        }
+        Long workId = workService.syncAigcWork(authorId, new IPortalWorkService.AigcWork(body.get("jobId"), action, body.get("title"),
+            body.get("prompt"), body.get("modeLabel"), body.get("pageUrl"), body.get("coverUrl"), body.get("mediaUrl"), body.get("note")));
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("workId", workId == null ? null : String.valueOf(workId));
+        return R.ok(data);
+    }
+
+    /**
+     * 作者在本门户的用户ID：统一认证的用户按平台用户ID找关联的本地账号；没有关联平台的老账号直接用本门户用户ID
+     */
+    private Long resolveAuthor(Map<String, String> body) {
+        String platformUserId = body == null ? null : body.get("platformUserId");
+        if (platformUserId != null && platformUserId.matches("^[0-9]{1,20}$")) {
+            Long pid = Long.valueOf(platformUserId);
+            return centralAuth.isCenter() ? (accountMapper.selectUserBrief(pid) == null ? null : pid) : centralAuth.localUserIdOf(pid);
+        }
+        return parseUserId(body);
     }
 
     private boolean secretOk(String secret) {

@@ -37,6 +37,16 @@ async def balance(edition: str, portal_user_id: str) -> dict:
     return await _post(edition, "/portal/open/sso/balance", {"userId": str(portal_user_id)})
 
 
+async def member(edition: str, author: dict) -> dict:
+    """作者在这个门户有没有账号（发布到它的作品展厅前确认）；author 是 {platformUserId} 或 {userId}"""
+    return await _post(edition, "/portal/open/sso/member", author)
+
+
+async def sync_work(edition: str, payload: dict) -> dict:
+    """审核通过的作品同步进门户的作品展厅（action=publish），撤回、撤下、删除时下架（action=withdraw）"""
+    return await _post(edition, "/portal/open/sso/work", payload)
+
+
 async def logs(edition: str, portal_user_id: str, page: int = 1, size: int = 20) -> list:
     return await _post(edition, "/portal/open/sso/logs",
                        {"userId": str(portal_user_id), "page": str(page), "size": str(size)})

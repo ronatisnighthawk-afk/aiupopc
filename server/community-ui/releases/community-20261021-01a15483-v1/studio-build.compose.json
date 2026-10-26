@@ -1,0 +1,17 @@
+{
+  "services": {
+    "studio-ui": {
+      "image": "aiupopc/studio-ui-build:community-20261021-01a15483-v1",
+      "build": {
+        "context": "/opt/aiupopc/aigc/aigc-studio",
+        "dockerfile": "Dockerfile",
+        "target": "web",
+        "args": {
+          "APT_MIRROR": "mirrors.cloud.aliyuncs.com",
+          "PIP_INDEX_URL": "http://mirrors.cloud.aliyuncs.com/pypi/simple/",
+          "PIP_TRUSTED_HOST": "mirrors.cloud.aliyuncs.com"
+        }
+      }
+    }
+  }
+}

@@ -28,9 +28,10 @@
           </span>
           <template #dropdown>
             <el-dropdown-menu>
+              <el-dropdown-item command="wallet">钱包与券</el-dropdown-item>
               <el-dropdown-item command="dev">Token 与 API</el-dropdown-item>
-              <el-dropdown-item command="office">我的咨询</el-dropdown-item>
-              <el-dropdown-item command="compute">算力申请</el-dropdown-item>
+              <el-dropdown-item command="works">我的作品</el-dropdown-item>
+              <el-dropdown-item command="apply">我的申请</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>

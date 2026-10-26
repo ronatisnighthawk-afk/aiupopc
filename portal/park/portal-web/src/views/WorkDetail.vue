@@ -9,9 +9,15 @@
     <div v-loading="loading" class="work-detail">
       <template v-if="work">
         <div class="card work-main">
-          <WorkCover :title="work.title" :work-type="work.workType" :track="work.track" large />
+          <!-- AIGC 创作平台同步来的作品直接播放（视频本身带「AI 生成」水印和隐式标识） -->
+          <div v-if="work.mediaUrl" class="work-player">
+            <video :src="work.mediaUrl" :poster="work.coverUrl || undefined" controls playsinline preload="metadata"></video>
+            <span class="work-ai" title="本内容由人工智能生成">AI 生成</span>
+          </div>
+          <WorkCover v-else :title="work.title" :work-type="work.workType" :track="work.track" :cover="work.coverUrl" :ai="work.source === 'aigc'" large />
           <div class="work-content">
             <div class="work-tags">
+              <span v-if="work.source === 'aigc'" class="tag tag--ai">AI 生成</span>
               <span class="tag">{{ labelOf(workTypes, work.workType) }}</span>
               <span v-if="work.track" class="tag tag--blue">{{ labelOf(trackOptions, work.track) }}</span>
               <span v-for="tag in splitTags(work.tags || '')" :key="tag" class="mini-tag">{{ tag }}</span>
@@ -24,7 +30,9 @@
               </a>
               <span class="muted">{{ (work.viewCount || 0) + 1 }} 次浏览 · {{ formatDate(work.createTime) }} 提交</span>
             </div>
-            <p class="muted link-note">作品链接由作者提供，打开后会离开本站。</p>
+            <p class="muted link-note">
+              {{ work.source === 'aigc' ? '作品由 AIupOPC AIGC 创作平台使用 AI 生成，已通过平台审核；「打开作品」进入 AIGC 作品页。' : '作品链接由作者提供，打开后会离开本站。' }}
+            </p>
           </div>
         </div>
 
@@ -180,4 +188,8 @@ watch(
 }
 
 .work-detail { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } .author-card { min-width: 0; } .author-text { min-width: 0; } .author-text b { flex-wrap: wrap; } @media (max-width: 900px) { .work-detail { grid-template-columns: minmax(0, 1fr); } }
+.work-player { position: relative; background: #000; }
+.work-player video { display: block; width: 100%; max-height: 70vh; }
+.work-ai { position: absolute; top: 12px; left: 12px; padding: 2px 8px; border-radius: 6px; font-size: 12px; color: #fff; background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .3); pointer-events: none; }
+.tag--ai { color: #0b7f78; background: #e3f4f1; }
 </style>

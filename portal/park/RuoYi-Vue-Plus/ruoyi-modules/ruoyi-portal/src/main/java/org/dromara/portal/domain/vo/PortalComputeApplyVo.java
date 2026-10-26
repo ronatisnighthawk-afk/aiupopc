@@ -8,6 +8,7 @@ import org.dromara.portal.domain.PortalComputeApply;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -53,6 +54,11 @@ public class PortalComputeApplyVo implements Serializable {
      */
     private Long extUserId;
 
+    /**
+     * 公共 AI 平台用户ID（算力券按它查）
+     */
+    private Long platformUserId;
+
     private String status;
 
     private String auditRemark;
@@ -66,6 +72,11 @@ public class PortalComputeApplyVo implements Serializable {
     private String auditByName;
 
     private LocalDateTime auditTime;
+
+    /**
+     * 审批时用算力券抵扣的金额（元）
+     */
+    private BigDecimal voucherAmount;
 
     private Long createBy;
 

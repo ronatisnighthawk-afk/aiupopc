@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Token 超市 · AIupOPC 社区</title>
+    <link rel="icon" type="image/svg+xml" href="/brand-symbol.svg" />
+    <style>
+      :root {
+        --paper: #fbf9f4;
+        --ink: #172c3e;
+        --muted: #586773;
+        --blue: #1767c9;
+        --blue-hover: #1256a8;
+        --coral: #df785e;
+        --mint: #e6f0e9;
+        --line: #d9dfda;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body { margin: 0; color: var(--ink); background: var(--paper); font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 14px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+      a { color: inherit; text-decoration: none; }
+      a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+      a:hover { color: var(--blue); }
+      h1, h2, h3, p { margin: 0; }
+      h1, h2, h3, b { font-weight: 600; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+      .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 80px; border-bottom: 1px solid var(--line); }
+      .brand { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+      .brand img { display: block; height: 36px; width: 36px; flex-shrink: 0; }
+      .brand-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 12px; }
+      .brand-name b { font-size: 23px; letter-spacing: -.7px; line-height: 1.3; }
+      .brand-name small { font-size: 11px; color: var(--muted); }
+      .page-label { border-left: 1px solid #bdc8be; padding-left: 18px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+      .hero { padding: 42px 0 40px; }
+      .hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 56px; }
+      .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px; letter-spacing: .8px; }
+      .eyebrow::before { content: ''; display: block; height: 6px; width: 6px; border-radius: 50%; background: var(--coral); }
+      h1 { margin: 16px 0 18px; font-size: 43px; line-height: 1.27; letter-spacing: -1.5px; }
+      h1 > span { color: var(--blue); }
+      .lead { max-width: 480px; color: var(--muted); font-size: 14px; line-height: 1.95; }
+      .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+      .btn { display: inline-flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 46px; padding: 10px 20px; border: 1px solid transparent; border-radius: 5px; font-size: 13px; font-weight: 500; }
+      .btn-primary { color: #fff; background: var(--blue); }
+      .btn-primary:hover { color: #fff; background: var(--blue-hover); }
+      .btn-outline { color: var(--ink); border-color: #9baa9e; background: transparent; }
+      .btn-outline:hover { color: var(--blue); border-color: var(--blue); background: #f0f3ef; }
+      .portal-link { display: inline-block; margin-top: 18px; font-size: 12px; color: var(--muted); }
+      .portal-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+      .request-window { min-width: 0; border: 1px solid #344d60; background: #1a3143; color: #e2ebef; border-radius: 8px; overflow: hidden; }
+      .request-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid #3c5262; }
+      .request-head b { font-size: 12px; font-weight: 500; }
+      .request-head span { color: #a7c5b8; font-family: var(--mono); font-size: 10px; }
+      .code { margin: 0; padding: 22px 20px; min-height: 226px; font-family: var(--mono); font-size: 11px; line-height: 1.95; white-space: pre; overflow-x: auto; color: #dce7eb; }
+      .code .k { color: #9bd0bd; }
+      .code .s { color: #efbda6; }
+      .request-note { padding: 0 20px 16px; color: #b1c3ca; font-size: 10px; }
+      .capabilities { padding: 8px 0 34px; }
+      .capability-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+      .capability { padding: 24px 24px 24px 0; }
+      .capability + .capability { padding-left: 24px; }
+      .capability-label { display: flex; align-items: baseline; gap: 12px; margin-bottom: 9px; }
+      .capability-label span { color: #a76148; font-size: 10px; font-family: var(--mono); }
+      .capability h2 { font-size: 15px; line-height: 1.5; }
+      .capability p { color: var(--muted); font-size: 12px; line-height: 1.9; }
+      .section { padding: 28px 0 34px; }
+      .section-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; margin-bottom: 24px; }
+      .section-head h2 { margin: 0 0 6px; font-size: 25px; line-height: 1.5; letter-spacing: -.5px; }
+      .section-head p { color: var(--muted); font-size: 12px; }
+      .more { display: inline-block; color: var(--blue); font-size: 12px; font-weight: 500; }
+      .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+      .models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; border-top: 1px solid var(--line); }
+      .model { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; padding: 20px 0; min-width: 0; border-bottom: 1px solid var(--line); }
+      .model b { font-size: 14px; line-height: 1.6; font-weight: 500; overflow-wrap: anywhere; }
+      .model span { font-size: 11px; color: var(--muted); }
+      .model .tag { padding: 1px 6px; font-size: 10px; background: var(--mint); color: #38634e; border-radius: 3px; }
+      .model-note { margin: 16px 0 0; color: var(--muted); font-size: 11px; }
+      .steps { margin-top: 12px; padding: 32px 28px; background: #f0f2e9; border-radius: 6px; }
+      .steps h2 { font-size: 23px; margin: 0 0 6px; }
+      .steps > p { color: var(--muted); font-size: 12px; }
+      .step-list { counter-reset: step; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; margin: 24px 0 0; padding: 0; }
+      .step-list li { counter-increment: step; position: relative; padding-top: 20px; border-top: 1px solid #c9d5c7; }
+      .step-list li::before { content: '0' counter(step); display: block; color: #48735b; font-size: 11px; font-family: var(--mono); margin-bottom: 12px; }
+      .step-list h3 { font-size: 15px; margin-bottom: 8px; }
+      .step-list p { color: var(--muted); font-size: 12px; line-height: 1.9; }
+      footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-top: 40px; padding: 22px 0 28px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+      footer a { color: var(--blue); }
+      @media (max-width: 1000px) {
+        .hero-inner { gap: 32px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+        h1 { font-size: 35px; }
+        .lead { font-size: 13px; }
+        .btn { padding: 10px 16px; gap: 14px; }
+        .code { padding: 18px 16px; font-size: 10px; }
+        .capability { padding-right: 18px; }
+        .capability + .capability { padding-left: 18px; }
+      }
+      @media (max-width: 760px) {
+        .wrap { padding: 0 22px; }
+        .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+        .hero { padding-top: 30px; padding-bottom: 28px; }
+        h1 { font-size: 36px; }
+        .lead { font-size: 14px; }
+        .request-window { max-width: 100%; }
+        .code { min-height: 0; font-size: 11px; padding: 18px; }
+        .capability-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; }
+        .capability, .capability + .capability { padding: 20px 0; }
+        .capability:nth-child(n+3) { border-top: 1px solid var(--line); }
+        .models { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; }
+        .steps { padding: 26px 22px; }
+        .step-list { gap: 24px; }
+      }
+      @media (max-width: 480px) {
+        .wrap { padding: 0 20px; }
+        .top-inner { min-height: 70px; gap: 16px; }
+        .brand img { width: 30px; height: 30px; }
+        .brand-name { gap: 2px; flex-direction: column; }
+        .brand-name b { font-size: 20px; }
+        .brand-name small { font-size: 10px; }
+        .page-label { padding-left: 12px; font-size: 12px; }
+        h1 { font-size: 34px; }
+        .actions .btn { flex: 1; min-height: 46px; font-size: 12px; }
+        .section-head h2 { font-size: 23px; }
+        .models { grid-template-columns: minmax(0, 1fr); }
+        .step-list { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+        .step-list li { padding-top: 16px; }
+        .step-list li::before { margin-bottom: 8px; }
+        .code { font-size: 10px; }
+        footer { margin-top: 30px; padding-bottom: 24px; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap top-inner">
+        <span class="brand"><img src="/brand-symbol.svg" alt="" width="36" height="36" /><span class="brand-name"><b>AIupOPC</b><small>园区社区</small></span></span>
+        <span class="page-label">Token 超市</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap hero-inner">
+          <div>
+            <p class="eyebrow">模型调用 · 令牌与账单</p>
+            <h1>把模型，<br /><span>接进你的工作。</span></h1>
+            <p class="lead">使用 OpenAI 兼容接口调用模型，在控制台管理令牌、查看用量与账单。把模型接入项目，从一次调用开始。</p>
+            <div class="actions">
+              <a class="btn btn-primary" id="console" target="_top" href="/dashboard">进入控制台 <span aria-hidden="true">↗</span></a>
+              <a class="btn btn-outline" id="docs" target="_top" href="#">查看接入指南 <span aria-hidden="true">→</span></a>
+            </div>
+            <a class="portal-link" id="portal" target="_top" href="#">返回社区门户 ↗</a>
+          </div>
+          <div class="request-window">
+            <div class="request-head"><b>模型调用示例</b><span>POST /v1/chat/completions</span></div>
+            <div class="code" id="sample" aria-label="模型调用代码示例">调用示例将使用接口返回的模型标识。</div>
+            <p class="request-note">将示例中的令牌替换为你在控制台创建的 API Key。</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <section class="capabilities" aria-label="Token 超市提供的功能">
+          <div class="capability-grid">
+            <article class="capability"><div class="capability-label"><span>01</span><h2>统一接口</h2></div><p>使用 OpenAI 兼容格式，通过接口地址与令牌接入项目。</p></article>
+            <article class="capability"><div class="capability-label"><span>02</span><h2>用量与账单</h2></div><p>在控制台查看调用明细和资源用量，按平台规则计费。</p></article>
+            <article class="capability"><div class="capability-label"><span>03</span><h2>券补支持</h2></div><p>模型券的申领、抵扣与核销，按平台政策及账户实际状态办理。</p></article>
+            <article class="capability"><div class="capability-label"><span>04</span><h2>令牌管理</h2></div><p>按项目创建 API Key，设置额度、可用模型与有效期。</p></article>
+          </div>
+        </section>
+
+        <section class="section" aria-labelledby="models-title">
+          <div class="section-head"><div><h2 id="models-title">可用模型</h2><p>使用下方模型标识填写 model 参数，资源来自社区模型列表。</p></div><a class="more" id="models-more" target="_top" href="#">查看模型与价格说明 ↗</a></div>
+          <div class="models" id="models"><div class="model"><b>正在加载模型列表…</b></div></div>
+          <p class="model-note">可用范围、价格及具体调用条件，以模型说明与控制台显示为准。</p>
+        </section>
+
+        <section class="steps" aria-labelledby="steps-title">
+          <h2 id="steps-title">从创建令牌，到第一次调用</h2>
+          <p>在控制台完成配置，再回到你的项目。</p>
+          <ol class="step-list">
+            <li><h3>登录控制台</h3><p>使用平台账号进入 Token 控制台，查看当前账户与资源信息。</p></li>
+            <li><h3>创建 API Key</h3><p>在「令牌管理」创建令牌，按项目设置使用范围与额度。</p></li>
+            <li><h3>发起模型调用</h3><p>配置接口地址、令牌和模型标识，按接入指南发送请求。</p></li>
+          </ol>
+        </section>
+        <footer><span>© 2026 AIupOPC · 园区社区 · Token 超市</span><a id="portal-foot" target="_top" href="#">返回社区门户 ↗</a></footer>
+      </div>
+    </main>
+
+    <script>
+      // 本页由 Token 平台首页以 iframe 方式嵌入，链接一律在顶层窗口打开
+      var portal = window.location.origin;
+      var api = (function () {
+        try {
+          return document.referrer ? new URL(document.referrer).origin : '';
+        } catch (e) {
+          return '';
+        }
+      })();
+      // 拿不到来源页时按约定推算：Token 超市在同一主域名的 api 子域名下
+      var apiHost = api || portal.replace(/:\/\/[^.]+\./, '://api.');
+      document.getElementById('console').href = apiHost + '/dashboard';
+      document.getElementById('docs').href = portal + '/developer';
+      document.getElementById('portal').href = portal + '/';
+      document.getElementById('portal-foot').href = portal + '/';
+      document.getElementById('models-more').href = portal + '/models';
+
+      function esc(text) {
+        return String(text || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      var types = { '1': '文本', '2': '多模态', '3': '图像', '4': '视频', '5': '语音', '6': '向量' };
+
+      fetch(portal + '/prod-api/portal/open/model/list')
+        .then(function (res) {
+          return res.json();
+        })
+        .then(function (res) {
+          var list = (res && res.data) || [];
+          var first = list.length ? list[0].modelName : 'model-name';
+          document.getElementById('sample').innerHTML =
+            '<span class="k">curl</span> ' + esc(apiHost) + '/v1/chat/completions \\\n' +
+            '  -H <span class="s">"Authorization: Bearer sk-你的令牌"</span> \\\n' +
+            '  -H <span class="s">"Content-Type: application/json"</span> \\\n' +
+            '  -d <span class="s">\'{"model": "' + esc(first) + '",\n' +
+            '       "messages": [{"role": "user", "content": "你好"}]}\'</span>';
+          document.getElementById('models').innerHTML = list.length
+            ? list
+                .map(function (m) {
+                  return (
+                    '<div class="model"><span class="tag">' + esc(types[m.modelType] || '模型') + '</span>' +
+                    '<b>' + esc(m.modelName) + '</b><span>' + esc(m.vendor || '') + '</span></div>'
+                  );
+                })
+                .join('')
+            : '<div class="model"><b>模型持续上架中</b></div>';
+        })
+        .catch(function () {
+          document.getElementById('models').innerHTML = '<div class="model"><b>模型列表暂时无法加载</b></div>';
+        });
+    </script>
+  </body>
+</html>

@@ -79,8 +79,11 @@ const isPlatform = import.meta.env.VITE_APP_EDITION === 'platform';
 const copy = isPlatform
   ? {
       kicker: '平台运营管理',
-      desc: 'AI 办公产品与咨询线索、推广渠道和兑换码、模型 API 与企业采购都在这里处理；两版门户转来的咨询和兑换也汇总在这里。',
+      desc: '申请中心统一跟进四类申请，钱包与券补管券种、批量发券和券补报表；AI 办公产品与咨询线索、推广渠道和兑换码、模型 API 与企业采购也都在这里处理。',
       actions: [
+        { label: '申请中心', path: '/applyCenter' },
+        { label: '批量发券', path: '/wallet/voucherBatch' },
+        { label: '券补报表', path: '/wallet/voucherReport' },
         { label: '处理咨询线索', path: '/office/officeLead' },
         { label: '生成兑换码', path: '/office/redeemCode' },
         { label: 'AI 办公产品', path: '/office/officeProduct' },

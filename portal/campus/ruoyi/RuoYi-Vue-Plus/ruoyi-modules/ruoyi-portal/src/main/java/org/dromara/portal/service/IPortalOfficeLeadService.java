@@ -42,8 +42,9 @@ public interface IPortalOfficeLeadService {
      * @param source     来源版本（park / edu）
      * @param extUserId  来源版本里的用户ID
      * @param sourceHost 用户提交时访问的门户域名
+     * @param platformUserId 平台用户ID（统一认证关联了才有，「我的申请」按它查）
      */
-    Boolean submitExternal(String source, Long extUserId, String sourceHost, PortalOfficeLeadBo bo);
+    Boolean submitExternal(String source, Long extUserId, String sourceHost, Long platformUserId, PortalOfficeLeadBo bo);
 
     /**
      * 公共 AI 平台：其他版本门户用户的咨询记录

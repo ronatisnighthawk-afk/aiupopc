@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h1>作品审核</h1>
-        <p>用户发布到灵感广场的作品，审核通过后才会公开展示；驳回时作者会在「我的作品」里看到原因。</p>
+        <p>用户发布到作品展厅的作品，审核通过后才会公开：同步进作者所在门户的作品展厅（园区作品展厅 / 校园作品广场），同时出现在灵感广场；驳回时作者会在「我的作品」里看到原因。</p>
       </div>
     </div>
 
@@ -24,6 +24,7 @@
           <div class="meta">
             <span class="tag ai-tag">AI 生成</span>
             <span class="tag">{{ ({ edu: '校园版', ai: 'AI 平台' })[job.edition] || '园区/政府版' }}</span>
+            <span v-if="SHOWROOMS[job.publish_target]" class="tag">发布到{{ SHOWROOMS[job.publish_target] }}</span>
             <span class="tag">{{ job.mode_label }}</span>
             <span class="tag">{{ job.model_label }}</span>
             <span class="muted">{{ job.author }} · {{ timeAgo(job.created_at) }}</span>
@@ -35,6 +36,11 @@
             <button type="button" class="btn btn-sm btn-ghost btn-danger" :disabled="busy === job.id" @click="review(job, false)">驳回</button>
           </div>
           <div v-else-if="tab === 'approved'" class="actions">
+            <span v-if="job.showroom_status === 'synced'" class="sync ok">已同步进{{ SHOWROOMS[job.publish_target] || '作品展厅' }}</span>
+            <template v-else-if="job.showroom_status === 'failed'">
+              <span class="sync bad">同步进{{ SHOWROOMS[job.publish_target] || '作品展厅' }}失败</span>
+              <button type="button" class="btn btn-sm" :disabled="busy === job.id" @click="resync(job)">重新同步</button>
+            </template>
             <button type="button" class="btn btn-sm btn-ghost btn-danger" :disabled="busy === job.id" @click="review(job, false)">撤下</button>
           </div>
         </div>
@@ -46,7 +52,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { api } from '@/api';
-import { state, timeAgo, toast } from '@/store';
+import { SHOWROOMS, state, timeAgo, toast } from '@/store';
 
 const tabs = [
   { value: 'pending', label: '待审核' },
@@ -93,7 +99,20 @@ const review = async (job, approve) => {
     const res = await api.post(`/api/admin/jobs/${job.id}/review`, { approve, note });
     syncPending(res.pending);
     jobs.value = jobs.value.filter(j => j.id !== job.id);
-    toast(approve ? '已通过，作品已出现在灵感广场' : '已驳回', 'success');
+    toast(approve ? '已通过：作品已出现在灵感广场，并同步进作者所在门户的作品展厅' : '已驳回', 'success');
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    busy.value = '';
+  }
+};
+
+const resync = async job => {
+  busy.value = job.id;
+  try {
+    await api.post(`/api/admin/jobs/${job.id}/showroom-sync`);
+    toast('已重新同步', 'success');
+    await load();
   } catch (e) {
     toast(e.message, 'error');
   } finally {
@@ -153,6 +172,19 @@ onMounted(load);
 .ai-tag {
   color: var(--brand-2);
   background: var(--teal-soft);
+}
+
+.sync {
+  align-self: center;
+  font-size: 12px;
+}
+
+.sync.ok {
+  color: var(--brand-2);
+}
+
+.sync.bad {
+  color: var(--danger);
 }
 
 .prompt {

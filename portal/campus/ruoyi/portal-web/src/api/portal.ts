@@ -247,6 +247,11 @@ export interface WorkItem {
   authorVerified: boolean;
   createTime: string;
   updateTime?: string;
+  /** 来源：空为成员自己提交，aigc 为 AIGC 创作平台审核通过后同步（显示「AI 生成」标识） */
+  source?: string | null;
+  /** AIGC 作品的视频封面、视频地址 */
+  coverUrl?: string | null;
+  mediaUrl?: string | null;
   /** 以下只在「我的作品」里有值 */
   auditStatus?: string;
   auditRemark?: string | null;

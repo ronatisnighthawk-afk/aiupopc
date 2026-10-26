@@ -41,18 +41,25 @@ export async function loadMe() {
 const EDITIONS = {
   park: {
     brand: 'AIupOPC 社区', label: '园区版', login: '使用社区账号登录', back: '返回社区门户',
-    member: '社区成员', settled: '已入驻 OPC', wallet: '领模型券 / 充值', perk: '入驻 OPC 可用模型券抵扣'
+    member: '社区成员', settled: '已入驻 OPC', wallet: '领模型券 / 充值', perk: '入驻 OPC 可用模型券抵扣',
+    showroom: '园区作品展厅'
   },
   edu: {
     brand: 'AIupOPC 校园社区', label: '校园版', login: '使用社区账号登录', back: '返回社区门户',
-    member: '校园社区成员', settled: '已认证学生', wallet: '领取 AI 额度', perk: '完成学生认证可领取 AI 额度'
+    member: '校园社区成员', settled: '已认证学生', wallet: '领取 AI 额度', perk: '完成学生认证可领取 AI 额度',
+    showroom: '校园作品广场'
   },
   ai: {
     brand: 'AIupOPC AI 平台', label: 'AI 平台', login: '使用 AI 平台账号登录', back: '返回 AI 平台',
-    member: 'AI 平台用户', settled: 'AI 平台用户', wallet: '兑换码充值', perk: '用兑换码充值后按量扣费'
+    member: 'AI 平台用户', settled: 'AI 平台用户', wallet: '兑换码充值', perk: '用兑换码充值后按量扣费',
+    // AI 平台的用户发布时自己选园区作品展厅或校园作品广场
+    showroom: ''
   }
 };
 export const copy = computed(() => EDITIONS[state.edition] || EDITIONS.park);
+
+/** 作品展厅：作品默认私有，发布到所在门户的展厅（审核通过后公开，同时出现在灵感广场） */
+export const SHOWROOMS = { park: '园区作品展厅', edu: '校园作品广场' };
 
 export async function refreshBalance() {
   if (!state.user) return;

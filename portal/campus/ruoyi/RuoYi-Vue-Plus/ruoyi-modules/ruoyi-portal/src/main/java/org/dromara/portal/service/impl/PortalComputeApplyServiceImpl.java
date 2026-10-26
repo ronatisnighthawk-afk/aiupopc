@@ -15,21 +15,26 @@ import org.dromara.portal.domain.PortalCompute;
 import org.dromara.portal.domain.PortalComputeApply;
 import org.dromara.portal.domain.bo.PortalComputeApplyBo;
 import org.dromara.portal.domain.vo.PortalComputeApplyVo;
+import org.dromara.portal.domain.vo.PortalVoucherVo;
 import org.dromara.portal.mapper.PortalComputeApplyMapper;
 import org.dromara.portal.mapper.PortalComputeMapper;
 import org.dromara.portal.platform.PlatformClient;
 import org.dromara.portal.service.IPortalComputeApplyService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * 算力申请 服务层实现：算力目录和申请由公共 AI 平台统一管理，平台在本地处理，园区版、校园版门户提交的申请转给平台
+ * 算力申请 服务层实现：算力目录和申请由公共 AI 平台统一管理，平台在本地处理，园区版、校园版门户提交的申请转给平台。
+ * 平台运营审核通过时可以选择用申请人的算力券抵扣，交付仍走人工。
  */
 @RequiredArgsConstructor
 @Service
@@ -43,6 +48,8 @@ public class PortalComputeApplyServiceImpl implements IPortalComputeApplyService
     private final PortalComputeApplyMapper baseMapper;
     private final PortalComputeMapper computeMapper;
     private final PlatformClient platform;
+    private final PortalCentralAuthService centralAuth;
+    private final PortalWalletService walletService;
 
     @Override
     public PageResult<PortalComputeApplyVo> queryPageList(PortalComputeApplyBo bo, PageQuery pageQuery) {
@@ -67,7 +74,8 @@ public class PortalComputeApplyServiceImpl implements IPortalComputeApplyService
     }
 
     @Override
-    public Boolean audit(Long applyId, String status, String auditRemark) {
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean audit(Long applyId, String status, String auditRemark, BigDecimal voucherAmount) {
         if (!APPROVED.equals(status) && !REJECTED.equals(status)) {
             throw new ServiceException("审核结果只能是通过或驳回");
         }
@@ -78,13 +86,42 @@ public class PortalComputeApplyServiceImpl implements IPortalComputeApplyService
         if (!PENDING.equals(apply.getStatus())) {
             throw new ServiceException("该申请已处理，不能重复审核");
         }
+        boolean deduct = voucherAmount != null && voucherAmount.signum() > 0;
+        if (deduct && !APPROVED.equals(status)) {
+            throw new ServiceException("只有审核通过时才能用算力券抵扣");
+        }
         PortalComputeApply update = new PortalComputeApply();
         update.setApplyId(applyId);
         update.setStatus(status);
         update.setAuditRemark(auditRemark);
         update.setAuditBy(LoginHelper.getUserId());
         update.setAuditTime(LocalDateTime.now());
+        if (deduct) {
+            // 算力券抵扣（规则 3）：和审核结果在同一个事务里，券不够时整笔不审
+            Long owner = ownerPlatformUser(apply);
+            if (owner == null) {
+                throw new ServiceException("申请人没有关联 AI 平台账号，不能用算力券抵扣");
+            }
+            update.setVoucherAmount(walletService.deductCompute(owner, voucherAmount, "compute:" + applyId));
+        }
         return baseMapper.updateById(update) > 0;
+    }
+
+    @Override
+    public List<PortalVoucherVo> applicantVouchers(Long applyId) {
+        PortalComputeApply apply = baseMapper.selectById(applyId);
+        Long owner = apply == null ? null : ownerPlatformUser(apply);
+        return owner == null ? List.of() : walletService.availableCompute(owner);
+    }
+
+    /**
+     * 申请人的平台用户：平台自己的用户就是提交人；门户转来的看统一认证关联
+     */
+    private static Long ownerPlatformUser(PortalComputeApply apply) {
+        if (apply.getPlatformUserId() != null) {
+            return apply.getPlatformUserId();
+        }
+        return apply.getExtSource() == null && apply.getCreateBy() != null && apply.getCreateBy() > 0 ? apply.getCreateBy() : null;
     }
 
     @Override
@@ -94,21 +131,23 @@ public class PortalComputeApplyServiceImpl implements IPortalComputeApplyService
             Map<String, Object> query = new HashMap<>();
             query.put("extUserId", LoginHelper.getUserId());
             query.put("sourceHost", currentHost());
+            query.put("platformUserId", centralAuth.platformUserIdOf(LoginHelper.getUserId()));
             platform.post("/portal/internal/compute/apply", query, applyBody(bo), null);
             return true;
         }
-        return save(bo, null, LoginHelper.getUserId(), currentHost());
+        return save(bo, null, LoginHelper.getUserId(), currentHost(), LoginHelper.getUserId());
     }
 
     @Override
-    public Boolean submitExternal(String source, Long extUserId, String sourceHost, PortalComputeApplyBo bo) {
-        return save(bo, source, extUserId, StringUtils.substring(sourceHost, 0, 100));
+    public Boolean submitExternal(String source, Long extUserId, String sourceHost, Long platformUserId, PortalComputeApplyBo bo) {
+        return save(bo, source, extUserId, StringUtils.substring(sourceHost, 0, 100), platformUserId);
     }
 
     /**
-     * 写入申请。source 为空时 userId 是本平台的用户（审计字段自动记为提交人），否则是来源版本（park / edu）里的用户
+     * 写入申请。source 为空时 userId 是本平台的用户（审计字段自动记为提交人），否则是来源版本（park / edu）里的用户；
+     * platformUserId 是申请人的平台用户（门户的用户统一认证关联了才有）
      */
-    private boolean save(PortalComputeApplyBo bo, String source, Long userId, String sourceHost) {
+    private boolean save(PortalComputeApplyBo bo, String source, Long userId, String sourceHost, Long platformUserId) {
         PortalCompute compute = computeMapper.selectById(bo.getComputeId());
         if (compute == null || !"0".equals(compute.getStatus())) {
             throw new ServiceException("该算力资源不存在或已下架");
@@ -119,6 +158,8 @@ public class PortalComputeApplyServiceImpl implements IPortalComputeApplyService
         apply.setSourceHost(sourceHost);
         apply.setExtSource(source);
         apply.setExtUserId(source == null ? null : userId);
+        apply.setPlatformUserId(platformUserId);
+        apply.setVoucherAmount(null);
         apply.setStatus(PENDING);
         apply.setAuditRemark(null);
         apply.setAuditBy(null);

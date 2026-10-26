@@ -1,6 +1,7 @@
 -- AIupOPC 模型聚合平台（new-api，api.aiupopc.cn，冀ICP备2026006567号-2）品牌：AI 平台、园区版、校园版共用。
 -- 2026-10-26 起对用户开放：用 AIupOPC 账号一键登录（OIDC，AI 平台是登录方，配置由 deploy-platform.sh 写入）；
--- 注册和充值都在 AI 平台（兑换码或对公采购），钱包页的充值链接（TopUpLink）指向 AI 平台个人中心。
+-- 注册和充值都在 AI 平台（兑换码或对公采购），钱包页的充值链接（TopUpLink）指向 AI 平台「我的 → 钱包与券」；
+-- 控制台钱包页自带的兑换码输入由 community-ui 的样式隐藏（兑换码只在 AI 平台用，2026-10-26 起）。
 -- 首页内容（HomePageContent）是 community-ui 提供的 token-home.html，源文件在本目录，deploy-token.sh brand 时一起部署。
 -- 文案不放厂商标识、授权类表述和价格数字。new-api 每 60 秒重新加载一次配置，写入后约一分钟生效。
 insert into public.options (key, value) values
@@ -9,8 +10,8 @@ insert into public.options (key, value) values
   ('ServerAddress', $$https://api.aiupopc.cn$$),
   ('HomePageContent', $$https://park.aiupopc.cn/token-home.html$$),
   ('general_setting.docs_link', $$https://ai.aiupopc.cn/models$$),
-  ('TopUpLink', $$https://ai.aiupopc.cn/user?tab=dev$$),
-  ('Footer', $$<div style="text-align:center;font-size:13px;color:#8a94a6;line-height:2">© 2026 AIupOPC 模型聚合平台 · <a href="https://ai.aiupopc.cn" target="_blank" style="color:#2a6df4">AIupOPC AI 平台</a> · <a href="https://ai.aiupopc.cn/register" target="_blank" style="color:#2a6df4">注册账号</a> · <a href="https://ai.aiupopc.cn/user?tab=dev" target="_blank" style="color:#2a6df4">充值</a> · <a href="https://ai.aiupopc.cn/models" target="_blank" style="color:#2a6df4">接入指南</a> · <a href="https://beian.miit.gov.cn/" target="_blank" style="color:#8a94a6">冀ICP备2026006567号-2</a></div>$$),
+  ('TopUpLink', $$https://ai.aiupopc.cn/user?tab=wallet$$),
+  ('Footer', $$<div style="text-align:center;font-size:13px;color:#8a94a6;line-height:2">© 2026 AIupOPC 模型聚合平台 · <a href="https://ai.aiupopc.cn" target="_blank" style="color:#2a6df4">AIupOPC AI 平台</a> · <a href="https://ai.aiupopc.cn/register" target="_blank" style="color:#2a6df4">注册账号</a> · <a href="https://ai.aiupopc.cn/user?tab=wallet" target="_blank" style="color:#2a6df4">充值</a> · <a href="https://ai.aiupopc.cn/models" target="_blank" style="color:#2a6df4">接入指南</a> · <a href="https://beian.miit.gov.cn/" target="_blank" style="color:#8a94a6">冀ICP备2026006567号-2</a></div>$$),
   ('About', $$<div style="max-width:860px;margin:0 auto;line-height:1.9">
 <h2>关于 AIupOPC 模型聚合平台</h2>
 <p>AIupOPC 模型聚合平台是 AIupOPC AI 平台的统一模型调用服务，AI 平台、园区版和校园版共用。兼容 OpenAI 接口，一个令牌调用平台接入的国产主流大模型。</p>

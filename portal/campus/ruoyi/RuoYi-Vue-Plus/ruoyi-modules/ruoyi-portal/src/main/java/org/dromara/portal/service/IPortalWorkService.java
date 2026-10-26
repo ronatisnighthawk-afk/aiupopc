@@ -64,4 +64,28 @@ public interface IPortalWorkService {
      */
     Boolean deleteMine(Long workId, Long userId);
 
+    /**
+     * AIGC 创作平台审核通过的作品同步进作品展厅（来源 aigc，直接公开），或在作者撤回、平台撤下时下架。返回作品ID
+     *
+     * @param authorId 本门户里的作者（用户ID）
+     */
+    Long syncAigcWork(Long authorId, AigcWork work);
+
+    /**
+     * AIGC 作品
+     *
+     * @param jobId     AIGC 作品ID
+     * @param action    publish 公开 / withdraw 下架
+     * @param title     作品名称（AIGC 没有标题时用提示词开头）
+     * @param prompt    提示词（作品说明）
+     * @param modeLabel 创作方式（文生视频等）
+     * @param pageUrl   AIGC 作品页地址（「打开作品」）
+     * @param coverUrl  封面图地址
+     * @param mediaUrl  视频地址
+     * @param note      下架原因
+     */
+    record AigcWork(String jobId, String action, String title, String prompt, String modeLabel,
+                    String pageUrl, String coverUrl, String mediaUrl, String note) {
+    }
+
 }

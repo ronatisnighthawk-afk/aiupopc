@@ -37,6 +37,7 @@
         <router-link to="/developer" class="el-button">查看接入文档</router-link>
       </div>
 
+      <template v-if="showLogs">
       <h4>最近消耗</h4>
       <el-table :data="logs" size="small" empty-text="还没有消耗记录">
         <el-table-column prop="time" label="时间" width="170" />
@@ -51,6 +52,7 @@
         <span class="muted">第 {{ page }} 页</span>
         <el-button size="small" :disabled="logs.length < 10" @click="loadLogs(page + 1)">下一页</el-button>
       </div>
+      </template>
     </template>
     <el-empty v-else-if="!loading" :description="error || 'AI 账号暂未开通'" />
   </div>
@@ -61,6 +63,9 @@ import { ElMessage } from 'element-plus';
 import { onMounted, ref } from 'vue';
 import { getMyToken, getMyTokenKey, listMyTokenLogs, type MyToken, type TokenLog } from '@/api/portal';
 import { site } from '@/config/site';
+
+/** showLogs：显示最近消耗（公共 AI 平台把消耗放在「用量」标签里，这里不再重复） */
+const props = withDefaults(defineProps<{ showLogs?: boolean }>(), { showLogs: true });
 
 const loading = ref(true);
 const copying = ref(false);
@@ -107,7 +112,9 @@ onMounted(async () => {
   try {
     const res = await getMyToken();
     token.value = res.data;
-    await loadLogs(1);
+    if (props.showLogs) {
+      await loadLogs(1);
+    }
   } catch (e: any) {
     error.value = e?.message || '';
   } finally {

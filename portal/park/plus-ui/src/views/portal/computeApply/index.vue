@@ -70,6 +70,9 @@
             <dict-tag :options="portal_apply_status" :value="scope.row.status" />
           </template>
         </el-table-column>
+        <el-table-column label="券抵扣" align="center" width="90">
+          <template #default="scope">{{ scope.row.voucherAmount ? `${money(scope.row.voucherAmount)} 元` : '-' }}</template>
+        </el-table-column>
         <el-table-column label="来源站点" align="center" prop="sourceHost" min-width="130" :show-overflow-tooltip="true">
           <template #default="scope">{{ scope.row.sourceHost || '-' }}</template>
         </el-table-column>
@@ -140,6 +143,7 @@
         <el-descriptions-item label="审核人">{{ detail.auditByName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="审核时间" :span="2">{{ detail.auditTime || '-' }}</el-descriptions-item>
         <el-descriptions-item label="审核意见" :span="2">{{ detail.auditRemark || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="算力券抵扣" :span="2">{{ detail.voucherAmount ? `${detail.voucherAmount} 元` : '-' }}</el-descriptions-item>
       </el-descriptions>
     </el-dialog>
 
@@ -153,6 +157,22 @@
         </el-form-item>
         <el-form-item label="审核意见" prop="auditRemark">
           <el-input v-model="auditForm.auditRemark" type="textarea" :rows="3" maxlength="500" show-word-limit placeholder="会展示给申请人" />
+        </el-form-item>
+        <el-form-item v-if="auditForm.status === '1'" label="算力券">
+          <div v-loading="vouchersLoading" class="voucher-box">
+            <template v-if="vouchers.length">
+              <div v-for="v in vouchers" :key="v.voucherId" class="voucher-line">
+                {{ v.voucherName }}：剩余 {{ money(v.remainAmount) }} 元，{{ (v.expireTime || '').slice(0, 10) }} 到期
+              </div>
+              <div class="voucher-input">
+                抵扣
+                <el-input-number v-model="auditForm.voucherAmount" :min="0" :max="voucherTotal" :precision="2" :step="10" controls-position="right" />
+                元（最多 {{ money(voucherTotal) }} 元，按到期先后扣）
+              </div>
+              <div class="voucher-hint">抵扣和审核一起生效；开通交付仍按原流程人工处理。</div>
+            </template>
+            <span v-else class="voucher-hint">{{ vouchersLoading ? '正在查询…' : '申请人没有可用的算力券（或没有关联 AI 平台账号）' }}</span>
+          </div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -170,8 +190,10 @@ import {
   auditPortalComputeApply,
   delPortalComputeApply,
   getPortalComputeApply,
+  listComputeApplyVouchers,
   listPortalComputeApply
 } from '@/api/portal/computeApply';
+import type { VoucherVO } from '@/api/portal/wallet/types';
 import type {
   PortalComputeApplyAuditForm,
   PortalComputeApplyQuery,
@@ -209,7 +231,13 @@ const queryParams = ref<PortalComputeApplyQuery>({
 });
 
 const detail = ref<PortalComputeApplyVO>({} as PortalComputeApplyVO);
-const auditForm = ref<PortalComputeApplyAuditForm>({ applyId: undefined, status: '1', auditRemark: '' });
+const auditForm = ref<PortalComputeApplyAuditForm>({ applyId: undefined, status: '1', auditRemark: '', voucherAmount: 0 });
+/** 申请人可用的算力券（规则 3：审核通过时可以选择用券抵扣，交付仍走人工） */
+const vouchers = ref<VoucherVO[]>([]);
+const vouchersLoading = ref(false);
+const voucherTotal = computed(() => vouchers.value.reduce((sum, v) => sum + Number(v.remainAmount || 0), 0));
+const money = (value?: number | string | null) => Number(value || 0).toFixed(2);
+const route = useRoute();
 const auditRules = {
   status: [{ required: true, message: '请选择审核结果', trigger: 'change' }]
 };
@@ -249,10 +277,17 @@ const handleDetail = async (row: PortalComputeApplyVO) => {
   openDetailDialog();
 };
 
-/** 打开审核 */
-const handleAudit = (row: PortalComputeApplyVO) => {
-  auditForm.value = { applyId: row.applyId, status: '1', auditRemark: '' };
+/** 打开审核：同时查申请人可用的算力券 */
+const handleAudit = async (row: PortalComputeApplyVO) => {
+  auditForm.value = { applyId: row.applyId, status: '1', auditRemark: '', voucherAmount: 0 };
+  vouchers.value = [];
   openAuditDialog();
+  vouchersLoading.value = true;
+  try {
+    vouchers.value = (await listComputeApplyVouchers(row.applyId)).data || [];
+  } finally {
+    vouchersLoading.value = false;
+  }
 };
 
 /** 提交审核 */
@@ -261,9 +296,13 @@ const submitAudit = () => {
     if (!valid) {
       return;
     }
+    const deduct = auditForm.value.status === '1' ? Number(auditForm.value.voucherAmount || 0) : 0;
+    if (deduct > 0) {
+      await modal.confirm(`审核通过，并从申请人的算力券里抵扣 ${money(deduct)} 元？`);
+    }
     auditing.value = true;
     try {
-      await auditPortalComputeApply(auditForm.value);
+      await auditPortalComputeApply({ ...auditForm.value, voucherAmount: deduct });
       modal.msgSuccess('审核完成');
       closeAuditDialog();
       await getList();
@@ -282,8 +321,16 @@ const handleDelete = async (row?: Partial<PortalComputeApplyVO>) => {
   modal.msgSuccess('删除成功');
 };
 
-onMounted(() => {
+onMounted(async () => {
   getList();
+  // 从申请中心「去处理」过来：直接打开这一条（待审核的打开审核，其他打开详情）
+  const id = route.query.id as string | undefined;
+  if (id) {
+    const { data } = await getPortalComputeApply(id);
+    if (data) {
+      data.status === '0' ? handleAudit(data) : handleDetail(data);
+    }
+  }
 });
 </script>
 
@@ -291,4 +338,20 @@ onMounted(() => {
 @use '@/assets/styles/components/page-shell' as pageShell;
 
 @include pageShell.table-crud-page;
+
+.voucher-box {
+  width: 100%;
+  min-height: 32px;
+  line-height: 1.8;
+}
+
+.voucher-line,
+.voucher-hint {
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+
+.voucher-input {
+  margin: 6px 0;
+}
 </style>

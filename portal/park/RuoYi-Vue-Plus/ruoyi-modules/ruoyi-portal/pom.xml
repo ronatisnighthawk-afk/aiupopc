@@ -59,6 +59,12 @@
             <artifactId>ruoyi-common-web</artifactId>
         </dependency>
 
+        <!-- Excel 导出（券记录、券补报表） -->
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>ruoyi-common-excel</artifactId>
+        </dependency>
+
         <!-- 翻译模块 -->
         <dependency>
             <groupId>org.dromara</groupId>

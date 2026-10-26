@@ -11,6 +11,9 @@
             <el-tag v-else type="info" size="small" effect="light">未入驻</el-tag>
           </b>
           <span>{{ settleHint }}</span>
+          <a v-if="site.authCentralUrl" :href="`${site.authCentralUrl}/user?tab=wallet`" target="_blank" rel="noopener" class="wallet-link">
+            模型券、算力券到账后在 AI 平台「钱包与券」查看 ↗
+          </a>
         </div>
         <router-link :to="settle?.status === '1' ? '/market' : '/settle'">
           <el-button :type="settle?.status === '1' ? 'default' : 'primary'" plain>
@@ -191,10 +194,14 @@
             <div class="tab-more"><router-link to="/office">去 AI 办公 →</router-link></div>
           </el-tab-pane>
 
-          <el-tab-pane label="Token 与 API" name="dev">
+          <el-tab-pane :label="site.authCentralUrl ? '钱包与券' : 'Token 与 API'" name="dev">
             <template v-if="tab === 'dev'">
-              <RedeemCard class="redeem" @redeemed="tokenKey++" />
-              <TokenPanel :key="tokenKey" />
+              <!-- 统一认证：一个钱包，余额、券、兑换码、令牌和用量都在 AI 平台「我的」 -->
+              <WalletJump v-if="site.authCentralUrl" />
+              <template v-else>
+                <RedeemCard class="redeem" @redeemed="tokenKey++" />
+                <TokenPanel :key="tokenKey" />
+              </template>
             </template>
           </el-tab-pane>
         </el-tabs>
@@ -227,6 +234,7 @@ import { site } from '@/config/site';
 import PageHero from '@/components/PageHero.vue';
 import RedeemCard from '@/components/RedeemCard.vue';
 import TokenPanel from '@/components/TokenPanel.vue';
+import WalletJump from '@/components/WalletJump.vue';
 import {
   applyStatuses,
   cooperationStatuses,
@@ -373,6 +381,7 @@ const cancel = async (label: string, action: () => Promise<unknown>, reload: () 
 .verify-text { display: flex; flex-direction: column; gap: 8px; }
 .verify-text b { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 16px; }
 .verify-text > span { font-size: 14px; line-height: 1.7; color: var(--portal-text-2); }
+.wallet-link { font-size: 13px; color: var(--primary); }
 .workspace-links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
 .workspace-link { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex: 1; padding: 16px 20px; min-width: 180px; background: #fff; border: 1px solid var(--portal-border); border-radius: 8px; font-size: 14px; }
 .workspace-link > span { color: var(--primary); }

@@ -8,11 +8,11 @@
 #   tar -czf platform-src.tgz --exclude=node_modules --exclude=target --exclude=dist --exclude=dist-platform --exclude=.git \
 #     -C portal/park RuoYi-Vue-Plus plus-ui portal-web server.Dockerfile web.Dockerfile \
 #     -C ../../platform/ai compose.yaml platform.Dockerfile portal-nginx.conf admin-nginx.conf platform-init.sql \
-#       office-products-aliyun.sql model-descriptions.sql platform-capabilities.sql
+#       office-products-aliyun.sql model-descriptions.sql platform-capabilities.sql platform-wallet.sql
 # 传到服务器 /tmp/platform-src.tgz，本脚本和两个 e2e 测试放 /opt/aiupopc-platform/，然后：
 #   bash /opt/aiupopc-platform/deploy-platform.sh [要构建的服务...]
 #   不带参数构建全部（platform-server platform-admin platform-portal）；例如只改了前台：deploy-platform.sh platform-portal
-# 可重复执行：数据库只在数据卷为空时初始化；AI 办公结构补丁、模型简介每次都执行（幂等）。
+# 可重复执行：数据库只在数据卷为空时初始化；AI 办公结构补丁、钱包与券补（表结构、菜单、默认关闭的券种）、模型简介每次都执行（幂等）。
 # 阿里云短信是三个站点共用的公共服务：SMS_ACCESS_KEY_ID / SMS_ACCESS_KEY_SECRET / SMS_SIGNATURE / SMS_TEMPLATE_ID 填在本目录的
 # secrets.env 里，园区版、校园版的部署脚本也从这里读；没填时三个站点都走测试模式（验证码不发短信，直接返回给页面）。
 set -euo pipefail
@@ -125,16 +125,22 @@ PLATFORM_EDU_SECRET=${PLATFORM_EDU_SECRET}
 NEWAPI_POSTGRES_PASSWORD=${NEWAPI_POSTGRES_PASSWORD}
 NEWAPI_OIDC_CLIENT_SECRET=${NEWAPI_OIDC_CLIENT_SECRET}
 API_HOST=${API_HOST}
+AIGC_HOST=${AIGC_HOST}
 SMS_ACCESS_KEY_ID=${SMS_ACCESS_KEY_ID}
 SMS_ACCESS_KEY_SECRET=${SMS_ACCESS_KEY_SECRET}
 SMS_SIGNATURE=${SMS_SIGNATURE}
 SMS_TEMPLATE_ID=${SMS_TEMPLATE_ID}
 PORTAL_SMS_MOCK=${PORTAL_SMS_MOCK}
 EOF
+  # 申请中心里入驻申请、学生认证「去门户后台」的地址（两版门户的运营后台）
+  park_admin=$(grep '^ADMIN_HOST=' /opt/aiupopc/config.env 2>/dev/null | cut -d= -f2- || true)
+  edu_admin=$(grep '^ADMIN_HOST=' /opt/aiupopc-campus/config.env 2>/dev/null | cut -d= -f2- || true)
   cat > "$R/plus-ui/.env.production.local" <<EOF
 VITE_APP_TITLE = AIupOPC AI 平台运营后台
 VITE_APP_EDITION = platform
 VITE_APP_LOGO_TITLE = AI 平台运营
+VITE_APP_PARK_ADMIN_URL = 'https://${park_admin:-park-ops.aiupopc.cn}'
+VITE_APP_EDU_ADMIN_URL = 'https://${edu_admin:-edu-ops.aiupopc.cn}'
 VITE_APP_RSA_PUBLIC_KEY = '${API_REQUEST_PUBLIC_KEY}'
 VITE_APP_RSA_PRIVATE_KEY = '${API_RESPONSE_PRIVATE_KEY}'
 EOF
@@ -182,6 +188,9 @@ db < RuoYi-Vue-Plus/script/sql/portal-office.sql
 db < RuoYi-Vue-Plus/script/sql/portal-capabilities.sql
 # 运营后台显示三站共用的智能体广场、算力超市、算力申请（平台库首次初始化时隐藏过）
 db < platform-capabilities.sql
+# 钱包与券补（2A）：券、规则、批次、流水、记账水位、申请摘要、门户成员的表结构（三库一致），以及平台的菜单、字典与默认关闭的券种
+db < RuoYi-Vue-Plus/script/sql/portal-wallet.sql
+db < platform-wallet.sql
 log "  结构与菜单补丁已执行"
 
 log "[6] 启动"
@@ -208,6 +217,8 @@ options = [
     ("oidc.token_endpoint", "http://platform-server:8080/portal/oidc/token"),
     ("oidc.user_info_endpoint", "http://platform-server:8080/portal/oidc/userinfo"),
     ("oidc.enabled", "true"),
+    # 控制台钱包页的「需要兑换码？点此获取」指向 AI 平台「我的 → 钱包与券」（兑换码只在 AI 平台用，2026-10-26 起）
+    ("TopUpLink", "https://%s/user?tab=wallet" % portal),
 ]
 for key, value in options:
     req = urllib.request.Request("https://%s/api/option/" % api, method="PUT",
@@ -218,7 +229,7 @@ for key, value in options:
         body = json.loads(resp.read().decode())
     if not body.get("success"):
         raise SystemExit("    写入 %s 失败：%s" % (key, body.get("message")))
-print("    已写入 %d 项（显示名「AIupOPC 账号」，授权页 https://%s/oauth/authorize）" % (len(options), portal))
+print("    已写入 %d 项（显示名「AIupOPC 账号」，授权页 https://%s/oauth/authorize；充值链接指向钱包与券）" % (len(options), portal))
 PY
 # 后端启动时会从 Token 超市同步模型，同步完再补模型简介（只填空着的）
 for _ in $(seq 1 24); do

@@ -27,7 +27,7 @@
       <span v-if="job.status === 'succeeded'" class="ai-mark" title="本内容由人工智能生成">AI 生成</span>
       <span v-if="job.status === 'succeeded' && job.duration" class="dur">{{ Math.round(job.duration) }}s</span>
       <span v-if="!gallery && job.published" class="pub" :class="{ pending: job.review_status === 'pending' }">
-        {{ job.review_status === 'pending' ? '审核中' : '已发布' }}
+        {{ showroomName ? `${showroomName} · ` : '' }}{{ job.review_status === 'pending' ? '审核中' : '已公开' }}
       </span>
       <span v-else-if="!gallery && job.review_status === 'rejected'" class="pub rejected">未通过</span>
     </div>
@@ -53,7 +53,7 @@
           <button type="button" class="btn btn-sm btn-ghost" :class="{ starred: job.favorite }" @click="toggleFavorite">
             {{ job.favorite ? '★ 已收藏' : '☆ 收藏' }}
           </button>
-          <button type="button" class="btn btn-sm btn-ghost" @click="togglePublish">{{ job.published ? '取消发布' : '发布' }}</button>
+          <button type="button" class="btn btn-sm btn-ghost" @click="togglePublish">{{ job.published ? '取消发布' : '发布到作品展厅' }}</button>
           <router-link v-if="job.has_last_frame" :to="`/create?extend=${job.id}`" class="btn btn-sm btn-ghost" title="用这段视频的最后一帧作为首帧，接着生成下一段">
             续写
           </router-link>
@@ -62,6 +62,13 @@
         <router-link :to="`/create?from=${job.id}`" class="btn btn-sm btn-ghost">再次生成</router-link>
         <button type="button" class="btn btn-sm btn-ghost btn-danger" @click="remove">删除</button>
       </div>
+      <!-- AI 平台的用户：选发布到哪个门户的作品展厅 -->
+      <div v-if="choosing" class="pub-choose" role="group" aria-label="选择发布到哪个作品展厅">
+        <span>发布到：</span>
+        <button v-for="(name, key) in SHOWROOMS" :key="key" type="button" class="btn btn-sm" @click="publishTo(key)">{{ name }}</button>
+        <button type="button" class="btn btn-sm btn-ghost" @click="choosing = false">取消</button>
+        <p class="pub-hint">审核通过后公开，同时出现在灵感广场。需要先用同一个账号登录过对应的社区门户。</p>
+      </div>
     </div>
   </div>
 </template>
@@ -69,7 +76,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { api } from '@/api';
-import { copyText, timeAgo, toast } from '@/store';
+import { copyText, SHOWROOMS, state, timeAgo, toast } from '@/store';
 
 const props = defineProps({
   job: { type: Object, required: true },
@@ -77,6 +84,8 @@ const props = defineProps({
 });
 const emit = defineEmits(['open', 'changed', 'removed']);
 const videoRef = ref(null);
+const choosing = ref(false);
+const showroomName = computed(() => SHOWROOMS[props.job.publish_target] || '');
 
 const progressText = computed(() => (props.job.progress && props.job.progress !== '0%' ? ` ${props.job.progress}` : ''));
 
@@ -103,11 +112,31 @@ const toggleFavorite = async () => {
   emit('changed');
 };
 
+/** 作品默认私有。发布到所在门户的作品展厅：park-studio → 园区作品展厅，edu-studio → 校园作品广场，AI 平台的用户自己选 */
 const togglePublish = async () => {
+  if (props.job.published) {
+    try {
+      await api.post(`/api/jobs/${props.job.id}/publish`, { value: false });
+      toast(props.job.review_status === 'pending' ? '已撤回发布申请' : '已撤回发布，作品展厅里也会下架', 'success');
+      emit('changed');
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+    return;
+  }
+  if (state.edition === 'ai') {
+    choosing.value = true;
+    return;
+  }
+  await publishTo(state.edition);
+};
+
+const publishTo = async target => {
+  choosing.value = false;
   try {
-    const res = await api.post(`/api/jobs/${props.job.id}/publish`, { value: !props.job.published });
-    if (props.job.published) toast(props.job.review_status === 'pending' ? '已撤回发布申请' : '已从灵感广场撤下', 'success');
-    else toast(res.review_status === 'pending' ? '已提交审核，管理员通过后会出现在灵感广场' : '已发布到灵感广场', 'success');
+    const res = await api.post(`/api/jobs/${props.job.id}/publish`, { value: true, target });
+    const name = SHOWROOMS[res.publish_target] || '作品展厅';
+    toast(res.review_status === 'pending' ? `已提交审核，通过后会出现在${name}和灵感广场` : `已发布到${name}`, 'success');
     emit('changed');
   } catch (e) {
     toast(e.message, 'error');
@@ -236,6 +265,25 @@ const remove = async () => {
 .pub.rejected {
   color: var(--danger);
   background: #FCECEE;
+}
+
+.pub-choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: var(--bg-2);
+}
+
+.pub-hint {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+  color: var(--text-3);
+  line-height: 1.6;
 }
 
 .review-note {

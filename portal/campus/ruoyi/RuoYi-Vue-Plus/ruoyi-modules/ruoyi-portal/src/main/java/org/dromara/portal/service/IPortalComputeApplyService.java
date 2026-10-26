@@ -4,8 +4,11 @@ import org.dromara.common.core.domain.PageResult;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.portal.domain.bo.PortalComputeApplyBo;
 import org.dromara.portal.domain.vo.PortalComputeApplyVo;
+import org.dromara.portal.domain.vo.PortalVoucherVo;
 
+import java.math.BigDecimal;
 import java.util.Collection;
+import java.util.List;
 
 /**
  * 算力申请 服务层
@@ -28,11 +31,17 @@ public interface IPortalComputeApplyService {
     Boolean deleteByIds(Collection<Long> ids);
 
     /**
-     * 审核申请
+     * 审核申请；通过时可以选择用申请人的算力券抵扣（交付仍走人工）
      *
-     * @param status 1通过 2驳回
+     * @param status        1通过 2驳回
+     * @param voucherAmount 用算力券抵扣的金额（元），不抵扣为空或 0
      */
-    Boolean audit(Long applyId, String status, String auditRemark);
+    Boolean audit(Long applyId, String status, String auditRemark, BigDecimal voucherAmount);
+
+    /**
+     * 申请人现在可用的算力券（审核时选择抵扣）；申请人没有关联 AI 平台账号时为空
+     */
+    List<PortalVoucherVo> applicantVouchers(Long applyId);
 
     /**
      * 门户用户提交申请（园区版、校园版转给公共 AI 平台）
@@ -42,11 +51,12 @@ public interface IPortalComputeApplyService {
     /**
      * 平台收下其他版本门户转来的申请
      *
-     * @param source     来源版本（park / edu）
-     * @param extUserId  来源版本里的用户ID
-     * @param sourceHost 提交时访问的域名
+     * @param source         来源版本（park / edu）
+     * @param extUserId      来源版本里的用户ID
+     * @param sourceHost     提交时访问的域名
+     * @param platformUserId 平台用户ID（统一认证关联了才有，算力券和「我的申请」按它查）
      */
-    Boolean submitExternal(String source, Long extUserId, String sourceHost, PortalComputeApplyBo bo);
+    Boolean submitExternal(String source, Long extUserId, String sourceHost, Long platformUserId, PortalComputeApplyBo bo);
 
     /**
      * 门户用户查询自己的申请

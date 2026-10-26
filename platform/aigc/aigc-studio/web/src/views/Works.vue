@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h1>我的作品</h1>
-        <p>{{ loadError ? '作品记录暂未更新。' : loading && !jobs.length ? '正在加载作品记录。' : `共 ${counts.total || 0} 个作品。` }}查看进度、复用参数，也可以把满意的作品发布到灵感广场。</p>
+        <p>{{ loadError ? '作品记录暂未更新。' : loading && !jobs.length ? '正在加载作品记录。' : `共 ${counts.total || 0} 个作品。` }}查看进度、复用参数。作品默认只有自己能看到，满意的可以发布到作品展厅，审核通过后公开。</p>
       </div>
       <router-link to="/create" class="btn btn-primary">去创作</router-link>
     </div>

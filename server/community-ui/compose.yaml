@@ -1,0 +1,25 @@
+{
+  "services": {
+    "community-ui": {
+      "image": "nginx@sha256:df221db836e1754089190208cee7eeda94f233197056426eda74a43ab1abeac2",
+      "container_name": "aiupopc-community-ui",
+      "restart": "unless-stopped",
+      "volumes": [
+        "/opt/aiupopc-ui/releases/community-20261021-01a15483-v1/public:/ui:ro",
+        "/opt/aiupopc-ui/releases/community-20261021-01a15483-v1/nginx.conf:/etc/nginx/conf.d/default.conf:ro"
+      ],
+      "networks": {
+        "edge": {
+          "aliases": [
+            "aiupopc-community-ui"
+          ]
+        }
+      }
+    }
+  },
+  "networks": {
+    "edge": {
+      "external": true
+    }
+  }
+}

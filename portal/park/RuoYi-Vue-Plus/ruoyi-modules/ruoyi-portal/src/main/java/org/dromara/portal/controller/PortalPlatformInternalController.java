@@ -22,6 +22,7 @@ import org.dromara.portal.domain.vo.PortalOfficeLeadVo;
 import org.dromara.portal.domain.vo.PortalRedeemCodeVo;
 import org.dromara.portal.mapper.PortalNewapiAccountMapper;
 import org.dromara.portal.platform.PlatformClient;
+import org.dromara.portal.service.IPortalApplyCenterService;
 import org.dromara.portal.service.IPortalComputeApplyService;
 import org.dromara.portal.service.IPortalOfficeLeadService;
 import org.dromara.portal.service.IPortalRedeemService;
@@ -35,13 +36,15 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 /**
  * 公共 AI 平台的内部接口：园区版、校园版门户后端在服务器之间调用（不经过门户登录）。
  * <p>
- * AI 办公咨询线索、算力申请和兑换码统一由平台管理，两版门户的用户在各自门户提交，由门户后端带上该用户在本版本的 ID 转到这里
+ * AI 办公咨询线索、算力申请和兑换码统一由平台管理，两版门户的用户在各自门户提交，由门户后端带上该用户在本版本的 ID 转到这里；
+ * 入驻申请、学生认证的摘要也由门户推到这里（申请中心统一看，审核通过时自动发券）
  * （见 {@link PlatformClient}）。调用方用请求头 X-Platform-Client / X-Platform-Secret 认证，
  * 密钥配在 portal.platform.client-secrets（形如 park=密钥,edu=密钥）；前台和运营后台的 nginx 都不对外转发 /portal/internal/。
  */
@@ -59,6 +62,7 @@ public class PortalPlatformInternalController extends BaseController {
     private final PortalSsoTicketService ticketService;
     private final PortalNewapiAccountService accountService;
     private final PortalNewapiAccountMapper accountMapper;
+    private final IPortalApplyCenterService applyCenterService;
 
     public PortalPlatformInternalController(@Value("${portal.platform.client-secrets:}") String clientSecrets,
                                             IPortalOfficeLeadService leadService,
@@ -66,7 +70,8 @@ public class PortalPlatformInternalController extends BaseController {
                                             IPortalRedeemService redeemService,
                                             PortalSsoTicketService ticketService,
                                             PortalNewapiAccountService accountService,
-                                            PortalNewapiAccountMapper accountMapper) {
+                                            PortalNewapiAccountMapper accountMapper,
+                                            IPortalApplyCenterService applyCenterService) {
         this.clientSecrets = parseSecrets(clientSecrets);
         this.leadService = leadService;
         this.computeApplyService = computeApplyService;
@@ -74,6 +79,7 @@ public class PortalPlatformInternalController extends BaseController {
         this.ticketService = ticketService;
         this.accountService = accountService;
         this.accountMapper = accountMapper;
+        this.applyCenterService = applyCenterService;
     }
 
     /**
@@ -90,6 +96,8 @@ public class PortalPlatformInternalController extends BaseController {
         if (brief == null) {
             return R.fail("账号不存在或已停用");
         }
+        // 记下这个人进入过调用方门户（按版本批量发券用）
+        applyCenterService.touchMembers(source, List.<Map<String, Object>>of(Map.of("platformUserId", ticket.userId())));
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("platformUserId", String.valueOf(ticket.userId()));
         data.put("userName", brief.get("userName"));
@@ -119,10 +127,10 @@ public class PortalPlatformInternalController extends BaseController {
      * 收下其他版本门户转来的试用或采购咨询
      */
     @PostMapping("/office/lead")
-    public R<Void> submitLead(@NotNull Long extUserId, @Size(max = 100) String sourceHost,
+    public R<Void> submitLead(@NotNull Long extUserId, @Size(max = 100) String sourceHost, Long platformUserId,
                               @Validated(AddGroup.class) @RequestBody PortalOfficeLeadBo bo) {
         String source = caller();
-        return leadService.submitExternal(source, extUserId, sourceHost, bo) ? R.ok() : R.fail("提交失败");
+        return leadService.submitExternal(source, extUserId, sourceHost, platformUserId, bo) ? R.ok() : R.fail("提交失败");
     }
 
     /**
@@ -137,10 +145,10 @@ public class PortalPlatformInternalController extends BaseController {
      * 收下其他版本门户转来的算力申请
      */
     @PostMapping("/compute/apply")
-    public R<Void> submitComputeApply(@NotNull Long extUserId, @Size(max = 100) String sourceHost,
+    public R<Void> submitComputeApply(@NotNull Long extUserId, @Size(max = 100) String sourceHost, Long platformUserId,
                                       @Validated(AddGroup.class) @RequestBody PortalComputeApplyBo bo) {
         String source = caller();
-        return computeApplyService.submitExternal(source, extUserId, sourceHost, bo) ? R.ok() : R.fail("提交失败");
+        return computeApplyService.submitExternal(source, extUserId, sourceHost, platformUserId, bo) ? R.ok() : R.fail("提交失败");
     }
 
     /**
@@ -175,6 +183,28 @@ public class PortalPlatformInternalController extends BaseController {
     @GetMapping("/redeem/list")
     public R<PageResult<PortalRedeemCodeVo>> redeems(@NotNull Long extUserId, PageQuery pageQuery) {
         return R.ok(redeemService.queryExternalPage(caller(), extUserId, pageQuery));
+    }
+
+    /**
+     * 门户推来的入驻申请 / 学生认证摘要（提交、审核、撤回时推）：进申请中心；审核通过时按规则自动发券。
+     * 返回 note（发券说明）和 retry（发券失败，门户稍后重推）
+     */
+    @PostMapping("/apply/sync")
+    public R<Map<String, Object>> syncApply(@RequestBody IPortalApplyCenterService.SummaryBody body) {
+        String source = caller();
+        return R.ok(applyCenterService.syncSummary(source, body));
+    }
+
+    /**
+     * 门户启动时推一次本门户的统一认证关联（平台用户ID、门户用户ID），记下谁进入过这个门户（按版本批量发券用）
+     */
+    @PostMapping("/site/members")
+    public R<Integer> siteMembers(@RequestBody List<Map<String, Object>> members) {
+        String source = caller();
+        if (members != null && members.size() > 1000) {
+            return R.fail("一次最多 1000 条");
+        }
+        return R.ok(applyCenterService.touchMembers(source, members));
     }
 
     /**

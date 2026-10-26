@@ -15,6 +15,8 @@ const router = createRouter({
     { path: '/assets', name: 'assets', component: () => import('./views/Assets.vue'), meta: { title: '素材库', auth: true } },
     { path: '/usage', name: 'usage', component: () => import('./views/Usage.vue'), meta: { title: '消耗记录', auth: true } },
     { path: '/review', name: 'review', component: () => import('./views/Review.vue'), meta: { title: '作品审核', auth: true } },
+    // 公开作品页：审核通过的作品，门户作品展厅里的「打开作品」链到这里
+    { path: '/work/:id', name: 'work', component: () => import('./views/WorkView.vue'), meta: { title: '作品' } },
     { path: '/:pathMatch(.*)*', redirect: '/' }
   ]
 });

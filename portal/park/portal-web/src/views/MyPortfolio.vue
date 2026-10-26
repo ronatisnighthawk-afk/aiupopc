@@ -59,7 +59,7 @@
         <div v-loading="worksLoading">
           <div v-if="works.length" class="my-works">
             <div v-for="item in works" :key="item.workId" class="my-work">
-              <WorkCover :title="item.title" :work-type="item.workType" :track="item.track" class="my-work-cover" />
+              <WorkCover :title="item.title" :work-type="item.workType" :track="item.track" :cover="item.coverUrl" :ai="item.source === 'aigc'" class="my-work-cover" />
               <div class="my-work-body">
                 <div class="my-work-head">
                   <b>{{ item.title }}</b>
@@ -69,8 +69,12 @@
                 <p class="muted small">{{ labelOf(workTypes, item.workType) }} · {{ formatDate(item.createTime) }} 提交</p>
                 <div class="my-work-actions">
                   <router-link v-if="item.auditStatus === '1'" :to="`/works/${item.workId}`" class="inline-link">查看</router-link>
-                  <el-button v-if="item.auditStatus !== '3'" link type="primary" @click="openEdit(item)">编辑</el-button>
-                  <el-button link type="danger" @click="handleDelete(item)">删除</el-button>
+                  <!-- AIGC 同步来的作品在 AIGC 里管理：那边撤回发布，这里跟着下架 -->
+                  <span v-if="item.source === 'aigc'" class="muted small">来自 AIGC 创作平台，在 AIGC「我的作品」里管理</span>
+                  <template v-else>
+                    <el-button v-if="item.auditStatus !== '3'" link type="primary" @click="openEdit(item)">编辑</el-button>
+                    <el-button link type="danger" @click="handleDelete(item)">删除</el-button>
+                  </template>
                 </div>
               </div>
             </div>

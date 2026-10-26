@@ -1,6 +1,6 @@
 <template>
   <router-link :to="`/works/${work.workId}`" class="card card--lift work-card">
-    <WorkCover :title="work.title" :work-type="work.workType" :track="work.track" />
+    <WorkCover :title="work.title" :work-type="work.workType" :track="work.track" :cover="work.coverUrl" :ai="work.source === 'aigc'" />
     <div class="work-body">
       <div class="work-title-row"><h3>{{ work.title }}</h3><ContentSampleBadge :text="[work.title, work.tags].filter(Boolean).join(' ')" /></div>
       <p v-if="work.description" class="work-description">{{ work.description }}</p>
