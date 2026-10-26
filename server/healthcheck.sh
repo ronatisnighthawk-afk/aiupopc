@@ -14,8 +14,9 @@ url_ok() { # 名称 地址 期望的响应片段
 }
 url_ok ai-platform https://ai.aiupopc.cn/prod-api/portal/open/model/list '"code":200'
 url_ok token https://api.aiupopc.cn/api/status '"success":true'
-url_ok park https://park.aiupopc.cn/prod-api/portal/open/model/list '"code":200'
-url_ok edu https://edu.aiupopc.cn/prod-api/portal/open/model/list '"code":200'
+# 门户查首页接口：它由门户自己的后端返回（模型、算力、智能体目录 10-26 起由门户 nginx 转给平台，查不到门户后端）
+url_ok park https://park.aiupopc.cn/prod-api/portal/open/home '"code":200'
+url_ok edu https://edu.aiupopc.cn/prod-api/portal/open/home '"code":200'
 url_ok aigc https://ai-studio.aiupopc.cn/api/site '"edition"'
 url_ok home https://aiupopc.cn/ '<html'
 # 后台有门禁，401 说明网关和后台都在

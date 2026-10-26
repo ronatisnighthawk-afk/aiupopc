@@ -58,7 +58,8 @@ services:
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
-      JAVA_OPTS: -Xms256m -Xmx1024m
+      # 与公共 AI 平台一致：镜像入口写死了 ZGC，这里换成 SerialGC，小内存更省（10-26 起，原 -Xms256m -Xmx1024m 实占约 1.1G）
+      JAVA_OPTS: -XX:-UseZGC -XX:+UseSerialGC -Xms128m -Xmx640m -XX:MaxMetaspaceSize=256m -XX:+ExitOnOutOfMemoryError
       SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL: "jdbc:mysql://mysql:3306/ry-vue?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&autoReconnect=true&rewriteBatchedStatements=true&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true"
       SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME: root
       SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD: ${MYSQL_ROOT_PASSWORD}
