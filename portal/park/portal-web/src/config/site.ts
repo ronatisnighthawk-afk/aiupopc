@@ -106,9 +106,9 @@ export const site = {
   /** AIGC 创作平台 */
   studioUrl: env.VITE_APP_STUDIO_URL || '',
   /**
-   * AIupOPC 模型聚合平台（api 站点的用户控制台）：自己建 Key、看用量、在线体验、看余额。
+   * AIupOPC Token 超市（api 站点的用户控制台）：自己建 Key、看用量、在线体验、看余额。
    * 统一认证下走账号中心（公共 AI 平台）的一键进入页 /oauth/start（没登录先登录平台）；本门户账号模式（AUTH_MODE=local）
-   * 去模型聚合平台登录页。构建时可用 VITE_APP_TOKEN_CONSOLE_URL 覆盖
+   * 去 Token 超市登录页。构建时可用 VITE_APP_TOKEN_CONSOLE_URL 覆盖
    */
   tokenConsoleUrl:
     env.VITE_APP_TOKEN_CONSOLE_URL ||

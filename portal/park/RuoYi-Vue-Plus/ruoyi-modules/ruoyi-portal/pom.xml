@@ -77,7 +77,7 @@
             <artifactId>ruoyi-common-sms</artifactId>
         </dependency>
 
-        <!-- 公共 AI 平台直连 Token 超市（new-api）的 Postgres，写模型聚合平台一键登录的账号绑定（NewApiDbClient） -->
+        <!-- 公共 AI 平台直连 Token 超市（new-api）的 Postgres，写 Token 超市一键登录的账号绑定（NewApiDbClient） -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>

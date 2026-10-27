@@ -10,10 +10,10 @@ const env = import.meta.env;
 export const site = {
   ...portalSite,
   name: 'AIupOPC AI 平台',
-  nameLines: ['AIupOPC AI 平台', 'AI 办公 · 模型聚合 · 算力 · 智能体 · AIGC'],
-  slogan: 'AI 办公、模型聚合、算力、智能体、AIGC 创作与企业采购，一个账号全搞定',
+  nameLines: ['AIupOPC AI 平台', 'AI 办公 · Token 超市 · 算力 · 智能体 · AIGC'],
+  slogan: 'AI 办公、Token 超市、算力、智能体、AIGC 创作与企业采购，一个账号全搞定',
   description:
-    '精选主流 AI 办公智能体，提供选型咨询、试用开通与培训落地；模型聚合平台统一调用国产大模型；算力超市按需申请训练与推理算力；智能体广场开箱即用；AIGC 创作台做视频与图片。企业可对公采购。',
+    '精选主流 AI 办公智能体，提供选型咨询、试用开通与培训落地；Token 超市统一调用国产大模型；算力超市按需申请训练与推理算力；智能体广场开箱即用；AIGC 创作台做视频与图片。企业可对公采购。',
   /** 平台自己就是账号中心：登录注册在本站完成 */
   authCentralUrl: '',
   authClient: '',
@@ -27,14 +27,14 @@ export const site = {
   computeDesc:
     '训练、微调与推理部署所需的 GPU 与国产算力，明示卡数、显存、存储与最短租期。登录后在线提交申请，运营确认方案后开通，进度可在个人中心查看。',
   agentsDesc: '覆盖办公、营销、研发、财税、政务等场景的智能体，无需开发即可使用；更多智能体陆续上线。',
-  /** 平台自己就是登录方：一键进入模型聚合平台（OIDC，见 platform/oidc.ts） */
+  /** 平台自己就是登录方：一键进入 Token 超市（OIDC，见 platform/oidc.ts） */
   tokenConsoleUrl: '/oauth/start',
   /** 平台展示的都是真实产品和模型，不显示门户的演示环境提示 */
   demoNotice: '',
 
   auth: {
-    loginTitle: 'AI 办公、模型聚合、算力与智能体，一个账号全搞定',
-    loginPoints: ['AI 办公产品选型、试用与开通协助', '模型聚合平台：一个令牌调用国产主流大模型，按量计费', '算力申请、智能体与 AIGC 创作，同一个账号和余额'],
+    loginTitle: 'AI 办公、Token 超市、算力与智能体，一个账号全搞定',
+    loginPoints: ['AI 办公产品选型、试用与开通协助', 'Token 超市：一个令牌调用国产主流大模型，按量计费', '算力申请、智能体与 AIGC 创作，同一个账号和余额'],
     registerTitle: '用 AI 提升团队效率',
     registerPoints: ['申请 AI 办公产品试用，顾问协助开通与培训', '获取 API Key，调用平台接入的全部大模型']
   },

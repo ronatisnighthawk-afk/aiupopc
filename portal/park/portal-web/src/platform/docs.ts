@@ -1,7 +1,7 @@
 import { site } from '@/config/site';
 
 /**
- * 模型聚合平台的工具接入文档（AI 平台 /docs、/docs/:id）。
+ * Token 超市的工具接入文档（AI 平台 /docs、/docs/:id）。
  * 每个工具的配置都在 2026-10-27 用真实请求验证过对应的接口格式（OpenAI Chat、Claude Messages、OpenAI Responses，含流式与工具调用）；
  * 改模型推荐前先跑一遍同样的验证。文案不放厂商标识、授权类表述和价格数字。
  */
@@ -113,7 +113,7 @@ export const toolDocs: ToolDoc[] = [
           'model_provider = "aiupopc"',
           '',
           '[model_providers.aiupopc]',
-          'name = "AIupOPC 模型聚合平台"',
+          'name = "AIupOPC Token 超市"',
           `base_url = "${openaiBase}"`,
           'env_key = "AIUPOPC_API_KEY"',
           'wire_api = "responses"'
@@ -145,7 +145,7 @@ export const toolDocs: ToolDoc[] = [
             provider: {
               aiupopc: {
                 npm: '@ai-sdk/openai-compatible',
-                name: 'AIupOPC 模型聚合平台',
+                name: 'AIupOPC Token 超市',
                 options: { baseURL: openaiBase, apiKey: '{env:AIUPOPC_API_KEY}' },
                 models: {
                   'qwen3-coder-flash': { name: '通义千问 Coder Flash' },
@@ -161,7 +161,7 @@ export const toolDocs: ToolDoc[] = [
         )
       },
       { title: '设置令牌', text: '和 Codex 一样设置环境变量 AIUPOPC_API_KEY（也可以把 apiKey 直接写成令牌，但不要提交到代码仓库）。', code: 'export AIUPOPC_API_KEY="sk-你的令牌"' },
-      { title: '选模型', text: '启动 opencode 后输入 /models，选「AIupOPC 模型聚合平台」下的模型。桌面版在设置的「提供商」里能看到同一个提供商。', code: 'opencode' }
+      { title: '选模型', text: '启动 opencode 后输入 /models，选「AIupOPC Token 超市」下的模型。桌面版在设置的「提供商」里能看到同一个提供商。', code: 'opencode' }
     ]
   },
   {

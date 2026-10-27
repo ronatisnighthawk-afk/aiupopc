@@ -82,7 +82,7 @@ const menuOpen = ref(false);
 const navItems = [
   { path: '/', label: '首页' },
   { path: '/office', label: 'AI 办公' },
-  { path: '/models', label: '模型聚合' },
+  { path: '/models', label: 'Token 超市' },
   { path: '/compute', label: '算力超市' },
   { path: '/agents', label: '智能体' },
   // AIGC 创作台在单独的地址，经 /sso 单点登录进入（没配地址时不显示）

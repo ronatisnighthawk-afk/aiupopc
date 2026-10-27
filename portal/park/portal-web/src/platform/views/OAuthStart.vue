@@ -3,7 +3,7 @@
     <div class="sso-card">
       <img src="/brand-symbol.svg" :alt="site.name" />
       <span class="loader"></span>
-      <h2>正在进入 AIupOPC 模型聚合平台</h2>
+      <h2>正在进入 AIupOPC Token 超市</h2>
       <p>使用你的 {{ site.name }} 账号一键登录：自己建 Key、看用量、在线体验，余额与本站共用</p>
     </div>
   </div>
@@ -15,8 +15,8 @@ import { site } from '@/config/site';
 import { authorizeOidc, fetchTokenState, TOKEN_CLIENT_ID, tokenLoginUrl, tokenRedirectUri } from '../oidc';
 
 /**
- * 一键进入模型聚合平台（需已登录，路由会先送去登录）：向 new-api 要 state，平台签发授权码，直接跳到 new-api 的回调页完成登录。
- * 任何一步失败都退回模型聚合平台登录页，用户在那里点「用 AIupOPC 账号登录」也能进去。
+ * 一键进入 Token 超市（需已登录，路由会先送去登录）：向 new-api 要 state，平台签发授权码，直接跳到 new-api 的回调页完成登录。
+ * 任何一步失败都退回 Token 超市登录页，用户在那里点「用 AIupOPC 账号登录」也能进去。
  */
 onMounted(async () => {
   try {

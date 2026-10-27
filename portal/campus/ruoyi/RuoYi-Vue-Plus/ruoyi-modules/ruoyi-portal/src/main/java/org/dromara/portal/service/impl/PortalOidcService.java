@@ -14,7 +14,7 @@ import java.util.HexFormat;
 import java.util.List;
 
 /**
- * 公共 AI 平台作为 OIDC 登录服务方：给模型聚合平台（new-api）签发授权码和访问令牌。
+ * 公共 AI 平台作为 OIDC 登录服务方：给 Token 超市（new-api）签发授权码和访问令牌。
  * <p>
  * 只有一个客户端（portal.oidc.client-id，默认 token-market），密钥 portal.oidc.client-secret，
  * 回调地址白名单 portal.oidc.redirect-uris（逗号分隔）。密钥为空时不开启。

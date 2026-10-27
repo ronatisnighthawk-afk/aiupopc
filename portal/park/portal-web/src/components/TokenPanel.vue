@@ -32,7 +32,7 @@
         {{ site.tokenNote }}
       </p>
       <div class="acts">
-        <a :href="site.tokenConsoleUrl" target="_blank" rel="noopener" class="el-button el-button--primary">进入模型聚合平台 ↗</a>
+        <a :href="site.tokenConsoleUrl" target="_blank" rel="noopener" class="el-button el-button--primary">进入 Token 超市 ↗</a>
         <a v-if="site.studioUrl" :href="site.studioUrl" target="_blank" rel="noopener" class="el-button el-button--primary">打开 AIGC 创作平台 ↗</a>
         <router-link to="/developer" class="el-button">查看接入文档</router-link>
       </div>

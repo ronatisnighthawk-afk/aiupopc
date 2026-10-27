@@ -3,13 +3,13 @@
     <div class="sso-card">
       <img src="/brand-symbol.svg" :alt="site.name" />
       <template v-if="error">
-        <h2>无法登录模型聚合平台</h2>
+        <h2>无法登录 Token 超市</h2>
         <p>{{ error }}</p>
-        <a :href="tokenLoginUrl" class="el-button el-button--primary">回到模型聚合平台</a>
+        <a :href="tokenLoginUrl" class="el-button el-button--primary">回到 Token 超市</a>
       </template>
       <template v-else>
         <span class="loader"></span>
-        <h2>正在登录 AIupOPC 模型聚合平台</h2>
+        <h2>正在登录 AIupOPC Token 超市</h2>
         <p>使用你的 {{ site.name }} 账号登录，余额与本站共用</p>
       </template>
     </div>
@@ -23,7 +23,7 @@ import { site } from '@/config/site';
 import { authorizeOidc, tokenLoginUrl } from '../oidc';
 
 /**
- * OIDC 授权页：模型聚合平台登录页的「用 AIupOPC 账号登录」会把浏览器带到这里
+ * OIDC 授权页：Token 超市登录页的「用 AIupOPC 账号登录」会把浏览器带到这里
  * （?client_id&redirect_uri&response_type=code&scope&state）。没登录时路由先送去登录页，登录后回到这里。
  * 后端校验应用和回调地址白名单，所以这里不做任意跳转。
  */
@@ -37,7 +37,7 @@ onMounted(async () => {
     return;
   }
   if (!param('client_id') || !param('redirect_uri') || !param('state')) {
-    error.value = '登录链接不完整，请回到模型聚合平台重新点「用 AIupOPC 账号登录」';
+    error.value = '登录链接不完整，请回到 Token 超市重新点「用 AIupOPC 账号登录」';
     return;
   }
   try {

@@ -14,7 +14,7 @@
         <b>¥{{ money(token?.balance) }}</b>
       </div>
     </div>
-    <p class="u-hint">模型 API 调用和 AIGC 创作都记在这里，先扣券、后扣余额；更细的明细可以进模型聚合平台查看。</p>
+    <p class="u-hint">模型 API 调用和 AIGC 创作都记在这里，先扣券、后扣余额；更细的明细可以进 Token 超市查看。</p>
 
     <h4>消耗明细</h4>
     <el-table v-loading="logsLoading" :data="logs" size="small" empty-text="还没有消耗记录">
@@ -31,7 +31,7 @@
       <el-button size="small" :disabled="logs.length < 10" @click="loadLogs(page + 1)">下一页</el-button>
     </div>
     <div class="u-acts">
-      <a :href="site.tokenConsoleUrl" target="_blank" rel="noopener" class="el-button">进入模型聚合平台看用量 ↗</a>
+      <a :href="site.tokenConsoleUrl" target="_blank" rel="noopener" class="el-button">进入 Token 超市看用量 ↗</a>
     </div>
   </div>
 </template>

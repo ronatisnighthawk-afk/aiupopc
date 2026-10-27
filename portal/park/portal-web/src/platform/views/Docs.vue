@@ -54,7 +54,7 @@
 
     <template v-else>
       <PageHero
-        kicker="AIupOPC 模型聚合平台"
+        kicker="AIupOPC Token 超市"
         title="接入文档"
         desc="一个令牌调用平台接入的全部模型。下面是常用工具的接入方法，每一项配置都用真实请求验证过。"
       />
@@ -65,9 +65,9 @@
             <li class="card">
               <span class="step-no">1</span>
               <div>
-                <b>登录模型聚合平台</b>
+                <b>登录 Token 超市</b>
                 <p>用 AIupOPC 账号一键登录，没有账号先免费注册。</p>
-                <a :href="site.tokenConsoleUrl" class="el-button el-button--primary el-button--small">进入模型聚合平台 ↗</a>
+                <a :href="site.tokenConsoleUrl" class="el-button el-button--primary el-button--small">进入 Token 超市 ↗</a>
               </div>
             </li>
             <li class="card">
@@ -127,7 +127,7 @@
               <p class="muted">{{ item.note }}</p>
             </div>
           </div>
-          <p class="muted more-models">全部模型和计费方式见 <router-link to="/models">模型聚合</router-link>。</p>
+          <p class="muted more-models">全部模型和计费方式见 <router-link to="/models">Token 超市</router-link>。</p>
         </section>
       </div>
     </template>

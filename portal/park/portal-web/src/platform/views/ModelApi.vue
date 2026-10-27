@@ -2,7 +2,7 @@
   <div>
     <PageHero
       kicker="统一接口 · 按量计费 · 国产大模型"
-      title="AIupOPC 模型聚合平台"
+      title="AIupOPC Token 超市"
       desc="一个账号、一个令牌，调用平台接入的全部大模型。兼容 OpenAI 接口规范，替换接口地址和令牌即可使用；按实际用量计费，用量明细随时可查。"
     />
 
@@ -16,7 +16,7 @@
         <div class="endpoint-actions">
           <el-button @click="copy(site.apiBaseUrl)">复制地址</el-button>
           <el-button type="primary" @click="goKey">获取 API Key</el-button>
-          <a :href="site.tokenConsoleUrl" class="el-button el-button--primary is-plain">进入模型聚合平台 ↗</a>
+          <a :href="site.tokenConsoleUrl" class="el-button el-button--primary is-plain">进入 Token 超市 ↗</a>
         </div>
       </div>
 

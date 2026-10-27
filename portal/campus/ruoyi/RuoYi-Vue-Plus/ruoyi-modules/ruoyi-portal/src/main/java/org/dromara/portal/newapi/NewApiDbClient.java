@@ -16,7 +16,7 @@ import java.util.Objects;
 /**
  * 直连 Token 超市（new-api）的 Postgres，只做一件事：把平台用户绑定到他的 aip 账号上（users.oidc_id）。
  * <p>
- * 模型聚合平台的「用 AIupOPC 账号登录」走 new-api 自带的 OIDC 登录：new-api 按 users.oidc_id 找人，找不到且注册关闭时直接报错，
+ * Token 超市的「用 AIupOPC 账号登录」走 new-api 自带的 OIDC 登录：new-api 按 users.oidc_id 找人，找不到且注册关闭时直接报错，
  * 不会自己建号。new-api 没有写 oidc_id 的管理接口，所以由平台在签发授权码之前写进去：每个平台用户只绑定自己那个 aip 账号，
  * 已绑定的不覆盖，同一个 oidc_id 不会出现在两个在用的账号上。
  * <p>
@@ -60,7 +60,7 @@ public class NewApiDbClient {
      */
     public void bindOidc(long newapiUserId, String oidcId) {
         if (!enabled()) {
-            throw new ServiceException("模型聚合平台一键登录未开启，请联系平台运营");
+            throw new ServiceException("Token 超市一键登录未开启，请联系平台运营");
         }
         DriverManager.setLoginTimeout(TIMEOUT_SECONDS);
         try (Connection conn = DriverManager.getConnection(url, user, password)) {
@@ -71,8 +71,8 @@ public class NewApiDbClient {
                 ps.setLong(2, newapiUserId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
-                        log.error("平台用户 {} 已绑定在模型聚合平台账号 {} 上，不能再绑定账号 {}", oidcId, rs.getLong(1), newapiUserId);
-                        throw new ServiceException("你的模型聚合平台账号绑定有冲突，请联系平台运营");
+                        log.error("平台用户 {} 已绑定在 Token 超市账号 {} 上，不能再绑定账号 {}", oidcId, rs.getLong(1), newapiUserId);
+                        throw new ServiceException("你的 Token 超市账号绑定有冲突，请联系平台运营");
                     }
                 }
             }
@@ -85,7 +85,7 @@ public class NewApiDbClient {
                 updated = ps.executeUpdate();
             }
             if (updated > 0) {
-                log.info("已把平台用户 {} 绑定到模型聚合平台账号 {}", oidcId, newapiUserId);
+                log.info("已把平台用户 {} 绑定到 Token 超市账号 {}", oidcId, newapiUserId);
                 return;
             }
             try (PreparedStatement ps = conn.prepareStatement("select oidc_id from users where id = ? and deleted_at is null")) {
@@ -93,17 +93,17 @@ public class NewApiDbClient {
                 ps.setLong(1, newapiUserId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (!rs.next()) {
-                        throw new ServiceException("模型聚合平台账号不存在，请联系平台运营");
+                        throw new ServiceException("Token 超市账号不存在，请联系平台运营");
                     }
                     if (!oidcId.equals(rs.getString(1))) {
-                        log.error("模型聚合平台账号 {} 已绑定了别的平台用户（{}），拒绝绑定 {}", newapiUserId, rs.getString(1), oidcId);
-                        throw new ServiceException("你的模型聚合平台账号绑定有冲突，请联系平台运营");
+                        log.error("Token 超市账号 {} 已绑定了别的平台用户（{}），拒绝绑定 {}", newapiUserId, rs.getString(1), oidcId);
+                        throw new ServiceException("你的 Token 超市账号绑定有冲突，请联系平台运营");
                     }
                 }
             }
         } catch (SQLException e) {
-            log.error("连接模型聚合平台数据库失败：{}", e.getMessage());
-            throw new ServiceException("模型聚合平台暂时无法访问，请稍后再试");
+            log.error("连接 Token 超市数据库失败：{}", e.getMessage());
+            throw new ServiceException("Token 超市暂时无法访问，请稍后再试");
         }
     }
 

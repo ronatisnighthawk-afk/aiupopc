@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * 模型聚合平台（new-api）的「用 AIupOPC 账号登录」：公共 AI 平台作为 OIDC 登录服务方。
+ * Token 超市（new-api）的「用 AIupOPC 账号登录」：公共 AI 平台作为 OIDC 登录服务方。
  * <p>
  * 流程：new-api 前端拿到 state 后把浏览器带到平台前台 /oauth/authorize；平台用户登录后，前台调 {@code POST /portal/user/oidc/authorize}，
  * 平台确认 aip 账号存在并写好绑定，签发授权码，浏览器跳回 new-api 的 /oauth/oidc；new-api 后端在服务器内网调
@@ -63,13 +63,13 @@ public class PortalOidcController extends BaseController {
     private final PlatformClient platform;
 
     /**
-     * 登录用户同意授权：保证 aip 账号存在并已绑定，签发授权码，返回跳回模型聚合平台的地址
+     * 登录用户同意授权：保证 aip 账号存在并已绑定，签发授权码，返回跳回 Token 超市的地址
      */
     @RateLimiter(time = 60, count = 30, limitType = LimitType.IP, message = "操作太频繁，请稍后再试")
     @PostMapping("/portal/user/oidc/authorize")
     public R<Map<String, Object>> authorize(@Validated @RequestBody AuthorizeBody body) {
         if (platform.isRemote() || !oidc.enabled()) {
-            return R.fail("模型聚合平台一键登录未开启");
+            return R.fail("Token 超市一键登录未开启");
         }
         if (!oidc.validClient(body.clientId())) {
             return R.fail("未知的应用");
@@ -171,7 +171,7 @@ public class PortalOidcController extends BaseController {
     }
 
     /**
-     * 授权参数（来自模型聚合平台带过来的查询串）
+     * 授权参数（来自 Token 超市带过来的查询串）
      */
     public record AuthorizeBody(@NotBlank(message = "缺少应用标识") @Size(max = 64) String clientId,
                                 @NotBlank(message = "缺少回调地址") @Size(max = 300) String redirectUri,

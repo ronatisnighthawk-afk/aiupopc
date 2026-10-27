@@ -1,7 +1,7 @@
 <template>
   <div>
     <PageHero
-      kicker="大模型聚合平台"
+      kicker="Token 超市"
       title="模型 API"
       desc="平台提供 OpenAI 兼容接口：注册一个账号，在个人中心拿到自动开通的令牌，即可统一调用模型超市中的全部大模型，无需分别与各模型厂商签约接入。"
     />
@@ -16,7 +16,7 @@
         <div class="dev-endpoint-actions">
           <el-button @click="copy(site.apiBaseUrl)">复制地址</el-button>
           <el-button type="primary" @click="goKey">获取 API Key</el-button>
-          <a :href="site.tokenConsoleUrl" target="_blank" rel="noopener" class="el-button el-button--primary is-plain">进入模型聚合平台 ↗</a>
+          <a :href="site.tokenConsoleUrl" target="_blank" rel="noopener" class="el-button el-button--primary is-plain">进入 Token 超市 ↗</a>
         </div>
       </div>
 

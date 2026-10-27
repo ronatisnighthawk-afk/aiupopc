@@ -3,10 +3,10 @@
     <section class="hero">
       <div class="container hero-inner">
         <div class="hero-text">
-          <span class="hero-kicker">AI 办公 · 模型聚合 · 算力 · 智能体 · AIGC 创作</span>
+          <span class="hero-kicker">AI 办公 · Token 超市 · 算力 · 智能体 · AIGC 创作</span>
           <h1>让团队真正用上 AI</h1>
           <p class="hero-lead">
-            办公智能体帮你选型、试用、开通和培训；模型聚合平台一个令牌调用国产主流模型；算力超市按需申请 GPU 与国产算力；智能体开箱即用；AIGC 创作台做视频与图片。企业可对公采购。
+            办公智能体帮你选型、试用、开通和培训；Token 超市一个令牌调用国产主流模型；算力超市按需申请 GPU 与国产算力；智能体开箱即用；AIGC 创作台做视频与图片。企业可对公采购。
           </p>
           <div class="hero-actions">
             <el-button type="primary" size="large" @click="router.push('/office')">浏览 AI 办公</el-button>
@@ -103,7 +103,7 @@
       <div class="block-head">
         <div>
           <h2>行业解决方案</h2>
-          <p class="muted">面向园区与学校的 AI 社区平台，已集成 AI 办公、模型聚合、算力与智能体</p>
+          <p class="muted">面向园区与学校的 AI 社区平台，已集成 AI 办公、Token 超市、算力与智能体</p>
         </div>
       </div>
       <div class="grid grid-2">
@@ -163,8 +163,8 @@ const capabilities = computed(() => [
   },
   {
     to: '/models',
-    kicker: '模型聚合',
-    title: 'AIupOPC 模型聚合平台',
+    kicker: 'Token 超市',
+    title: 'AIupOPC Token 超市',
     desc: '一个令牌调用国产主流大模型，兼容 OpenAI 接口；自己建 Key、看用量、在线体验，余额与全站共用。',
     tags: vendors.value.slice(0, 3),
     more: '查看模型与接入方式'
@@ -233,7 +233,7 @@ const reasons = [
 
 const steps = [
   { title: '注册账号', desc: '手机号注册，一分钟完成' },
-  { title: '选择产品或模型', desc: '浏览 AI 办公产品、算力与智能体，或在模型聚合页挑选模型' },
+  { title: '选择产品或模型', desc: '浏览 AI 办公产品、算力与智能体，或在 Token 超市页挑选模型' },
   { title: '试用或获取令牌', desc: '申请办公产品试用；在个人中心获取 API 令牌' },
   { title: '落地使用', desc: '顾问协助开通与培训；替换接口地址即可调用模型' }
 ];
