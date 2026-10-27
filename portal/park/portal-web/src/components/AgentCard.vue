@@ -1,5 +1,5 @@
 <template>
-  <div class="card card--lift agent-card">
+  <div class="card agent-card" :class="agent.appUrl ? 'card--lift' : 'agent-card--soon'">
     <div class="agent-top">
       <img v-if="isImage(agent.icon)" :src="agent.icon" class="agent-icon" alt="" />
       <div v-else class="agent-icon agent-icon--emoji">{{ agent.icon || '🤖' }}</div>
@@ -16,9 +16,12 @@
     </div>
 
     <div class="agent-foot">
-      <span class="muted">{{ agent.viewCount || 0 }} 次体验</span>
-      <el-button v-if="agent.appUrl" type="primary" size="small" @click="emit('open', agent)">立即体验</el-button>
-      <el-button v-else size="small" disabled>即将上线</el-button>
+      <!-- 还没上线的不显示体验次数，免得和「即将上线」对不上 -->
+      <template v-if="agent.appUrl">
+        <span class="muted">{{ agent.viewCount || 0 }} 次体验</span>
+        <el-button type="primary" size="small" @click="emit('open', agent)">立即体验</el-button>
+      </template>
+      <span v-else class="soon-note">即将上线，敬请期待</span>
     </div>
   </div>
 </template>
@@ -96,6 +99,14 @@ const emit = defineEmits<{ (e: 'open', agent: AgentItem): void }>();
   flex-wrap: wrap;
   gap: 6px;
   min-height: 22px;
+}
+
+.agent-card--soon .agent-icon {
+  opacity: 0.7;
+}
+
+.soon-note {
+  color: var(--portal-text-3);
 }
 
 .agent-foot {

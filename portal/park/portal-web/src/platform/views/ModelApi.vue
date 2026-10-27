@@ -60,7 +60,7 @@
       <section class="block">
         <h2>常用工具接入</h2>
         <p class="muted block-desc">Cherry Studio、Claude Code、Codex、OpenCode、编辑器插件都能直接接，每一项都有逐步配置（已用真实请求验证）。</p>
-        <div class="grid grid-3">
+        <div class="grid grid-3 tool-grid">
           <router-link v-for="tool in toolDocs" :key="tool.id" :to="`/docs/${tool.id}`" class="card tool">
             <b>{{ tool.name }}</b>
             <p>{{ tool.summary }}</p>
@@ -74,7 +74,7 @@
         <div class="grid grid-2">
           <div class="card buy">
             <b>兑换码充值</b>
-            <p>购买或领取兑换码后，在个人中心「Token 与 API」输入兑换码，金额立即充进你的账号，按量扣费、不过期。新注册账号的余额为 0。</p>
+            <p>购买或领取兑换码后，在「我的 → 钱包与券」输入兑换码，金额立即充进你的账号，按量扣费、不过期。新注册账号的余额为 0。</p>
             <el-button type="primary" plain @click="goRedeem">去兑换</el-button>
           </div>
           <div class="card buy">
@@ -112,7 +112,7 @@ const router = useRouter();
 const steps = [
   { title: '注册账号', desc: '手机号注册并登录' },
   { title: '获取令牌', desc: '个人中心「Token 与 API」，首次进入自动开通' },
-  { title: '兑换码充值', desc: '输入兑换码，金额立即到账' },
+  { title: '兑换码充值', desc: '「我的 → 钱包与券」输入兑换码，立即到账' },
   { title: '发起调用', desc: '按 OpenAI 规范调用，替换接口地址与令牌' }
 ];
 
@@ -162,7 +162,7 @@ const currentSample = computed(() => samples.value.find(item => item.key === act
 
 const faqs = [
   { q: '怎么计费？', a: '按实际调用的 Token 用量计费，各模型单价见上方模型列表，部分模型按输入长度或时段分档计价，以账单为准。' },
-  { q: '怎么充值？', a: '在个人中心「Token 与 API」输入兑换码即可充值。兑换码可以通过企业对公采购获得，或在活动中领取；在线支付暂未开放。' },
+  { q: '怎么充值？', a: '在「我的 → 钱包与券」输入兑换码即可充值。兑换码可以通过企业对公采购获得，或在活动中领取；在线支付暂未开放。' },
   { q: '余额会过期吗？', a: '充进账号的余额不过期，按实际调用扣减。兑换码本身可能有兑换截止日期，请在截止前兑换。' },
   { q: '会保存我的请求内容吗？', a: '不保存请求和回复的正文，只记录调用时间、模型和用量用于计费；也不会用你的内容训练模型。' },
   { q: 'API Key 如何保管？', a: '令牌由使用者自行保管，请勿写入前端代码或公开仓库，不得转借、转售；如有泄露请在个人中心重新生成。' }
@@ -177,7 +177,7 @@ const goKey = () => {
 };
 
 const goRedeem = () => {
-  router.push(isLoggedIn() ? { path: '/user', query: { tab: 'dev' } } : { path: '/login', query: { redirect: '/user?tab=dev' } });
+  router.push(isLoggedIn() ? { path: '/user', query: { tab: 'wallet' } } : { path: '/login', query: { redirect: '/user?tab=wallet' } });
 };
 
 const toSamples = () => document.getElementById('samples')?.scrollIntoView({ behavior: 'smooth' });
@@ -408,6 +408,42 @@ const copy = async (text: string) => {
 
   .endpoint-url {
     font-size: 15px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* 四步在手机上一行一步，两列太挤 */
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .steps li {
+    padding: 12px 14px;
+  }
+
+  .tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tool {
+    padding: 14px;
+  }
+
+  .tool p {
+    font-size: 13px;
+  }
+
+  /* 文字链接加大点击区域 */
+  .endpoint-tip a,
+  .docs-more a {
+    display: inline-block;
+    padding: 8px 0;
+  }
+
+  .endpoint-actions {
+    width: 100%;
   }
 }
 </style>

@@ -13,14 +13,14 @@
 
     <div class="model-meta">
       <span v-if="model.vendor" class="tag">{{ model.vendor }}</span>
-      <span class="tag tag--type">{{ labelOf(modelTypes, model.modelType) || '模型' }}</span>
+      <span class="tag tag--type">{{ typeLabel }}</span>
       <span v-if="model.contextLength" class="tag tag--plain">{{ model.contextLength }}</span>
     </div>
 
     <p v-if="model.description" class="model-desc">{{ model.description }}</p>
 
     <div class="model-tags">
-      <span v-for="tag in splitTags(model.tags).slice(0, 3)" :key="tag" class="mini-tag">{{ tag }}</span>
+      <span v-for="tag in cardTags" :key="tag" class="mini-tag">{{ tag }}</span>
     </div>
 
     <div class="model-price">
@@ -44,6 +44,13 @@ const props = defineProps<{ model: ModelItem }>();
 const emit = defineEmits<{ (e: 'detail', model: ModelItem): void }>();
 /** 按输入长度或时段分档计价：卡片上显示的是最低档单价 */
 const tiered = computed(() => (props.model.priceNote || '').startsWith('阶梯计价'));
+const typeLabel = computed(() => labelOf(modelTypes, props.model.modelType) || '模型');
+/** 标签里和类型、厂商重复的不再显示一遍 */
+const cardTags = computed(() =>
+  splitTags(props.model.tags)
+    .filter(tag => tag !== typeLabel.value && tag !== props.model.vendor)
+    .slice(0, 3)
+);
 </script>
 
 <style scoped>
@@ -149,5 +156,33 @@ const tiered = computed(() => (props.model.priceNote || '').startsWith('阶梯�
 .model-price b {
   color: var(--c-primary);
   font-size: 15px;
+}
+
+/* 手机上收成紧凑的一行卡片：名称、标识、价格；简介和标签点开详情看 */
+@media (max-width: 640px) {
+  .model-card {
+    padding: 14px 16px;
+    gap: 8px;
+  }
+
+  .model-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .model-icon--text {
+    font-size: 15px;
+  }
+
+  .model-meta,
+  .model-desc,
+  .model-tags {
+    display: none;
+  }
+
+  .model-price {
+    padding-top: 0;
+    border-top: none;
+  }
 }
 </style>

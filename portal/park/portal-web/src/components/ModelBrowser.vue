@@ -30,7 +30,7 @@
       <div class="filter-row">
         <span class="filter-label">搜索</span>
         <el-input v-model="filters.keyword" placeholder="输入模型名称或关键字" clearable class="search-input" />
-        <span class="muted result-count">共 {{ filtered.length }} 个模型</span>
+        <span class="muted result-count">{{ loading ? '加载中…' : `共 ${filtered.length} 个模型` }}</span>
       </div>
     </div>
 
@@ -158,6 +158,12 @@ onMounted(async () => {
 .search-input {
   width: 320px;
   max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .list-area .grid {
+    gap: 10px;
+  }
 }
 
 .detail-meta {

@@ -106,7 +106,7 @@
 
         <section class="block">
           <h2>常用工具</h2>
-          <div class="grid grid-3">
+          <div class="grid grid-3 tool-grid">
             <router-link v-for="item in toolDocs" :key="item.id" :to="`/docs/${item.id}`" class="card tool">
               <span class="muted tool-kind">{{ item.kind }}</span>
               <b>{{ item.name }}</b>
@@ -423,6 +423,27 @@ const copy = async (text: string) => {
   .doc-step,
   .tips {
     padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* 六个工具在手机上排两列小卡 */
+  .tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tool-grid .tool {
+    padding: 14px;
+  }
+
+  .tool-grid .tool-kind,
+  .tool-grid .tool-more {
+    display: none;
+  }
+
+  .tool-grid .tool p {
+    font-size: 13px;
   }
 }
 </style>

@@ -24,7 +24,7 @@
         <div class="filter-row">
           <span class="filter-label">搜索</span>
           <el-input v-model="keyword" placeholder="输入智能体名称或关键字" clearable class="search-input" />
-          <span class="muted result-count">共 {{ filtered.length }} 个智能体</span>
+          <span class="muted result-count">{{ loading ? '加载中…' : `共 ${filtered.length} 个智能体` }}</span>
         </div>
       </div>
 

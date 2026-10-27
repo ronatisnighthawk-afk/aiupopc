@@ -26,8 +26,11 @@
           <span class="chip" :class="{ active: !domestic }" @click="domestic = ''">全部</span>
           <span class="chip" :class="{ active: domestic === 'Y' }" @click="domestic = 'Y'">国产算力</span>
           <span class="chip" :class="{ active: domestic === 'N' }" @click="domestic = 'N'">非国产</span>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">搜索</span>
           <el-input v-model="keyword" placeholder="搜索型号或名称" clearable class="search-input" />
-          <span class="muted result-count">共 {{ filtered.length }} 个规格</span>
+          <span class="muted result-count">{{ loading ? '加载中…' : `共 ${filtered.length} 个规格` }}</span>
         </div>
       </div>
 
@@ -104,9 +107,8 @@ onMounted(async () => {
 
 <style scoped>
 .search-input {
-  width: 240px;
+  width: 320px;
   max-width: 100%;
-  margin-left: 12px;
 }
 
 .process {
@@ -161,10 +163,6 @@ onMounted(async () => {
 @media (max-width: 860px) {
   .steps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .search-input {
-    margin-left: 0;
   }
 }
 </style>

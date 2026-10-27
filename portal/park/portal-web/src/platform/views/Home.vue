@@ -6,7 +6,7 @@
           <span class="hero-kicker">AI 办公 · Token 超市 · 算力 · 智能体 · AIGC 创作</span>
           <h1>让团队真正用上 AI</h1>
           <p class="hero-lead">
-            办公智能体帮你选型、试用、开通和培训；Token 超市一个令牌调用国产主流模型；算力超市按需申请 GPU 与国产算力；智能体开箱即用；AIGC 创作台做视频与图片。企业可对公采购。
+            办公智能体帮你选型、试用、开通和培训；<span class="nowrap">Token 超市</span>一个令牌调用国产主流模型；算力超市按需申请 GPU 与国产算力；场景智能体陆续上线；AIGC 创作台做视频与图片。企业可对公采购。
           </p>
           <div class="hero-actions">
             <el-button type="primary" size="large" @click="router.push('/office')">浏览 AI 办公</el-button>
@@ -33,6 +33,7 @@
         <span class="pillar-kicker">{{ item.kicker }}</span>
         <h2>{{ item.title }}</h2>
         <p>{{ item.desc }}</p>
+        <span class="pillar-short">{{ item.short }}</span>
         <div class="pillar-tags">
           <span v-for="tag in item.tags" :key="tag" class="mini-tag">{{ tag }}</span>
         </div>
@@ -48,16 +49,16 @@
         </div>
         <router-link to="/office" class="more-link">全部产品 →</router-link>
       </div>
-      <div class="grid grid-3">
+      <div class="grid grid-3 product-row">
         <OfficeCard v-for="item in products.slice(0, 3)" :key="item.productId" :product="item" @lead="openLead" />
       </div>
     </section>
 
-    <section v-if="pricedModels.length" class="container block">
+    <section v-if="hotModels.length" class="container block">
       <div class="block-head">
         <div>
-          <h2>模型与价格</h2>
-          <p class="muted">单位：元 / 百万 Tokens；分档计价的模型显示最低档价格</p>
+          <h2>热门模型</h2>
+          <p class="muted">一个令牌调用全部模型，计费方式见 Token 超市</p>
         </div>
         <router-link to="/models" class="more-link">全部模型 →</router-link>
       </div>
@@ -65,21 +66,22 @@
         <div class="model-row model-row--head">
           <span>模型</span>
           <span>厂商</span>
-          <span>输入</span>
-          <span>输出</span>
+          <span>适合</span>
         </div>
-        <div v-for="item in pricedModels" :key="item.modelId" class="model-row">
-          <span class="model-name">{{ item.displayName || item.modelName }}</span>
+        <router-link v-for="item in hotModels" :key="item.modelId" to="/models" class="model-row">
+          <span class="model-name">
+            <b>{{ item.displayName || item.modelName }}</b>
+            <code>{{ item.modelName }}</code>
+          </span>
           <span class="muted">{{ item.vendor || '-' }}</span>
-          <span>{{ formatPrice(item.inputPrice) }}</span>
-          <span>{{ item.outputPrice != null ? formatPrice(item.outputPrice) : '-' }}</span>
-        </div>
+          <span class="muted">{{ splitTags(item.tags).slice(0, 2).join('、') || labelOf(modelTypes, item.modelType) }}</span>
+        </router-link>
       </div>
     </section>
 
     <section class="container block">
       <h2 class="center-title">为什么选择我们</h2>
-      <div class="grid grid-4">
+      <div class="grid grid-4 reasons">
         <div v-for="item in reasons" :key="item.title" class="card reason">
           <XaIcon :name="item.icon" />
           <b>{{ item.title }}</b>
@@ -138,8 +140,8 @@ import OfficeLeadDialog from '@/components/OfficeLeadDialog.vue';
 import XaIcon from '@/components/XaIcon.vue';
 import { useOfficeLead } from '@/composables/useOfficeLead';
 import { site } from '@/config/site';
+import { labelOf, modelTypes, splitTags } from '@/constants/dicts';
 import { isLoggedIn } from '@/store/user';
-import { formatPrice } from '@/utils/format';
 
 const router = useRouter();
 const studioTags = ['Seedance 视频', '分镜成片', '灵感广场'];
@@ -151,7 +153,7 @@ const { leadVisible, leadTarget, leadType, openLead } = useOfficeLead();
 
 const vendors = computed(() => [...new Set(models.value.map(item => item.vendor).filter(Boolean))]);
 
-/** 平台的六项能力：AIGC 创作台没配地址时不显示 */
+/** 平台的六项能力：AIGC 创作台没配地址时不显示；short 是手机上两列小卡里的一句话 */
 const capabilities = computed(() => [
   {
     to: '/office',
@@ -159,7 +161,8 @@ const capabilities = computed(() => [
     title: '办公智能体选型与落地',
     desc: '写文档、做表格、整理资料、电商运营交给 AI。协助申请试用、开通企业版，并安排上手培训。',
     tags: products.value.slice(0, 3).map(item => item.name),
-    more: '查看全部产品'
+    more: '查看全部产品',
+    short: '选型、试用、开通与培训'
   },
   {
     to: '/models',
@@ -167,7 +170,8 @@ const capabilities = computed(() => [
     title: 'AIupOPC Token 超市',
     desc: '一个令牌调用国产主流大模型，兼容 OpenAI 接口；自己建 Key、看用量、在线体验，余额与全站共用。',
     tags: vendors.value.slice(0, 3),
-    more: '查看模型与接入方式'
+    more: '查看模型与接入方式',
+    short: '一个令牌调用国产大模型'
   },
   {
     to: '/compute',
@@ -175,15 +179,17 @@ const capabilities = computed(() => [
     title: '训练与推理算力',
     desc: 'GPU 与国产算力按规格上架，明示卡数、显存与最短租期；在线申请，运营确认方案后开通。',
     tags: computes.value.slice(0, 3).map(item => item.gpuModel).filter(Boolean),
-    more: '浏览算力规格'
+    more: '浏览算力规格',
+    short: 'GPU 与国产算力按需申请'
   },
   {
     to: '/agents',
     kicker: '智能体',
-    title: '开箱即用的场景智能体',
-    desc: '办公、营销、研发、财税等场景的智能体，无需开发即可使用，更多智能体陆续上线。',
+    title: '场景智能体',
+    desc: '办公、营销、研发、财税等场景的智能体陆续上线，上线后无需开发、点开即用。',
     tags: agents.value.slice(0, 3).map(item => item.name),
-    more: '进入智能体广场'
+    more: '进入智能体广场',
+    short: '场景智能体陆续上线'
   },
   ...(site.studioUrl
     ? [
@@ -193,7 +199,8 @@ const capabilities = computed(() => [
           title: '视频与图片创作台',
           desc: '文生视频、图生视频、首尾帧与分镜成片，同一个账号和余额；生成内容按规定带「AI 生成」标识。',
           tags: studioTags,
-          more: '进入创作台'
+          more: '进入创作台',
+          short: '视频与图片创作'
         }
       ]
     : []),
@@ -203,13 +210,14 @@ const capabilities = computed(() => [
     title: '对公采购与批量开通',
     desc: '团队批量开通 AI 办公、Token 对公采购、算力定制与渠道合作，提交需求后专人对接。',
     tags: ['对公采购', '批量开通', '渠道合作'],
-    more: '提交采购需求'
+    more: '提交采购需求',
+    short: '对公采购与批量开通'
   }
 ]);
-/** 首页只放有单价的文本与多模态模型，推荐的排前面 */
-const pricedModels = computed(() =>
+/** 首页只列文本与多模态模型、不写价格（价格在 Token 超市页），推荐的排前面；手机上只显示前 4 个 */
+const hotModels = computed(() =>
   models.value
-    .filter(item => item.inputPrice != null && ['1', '2'].includes(item.modelType))
+    .filter(item => ['1', '2'].includes(item.modelType))
     .sort((a, b) => Number(b.isRecommend === 'Y') - Number(a.isRecommend === 'Y'))
     .slice(0, 6)
 );
@@ -296,6 +304,10 @@ onMounted(async () => {
   font-size: 44px;
   line-height: 1.25;
   letter-spacing: -1px;
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 .hero-lead {
@@ -401,6 +413,10 @@ onMounted(async () => {
   min-height: 22px;
 }
 
+.pillar-short {
+  display: none;
+}
+
 .pillar-more {
   margin-top: auto;
   color: var(--primary);
@@ -431,6 +447,11 @@ onMounted(async () => {
   font-size: 14px;
 }
 
+.block-head .more-link {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .center-title {
   text-align: center;
   margin-bottom: 24px;
@@ -442,11 +463,17 @@ onMounted(async () => {
 
 .model-row {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
   gap: 12px;
   padding: 14px 20px;
   border-top: 1px solid var(--portal-border);
   font-size: 14px;
+  color: var(--portal-text);
+}
+
+a.model-row:hover {
+  background: var(--surface-subtle);
 }
 
 .model-row--head {
@@ -457,7 +484,16 @@ onMounted(async () => {
 }
 
 .model-name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.model-name code {
   font-family: var(--portal-mono);
+  font-size: 12px;
+  color: var(--portal-text-3);
   overflow-wrap: anywhere;
 }
 
@@ -551,9 +587,87 @@ onMounted(async () => {
     padding: 32px 0;
   }
 
-  .hero-inner,
-  .pillars {
+  .hero-inner {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 手机上代码示例横向滚动看不全，接入方式在 Token 超市页和接入文档里 */
+  .hero-panel {
+    display: none;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  .hero-stats span {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 六项能力在手机上收成两列小卡：只留名称和一句话 */
+  .pillars {
+    margin-top: 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .pillar {
+    padding: 16px;
+    gap: 6px;
+  }
+
+  .pillar-kicker {
+    color: var(--portal-text);
+    font-size: 16px;
+  }
+
+  .pillar h2,
+  .pillar p,
+  .pillar-tags,
+  .pillar-more {
+    display: none;
+  }
+
+  .pillar-short {
+    display: block;
+    color: var(--portal-text-2);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .block {
+    margin-top: 40px;
+  }
+
+  /* 精选产品在手机上横向滑动，不占整屏 */
+  .product-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+  }
+
+  .product-row > * {
+    flex: 0 0 85%;
+    scroll-snap-align: start;
+  }
+
+  .reasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .reason {
+    padding: 16px;
+  }
+
+  .reason p {
+    font-size: 13px;
   }
 
   .hero h1 {
@@ -574,9 +688,17 @@ onMounted(async () => {
   }
 
   .model-row {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr);
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     padding: 12px 14px;
     font-size: 13px;
+  }
+
+  .model-row > :nth-child(3) {
+    display: none;
+  }
+
+  .model-row:nth-child(n + 6) {
+    display: none;
   }
 
   .cta {

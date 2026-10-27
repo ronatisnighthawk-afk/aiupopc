@@ -332,13 +332,13 @@ public class PortalModelServiceImpl implements IPortalModelService {
                 model.setInputPrice(null);
                 model.setOutputPrice(null);
                 model.setPriceUnit(null);
-                model.setPriceNote("阶梯计价，以 Token 控制台定价页为准");
+                model.setPriceNote("阶梯计价，以 Token 超市价格页为准");
                 return;
             }
             model.setInputPrice(toCurrency(tier[0], rate));
             model.setOutputPrice(toCurrency(tier[1], rate));
             model.setPriceUnit(cny ? "元/百万tokens" : "美元/百万tokens");
-            model.setPriceNote("阶梯计价（按输入长度或时段），此为最低档价格，以 Token 控制台定价页为准");
+            model.setPriceNote("阶梯计价（按输入长度或时段），此为最低档价格，以 Token 超市价格页为准");
             return;
         }
 
