@@ -11,6 +11,8 @@ __pycache__/
 secrets.env
 ACCESS.txt
 data/
+# 上一条只为运行数据目录；运营后台源码里的字典数据接口也叫 data，要入库，否则从仓库打包构建会缺文件
+!**/plus-ui/src/api/system/dict/data/
 *.db
 *.log
 # 系统文件
