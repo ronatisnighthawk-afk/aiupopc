@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""手机号注册 / 验证码登录 / 找回密码 / 绑定手机号 端到端测试（在服务器上跑，不发真实短信：要求门户处于短信测试模式）。
+"""手机号注册 / 验证码登录（未注册即自动注册）/ 找回密码 / 绑定手机号 端到端测试（在服务器上跑，从不发真实短信）。
+测试模式（没配阿里云短信）走发送接口，验证码随响应返回；真实短信模式不给测试号码发短信，
+验证码直接写进 Redis（和发送接口写的位置、格式一样），再走后面的注册、登录、找回密码流程。
 
 用法：python3 /opt/aiupopc/phone-e2e.py ai|park|edu（统一认证开启后门户不再本地注册，测 ai；门户关掉统一认证时才测 park / edu）
-造两个测试手机号（13800000001 / 13800000002）走完整流程，结束时删除测试账号和相关缓存。
+造三个测试手机号（13800000001 / 13800000002 / 13800000003）走完整流程，结束时删除测试账号和相关缓存。
 请求体加密方式与门户前端一致：随机 AES 密钥经 RSA 公钥加密放在 encrypt-key 头里，正文为 AES/ECB/PKCS7 后的 base64。
 """
 import base64
@@ -27,7 +29,7 @@ elif EDITION == "park":
 else:
     BASE_DIR, COMPOSE_DIR, REDIS, MYSQL = "/opt/aiupopc-campus", "/opt/aiupopc-campus/ruoyi", "campus-redis", "campus-mysql"
 CLIENT_ID = "e5cd7e4891bf95d1d19206ce24a7b32e"
-PHONE_A, PHONE_B = "13800000001", "13800000002"
+PHONE_A, PHONE_B, PHONE_C = "13800000001", "13800000002", "13800000003"
 PASSWORD, NEW_PASSWORD = "Test@" + secrets.token_hex(4), "New@" + secrets.token_hex(4)
 
 
@@ -40,6 +42,8 @@ def env_value(path, key):
 
 
 HOST = env_value(BASE_DIR + "/config.env", "PORTAL_HOST")
+# 测试模式：没配阿里云短信，验证码随发送接口返回；真实短信模式下验证码不会出现在响应里
+MOCK = env_value(COMPOSE_DIR + "/.env", "PORTAL_SMS_MOCK") == "true"
 API = "https://%s/prod-api" % HOST
 PUBLIC_KEY = serialization.load_der_public_key(base64.b64decode(env_value(BASE_DIR + "/secrets.env", "API_REQUEST_PUBLIC_KEY")))
 
@@ -118,24 +122,39 @@ def send_code(phone):
     return res
 
 
+def get_code(phone):
+    """拿一个可用的短信验证码：测试模式走发送接口；真实短信模式不发短信，直接写进 Redis（5 分钟有效）"""
+    if MOCK:
+        return send_code(phone)["data"]["code"]
+    code = "%06d" % secrets.randbelow(1000000)
+    redis("SET global:captcha_codes:%s '\"%s\"' EX 300" % (phone, code))
+    return code
+
+
+PHONES = (PHONE_A, PHONE_B, PHONE_C, "13900000009")
+
+
 def cleanup():
-    sql("delete from sys_user where user_name in ('%s','%s') or phone_number in ('%s','%s')" % (PHONE_A, PHONE_B, PHONE_A, PHONE_B))
-    sql("delete from sys_logininfor where user_name in ('%s','%s')" % (PHONE_A, PHONE_B))
-    redis("DEL global:captcha_codes:%s global:captcha_codes:%s" % (PHONE_A, PHONE_B))
+    names = ",".join("'%s'" % p for p in PHONES)
+    sql("delete from sys_user where user_name in (%s) or phone_number in (%s)" % (names, names))
+    sql("delete from sys_login_info where user_name in (%s)" % names)
+    redis("DEL " + " ".join("global:captcha_codes:" + p for p in PHONES))
     clear_limits()
 
 
 print("== [%s] %s" % (EDITION, API))
 cleanup()
 try:
-    print("== 发验证码（测试模式应直接返回验证码）")
-    res = send_code(PHONE_A)
-    code = (res.get("data") or {}).get("code")
-    check("发送成功并返回验证码", res.get("code") == 200 and bool(code), res.get("msg"))
-    # 测试模式（没开通阿里云短信）：验证码随响应返回，已注册手机号的验证码登录、找回密码会被关掉
-    MOCK = bool((res.get("data") or {}).get("mock"))
-    res2 = send_code(PHONE_A)
-    check("1 分钟内再发被限流", res2.get("code") != 200 and "频繁" in (res2.get("msg") or ""), res2.get("msg"))
+    if MOCK:
+        print("== 发验证码（测试模式应直接返回验证码）")
+        res = send_code(PHONE_A)
+        code = (res.get("data") or {}).get("code")
+        check("发送成功并返回验证码", res.get("code") == 200 and bool(code), res.get("msg"))
+        res2 = send_code(PHONE_A)
+        check("1 分钟内再发被限流", res2.get("code") != 200 and "频繁" in (res2.get("msg") or ""), res2.get("msg"))
+    else:
+        print("== 真实短信模式：不给测试号码发短信，验证码直接写进缓存")
+        code = get_code(PHONE_A)
     bad = api("POST", "/auth/sms/send", {"phone": "12345", "code": "1", "uuid": "x"})
     check("手机号格式校验", bad.get("code") != 200, bad.get("msg"))
 
@@ -154,7 +173,7 @@ try:
         res = send_code(PHONE_A)
         check("测试模式下已注册手机号不发验证码", res.get("code") != 200 and "密码登录" in (res.get("msg") or ""), res.get("msg"))
     else:
-        code = send_code(PHONE_A)["data"]["code"]
+        code = get_code(PHONE_A)
         res = api("POST", "/auth/phone/register", {"phone": PHONE_A, "smsCode": code, "password": PASSWORD}, encrypt=True)
         check("重复注册被拒", res.get("code") != 200 and "已注册" in (res.get("msg") or ""), res.get("msg"))
 
@@ -163,11 +182,39 @@ try:
     res = api("POST", "/auth/login", {"phoneNumber": PHONE_A, "smsCode": "000000", "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
     check("验证码错误登录失败", res.get("code") != 200, res.get("msg"))
     if not MOCK:
-        code = send_code(PHONE_A)["data"]["code"]
+        code = get_code(PHONE_A)
         res = api("POST", "/auth/login", {"phoneNumber": PHONE_A, "smsCode": code, "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
         check("验证码登录成功", bool((res.get("data") or {}).get("access_token")), res.get("msg"))
+        again = api("POST", "/auth/login", {"phoneNumber": PHONE_A, "smsCode": code, "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
+        check("验证码用过即作废", again.get("code") != 200, again.get("msg"))
+
+    print("== 验证码登录即注册")
+    clear_limits()
     unreg = api("POST", "/auth/login", {"phoneNumber": "13900000009", "smsCode": "123456", "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
-    check("未注册手机号验证码登录失败", unreg.get("code") != 200, unreg.get("msg"))
+    check("未注册手机号没有有效验证码：登录失败", unreg.get("code") != 200, unreg.get("msg"))
+    check("也不会建号", sql("select count(*) from sys_user where phone_number='13900000009'") == "0")
+    code = get_code(PHONE_C)
+    res = api("POST", "/auth/login", {"phoneNumber": PHONE_C, "smsCode": "000000", "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
+    check("验证码错误：不建号", res.get("code") != 200 and sql("select count(*) from sys_user where phone_number='%s'" % PHONE_C) == "0", res.get("msg"))
+    res = api("POST", "/auth/login", {"phoneNumber": PHONE_C, "smsCode": code, "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
+    token_c = (res.get("data") or {}).get("access_token")
+    check("验证码正确：自动建号并登录", bool(token_c), res.get("msg"))
+    row = sql("select user_name, nick_name, phone_number, user_type from sys_user where phone_number='%s'" % PHONE_C)
+    check("账号名=手机号、昵称「用户」+尾号", row.split("\t")[:3] == [PHONE_C, "用户" + PHONE_C[-4:], PHONE_C], row)
+    # 登录日志是异步写的；SQL 里不放中文（sql() 用 json.dumps 转义，中文会被转成编码），取出来再比
+    logs = ""
+    for _ in range(5):
+        logs = sql("select msg from sys_login_info where user_name='%s'" % PHONE_C)
+        if "自动注册" in logs:
+            break
+        time.sleep(1)
+    check("记了一条自动注册日志", logs.count("自动注册") == 1, logs.replace("\n", " / ")[:80])
+    info = api("GET", "/system/user/getInfo", token=token_c)
+    check("新账号能正常取用户信息", ((info.get("data") or {}).get("user") or {}).get("userName") == PHONE_C, info.get("msg"))
+    code = get_code(PHONE_C)
+    res = api("POST", "/auth/login", {"phoneNumber": PHONE_C, "smsCode": code, "clientId": CLIENT_ID, "grantType": "sms"}, encrypt=True)
+    check("再次验证码登录：还是同一个账号、不重复建号", bool((res.get("data") or {}).get("access_token"))
+          and sql("select count(*) from sys_user where phone_number='%s'" % PHONE_C) == "1", res.get("msg"))
 
     print("== 手机号 + 密码登录")
     uuid, answer = captcha()
@@ -185,7 +232,7 @@ try:
         res = api("POST", "/auth/password/reset", {"phone": PHONE_A, "smsCode": "123456", "password": NEW_PASSWORD}, encrypt=True)
         check("测试模式下不能找回密码", res.get("code") != 200 and "密码登录" in (res.get("msg") or ""), res.get("msg"))
     else:
-        code = send_code(PHONE_A)["data"]["code"]
+        code = get_code(PHONE_A)
         res = api("POST", "/auth/password/reset", {"phone": PHONE_A, "smsCode": code, "password": NEW_PASSWORD}, encrypt=True)
         check("重置成功", res.get("code") == 200, res.get("msg"))
         old = api("GET", "/system/user/getInfo", token=token)
@@ -199,7 +246,7 @@ try:
         check("旧密码登录失败", res.get("code") != 200, res.get("msg"))
         password = NEW_PASSWORD
         clear_limits()
-        code = send_code("13900000009")["data"]["code"]
+        code = get_code("13900000009")
         res = api("POST", "/auth/password/reset", {"phone": "13900000009", "smsCode": code, "password": NEW_PASSWORD}, encrypt=True)
         check("未注册手机号不能重置", res.get("code") != 200 and "没有注册" in (res.get("msg") or ""), res.get("msg"))
 
@@ -207,7 +254,7 @@ try:
     clear_limits()
     nologin = api("POST", "/auth/phone/bind", {"phone": PHONE_B, "smsCode": "123456"})
     check("未登录不能绑定", nologin.get("code") == 401, nologin.get("msg"))
-    code = send_code(PHONE_B)["data"]["code"]
+    code = get_code(PHONE_B)
     res = api("POST", "/auth/phone/bind", {"phone": PHONE_B, "smsCode": code}, token=token)
     check("更换手机号成功", res.get("code") == 200, res.get("msg"))
     row = sql("select phone_number from sys_user where user_name='%s'" % PHONE_A)
@@ -218,7 +265,7 @@ try:
 finally:
     print("== 清理测试账号")
     cleanup()
-    left = sql("select count(*) from sys_user where user_name in ('%s','%s')" % (PHONE_A, PHONE_B))
+    left = sql("select count(*) from sys_user where user_name in (%s)" % ",".join("'%s'" % p for p in PHONES))
     print("  剩余测试账号：%s" % left)
 
 print("== 结果：%d / %d 通过" % (sum(results), len(results)))

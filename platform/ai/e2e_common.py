@@ -2,7 +2,8 @@
 以及统一认证下的测试账号：在 AI 平台注册登录，再用平台签发的一次性票据登录到门户。
 
 服务器上与各测试脚本放在一起（/opt/aiupopc-platform/），由 office-e2e.py、redeem-e2e.py、auth-e2e.py 引用。
-门户需处于短信测试模式（验证码直接返回）。请求体加密方式与门户前端一致。
+测试账号的短信验证码直接写进 Redis、不调发送接口：测试模式和真实短信模式都能跑，也不会给测试号码真发短信。
+请求体加密方式与门户前端一致。
 """
 import base64
 import json
@@ -99,12 +100,16 @@ class Site:
         uuid = res["data"]["uuid"]
         return uuid, self.redis("GET global:captcha_codes:" + uuid).strip().strip('"')
 
+    def sms_code(self, phone):
+        """给测试手机号备一个短信验证码（5 分钟有效）：不调发送接口，真实短信模式下那样会真发到这个号码"""
+        code = "%06d" % secrets.randbelow(1000000)
+        self.redis("SET global:captcha_codes:%s '\"%s\"' EX 300" % (phone, code))
+        return code
+
     def register_and_login(self, phone, password):
         """手机号注册并登录（只在账号中心或没开统一认证的站点可用），返回 (注册结果, 登录令牌)"""
         self.clear_limits()
-        res = self.api("POST", "/auth/sms/send", dict(zip(("uuid", "code"), self.captcha()), phone=phone))
-        code = (res.get("data") or {}).get("code")
-        reg = self.api("POST", "/auth/phone/register", {"phone": phone, "smsCode": code, "password": password}, encrypt=True)
+        reg = self.api("POST", "/auth/phone/register", {"phone": phone, "smsCode": self.sms_code(phone), "password": password}, encrypt=True)
         uuid, answer = self.captcha()
         res = self.api("POST", "/auth/login", {"username": phone, "password": password, "code": answer, "uuid": uuid,
                                                "clientId": CLIENT_ID, "grantType": "password"}, encrypt=True)
@@ -171,6 +176,6 @@ def cleanup_phone(phone, sites=("ai", "park", "edu")):
             if name != "ai":
                 site.sql("delete from portal_account_link where user_id = %s" % uid)
         site.sql("delete from sys_user where user_name = '%s' or phone_number = '%s'" % (phone, phone))
-        site.sql("delete from sys_logininfor where user_name = '%s'" % phone)
+        site.sql("delete from sys_login_info where user_name = '%s'" % phone)
         site.redis("DEL global:captcha_codes:%s" % phone)
         site.clear_limits()

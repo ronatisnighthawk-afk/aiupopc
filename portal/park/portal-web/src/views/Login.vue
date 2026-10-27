@@ -24,7 +24,7 @@
           </el-form-item>
           <SmsCodeInput v-model="smsForm.smsCode" :phone="smsForm.phone" />
           <el-button type="primary" class="auth-submit" :loading="submitting" @click="submitSms">登 录</el-button>
-          <p class="auth-hint">没有账号的手机号会提示先注册</p>
+          <p class="auth-hint">未注册的手机号验证后自动创建账号</p>
         </el-form>
 
         <el-form v-else ref="formRef" :model="form" :rules="rules" label-position="top" size="large" @keyup.enter="submit">
