@@ -4,7 +4,8 @@
 # 模型聚合平台（2026-10-26 起对用户开放）：首页、价格页公开；用户控制台（令牌、钱包、在线体验、用量日志等）不过门禁，
 # 只有管理页（渠道、用户、兑换码、系统设置、模型管理等，@community_token_admin_html）过门禁。本脚本负责在 api 站点块里
 # 定义这个匹配器，去掉当初把首页和价格页跳走的规则（/register、/sign-up 仍跳到 AI 平台注册），
-# 并给 AI 平台一键进入用的 POST /api/oauth/state 补上跨域头（只认 https://ai.aiupopc.cn），可重复执行。
+# 给 AI 平台一键进入用的 POST /api/oauth/state 补上跨域头（只认 https://ai.aiupopc.cn），
+# 并且（2026-10-28 起）页面直接由 new-api 提供、不再经过 community-ui 换肤层。可重复执行。
 # 用法：bash /opt/edge/caddy/ops-gate.sh            第一次运行生成运维账号口令，并给四个站点块加上门禁（已有的不重复加）
 #       bash /opt/edge/caddy/ops-gate.sh rotate     换一个新口令
 # 口令只存在服务器 /opt/edge/caddy/guards/ops-gate.txt（600），查看：cat /opt/edge/caddy/guards/ops-gate.txt
@@ -56,7 +57,8 @@ api_start = text.index("\napi.aiupopc.cn {\n")
 api_end = text.index("\n}\n", api_start)
 block = text[api_start:api_end]
 if "guards/ops-api.caddy" not in block:
-    anchor = "        handle @community_token_css {"
+    # 门禁要放在交给页面的 handle 之前；换肤层停用后，第一个 handle 是兜底转给 new-api 的那个
+    anchor = "        handle @community_token_css {" if "        handle @community_token_css {" in block else "        handle {\n"
     assert block.count(anchor) == 1, "api.aiupopc.cn 站点块的结构和预期不一样"
     block = block.replace(anchor, API + "\n" + anchor)
 ADMIN = """    # 模型聚合平台的管理页（new-api 前端里只给管理员的路由）：网关门禁只罩这些；用户页（keys、wallet、playground、usage-logs 等）不罩
@@ -105,6 +107,15 @@ for old in ("    @api_public_home {\n        method GET HEAD\n        path / /ab
             "        handle @api_public_pricing {\n            redir https://ai.aiupopc.cn/models 302\n        }\n"):
     block = block.replace(old, "")
 assert "@api_public_home" not in block and "@api_public_pricing" not in block, "api.aiupopc.cn 站点块里的跳转规则和预期不一样"
+# 2026-10-28 起用 new-api 原版界面：页面直接由 new-api 提供，不再经过 community-ui 换肤层（注入 community.css、HTML 白名单）。
+# 下面两个匹配器定义留着，要恢复换肤时把这两个 handle 加回 route 里 import ops-api.caddy 之后即可
+SKIN = ("        handle @community_token_css {\n            reverse_proxy aiupopc-community-ui:80\n        }\n",
+        "        handle @community_token_html {\n            reverse_proxy aiupopc-community-ui:80\n        }\n")
+for old in SKIN:
+    block = block.replace(old, "")
+SKIN_NOTE = "    # 换肤层（community-ui）已停用（2026-10-28 起用 new-api 原版界面），这两个匹配器留着备用，见 ops-gate.sh\n"
+if SKIN_NOTE not in block:
+    block = block.replace("    @community_token_css {\n", SKIN_NOTE + "    @community_token_css {\n", 1)
 text = text[:api_start] + block + text[api_end:]
 if text != open(path, encoding="utf-8").read():
     shutil.copy2(path, path + time.strftime(".bak-%Y%m%d%H%M%S"))

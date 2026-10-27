@@ -112,6 +112,7 @@ park-api.aiupopc.cn, edu-api.aiupopc.cn {
 }
 
 api.aiupopc.cn {
+    # 换肤层（community-ui）已停用（2026-10-28 起用 new-api 原版界面），这两个匹配器留着备用，见 ops-gate.sh
     @community_token_css {
         method GET HEAD
         path /aiupopc-ui/*
@@ -145,12 +146,6 @@ api.aiupopc.cn {
             Vary Origin
         }
         import /etc/caddy/guards/ops-api.caddy
-        handle @community_token_css {
-            reverse_proxy aiupopc-community-ui:80
-        }
-        handle @community_token_html {
-            reverse_proxy aiupopc-community-ui:80
-        }
         handle {
             # Includes /api/*, /v1/*, /mj/*, /pg/*, /static/*, /assets/*,
             # /dashboard/billing/*, all callbacks and all non-GET/HEAD methods.
