@@ -491,6 +491,8 @@ a.model-row:hover {
 }
 
 .model-name code {
+  padding: 0;
+  background: none;
   font-family: var(--portal-mono);
   font-size: 12px;
   color: var(--portal-text-3);
@@ -649,7 +651,11 @@ a.model-row:hover {
     gap: 12px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
-    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+
+  .product-row::-webkit-scrollbar {
+    display: none;
   }
 
   .product-row > * {
