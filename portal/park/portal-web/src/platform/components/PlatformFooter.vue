@@ -9,6 +9,7 @@
         <h4>产品</h4>
         <router-link to="/office">AI 办公</router-link>
         <router-link to="/models">模型聚合</router-link>
+        <router-link to="/docs">接入文档</router-link>
         <router-link to="/compute">算力超市</router-link>
         <router-link to="/agents">智能体</router-link>
         <router-link v-if="site.studioUrl" to="/sso?target=studio">AIGC 创作</router-link>

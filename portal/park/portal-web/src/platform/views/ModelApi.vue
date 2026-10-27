@@ -59,13 +59,14 @@
 
       <section class="block">
         <h2>常用工具接入</h2>
-        <p class="muted block-desc">以下工具都支持 OpenAI 兼容接口：类型选「OpenAI 兼容」，填入接口地址和令牌，模型名填上方卡片里的模型标识。</p>
+        <p class="muted block-desc">Cherry Studio、Claude Code、Codex、OpenCode、编辑器插件都能直接接，每一项都有逐步配置（已用真实请求验证）。</p>
         <div class="grid grid-3">
-          <div v-for="tool in tools" :key="tool.name" class="card tool">
+          <router-link v-for="tool in toolDocs" :key="tool.id" :to="`/docs/${tool.id}`" class="card tool">
             <b>{{ tool.name }}</b>
-            <p>{{ tool.desc }}</p>
-          </div>
+            <p>{{ tool.summary }}</p>
+          </router-link>
         </div>
+        <p class="muted block-desc docs-more"><router-link to="/docs">全部接入文档与模型推荐 →</router-link></p>
       </section>
 
       <section id="topup" class="block">
@@ -104,6 +105,7 @@ import ModelBrowser from '@/components/ModelBrowser.vue';
 import PageHero from '@/components/PageHero.vue';
 import { site } from '@/config/site';
 import { isLoggedIn } from '@/store/user';
+import { toolDocs } from '../docs';
 
 const router = useRouter();
 
@@ -157,15 +159,6 @@ const samples = computed(() => [
 
 const activeKey = ref('curl');
 const currentSample = computed(() => samples.value.find(item => item.key === activeKey.value)?.code || '');
-
-const tools = [
-  { name: 'Cherry Studio', desc: '桌面对话客户端：设置 → 模型服务 → 添加 OpenAI 兼容服务。' },
-  { name: 'OpenCode', desc: '开源编程助手：在配置里新增 OpenAI 兼容的提供商。' },
-  { name: 'Dify', desc: '应用编排平台：模型供应商选「OpenAI-API-compatible」。' },
-  { name: 'LangChain', desc: '使用 ChatOpenAI，设置 base_url 与 api_key。' },
-  { name: 'OpenAI 官方 SDK', desc: 'Python / Node.js 等官方 SDK，修改 base_url 即可。' },
-  { name: '自研应用', desc: '直接按 OpenAI Chat Completions 接口发 HTTP 请求。' }
-];
 
 const faqs = [
   { q: '怎么计费？', a: '按实际调用的 Token 用量计费，各模型单价见上方模型列表，部分模型按输入长度或时段分档计价，以账单为准。' },
@@ -371,6 +364,19 @@ const copy = async (text: string) => {
 .tool,
 .buy {
   padding: 20px;
+}
+
+.tool {
+  display: block;
+  color: var(--portal-text);
+}
+
+.docs-more {
+  margin-top: 14px;
+}
+
+.docs-more a {
+  color: var(--primary);
 }
 
 .tool p,

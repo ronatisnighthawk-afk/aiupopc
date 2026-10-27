@@ -9,7 +9,7 @@ insert into public.options (key, value) values
   ('Logo', $$https://aiupopc.cn/favicon.svg$$),
   ('ServerAddress', $$https://api.aiupopc.cn$$),
   ('HomePageContent', $$https://park.aiupopc.cn/token-home.html$$),
-  ('general_setting.docs_link', $$https://ai.aiupopc.cn/models$$),
+  ('general_setting.docs_link', $$https://ai.aiupopc.cn/docs$$),
   ('TopUpLink', $$https://ai.aiupopc.cn/user?tab=wallet$$),
   -- 用户可选分组只留 default（2026-10-27）：new-api 自带的 vip 组没有任何渠道，选到它模型列表就是空的
   ('UserUsableGroups', $${"default":"默认分组"}$$),

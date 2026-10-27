@@ -13,6 +13,9 @@ const router = createRouter({
     { path: '/office/:id', name: 'office-detail', component: () => import('@/views/OfficeDetail.vue'), meta: { title: 'AI 办公' } },
     { path: '/models', name: 'models', component: () => import('./views/ModelApi.vue'), meta: { title: '模型聚合' } },
     // 算力超市、智能体广场：目录三站共用，在 ai-ops 维护
+    // 模型聚合平台的工具接入文档（Cherry Studio、Claude Code、Codex 等），内容在 docs.ts
+    { path: '/docs', name: 'docs', component: () => import('./views/Docs.vue'), meta: { title: '接入文档' } },
+    { path: '/docs/:id', name: 'doc', component: () => import('./views/Docs.vue'), meta: { title: '接入文档' } },
     { path: '/compute', name: 'compute', component: () => import('@/views/Compute.vue'), meta: { title: '算力超市' } },
     { path: '/agents', name: 'agents', component: () => import('@/views/Agents.vue'), meta: { title: '智能体' } },
     { path: '/agents/:id', name: 'agent-run', component: () => import('@/views/AgentRun.vue'), meta: { title: '智能体' } },

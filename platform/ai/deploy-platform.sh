@@ -8,7 +8,7 @@
 #   tar -czf platform-src.tgz --exclude=node_modules --exclude=target --exclude=dist --exclude=dist-platform --exclude=.git \
 #     -C portal/park RuoYi-Vue-Plus plus-ui portal-web server.Dockerfile web.Dockerfile \
 #     -C ../../platform/ai compose.yaml platform.Dockerfile portal-nginx.conf admin-nginx.conf platform-init.sql \
-#       office-products-aliyun.sql model-descriptions.sql platform-capabilities.sql platform-wallet.sql
+#       office-products-aliyun.sql model-descriptions.sql platform-capabilities.sql sync-model-meta.py platform-wallet.sql
 # 传到服务器 /tmp/platform-src.tgz，本脚本和两个 e2e 测试放 /opt/aiupopc-platform/，然后：
 #   bash /opt/aiupopc-platform/deploy-platform.sh [要构建的服务...]
 #   不带参数构建全部（platform-server platform-admin platform-portal）；例如只改了前台：deploy-platform.sh platform-portal
@@ -238,6 +238,8 @@ for _ in $(seq 1 24); do
 done
 db < model-descriptions.sql
 log "  模型 $(echo "select count(*) from portal_model where status = '0'" | db) 个上架，简介已补齐"
+# 同一份简介同步到模型聚合平台的模型广场（只补空着的，不覆盖在 new-api 后台改过的）
+python3 "$R/sync-model-meta.py" || log "  模型聚合平台的模型简介同步失败（不影响平台），可稍后手动执行 python3 $R/sync-model-meta.py"
 
 log "[7] 网关（只改平台的两个站点块，原地写回：Caddyfile 是单文件挂载，换文件会让容器看不到新内容）"
 changed=$(python3 - "$G/Caddyfile" "$PORTAL_HOST" "$ADMIN_HOST" <<'PY'
