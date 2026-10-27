@@ -11,6 +11,8 @@ insert into public.options (key, value) values
   ('HomePageContent', $$https://park.aiupopc.cn/token-home.html$$),
   ('general_setting.docs_link', $$https://ai.aiupopc.cn/models$$),
   ('TopUpLink', $$https://ai.aiupopc.cn/user?tab=wallet$$),
+  -- 用户可选分组只留 default（2026-10-27）：new-api 自带的 vip 组没有任何渠道，选到它模型列表就是空的
+  ('UserUsableGroups', $${"default":"默认分组"}$$),
   ('Footer', $$<div style="text-align:center;font-size:13px;color:#8a94a6;line-height:2">© 2026 AIupOPC 模型聚合平台 · <a href="https://ai.aiupopc.cn" target="_blank" style="color:#2a6df4">AIupOPC AI 平台</a> · <a href="https://ai.aiupopc.cn/register" target="_blank" style="color:#2a6df4">注册账号</a> · <a href="https://ai.aiupopc.cn/user?tab=wallet" target="_blank" style="color:#2a6df4">充值</a> · <a href="https://ai.aiupopc.cn/models" target="_blank" style="color:#2a6df4">接入指南</a> · <a href="https://beian.miit.gov.cn/" target="_blank" style="color:#8a94a6">冀ICP备2026006567号-2</a></div>$$),
   ('About', $$<div style="max-width:860px;margin:0 auto;line-height:1.9">
 <h2>关于 AIupOPC 模型聚合平台</h2>
