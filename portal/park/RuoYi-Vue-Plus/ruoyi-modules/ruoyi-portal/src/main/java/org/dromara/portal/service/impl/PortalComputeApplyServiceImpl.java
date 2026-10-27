@@ -50,6 +50,7 @@ public class PortalComputeApplyServiceImpl implements IPortalComputeApplyService
     private final PlatformClient platform;
     private final PortalCentralAuthService centralAuth;
     private final PortalWalletService walletService;
+    private final PortalNotifyService notifyService;
 
     @Override
     public PageResult<PortalComputeApplyVo> queryPageList(PortalComputeApplyBo bo, PageQuery pageQuery) {
@@ -96,15 +97,20 @@ public class PortalComputeApplyServiceImpl implements IPortalComputeApplyService
         update.setAuditRemark(auditRemark);
         update.setAuditBy(LoginHelper.getUserId());
         update.setAuditTime(LocalDateTime.now());
+        Long owner = ownerPlatformUser(apply);
         if (deduct) {
             // 算力券抵扣（规则 3）：和审核结果在同一个事务里，券不够时整笔不审
-            Long owner = ownerPlatformUser(apply);
             if (owner == null) {
                 throw new ServiceException("申请人没有关联 AI 平台账号，不能用算力券抵扣");
             }
             update.setVoucherAmount(walletService.deductCompute(owner, voucherAmount, "compute:" + applyId));
         }
-        return baseMapper.updateById(update) > 0;
+        boolean done = baseMapper.updateById(update) > 0;
+        if (done) {
+            // 站内消息 + 短信（短信在事务提交后才发）
+            notifyService.computeAudited(apply, owner, status, auditRemark, update.getVoucherAmount());
+        }
+        return done;
     }
 
     @Override

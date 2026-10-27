@@ -86,3 +86,29 @@ export const listMyApplies = (params: { kind?: string; pageNum: number; pageSize
 
 export const listMyAigcWorks = () =>
   request<{ studioUrl: string; works: AigcWorkItem[] }>({ url: '/portal/user/works', method: 'get' });
+
+/** 一条站内消息（审核结果、申请进度、券到账 / 快到期 / 作废） */
+export interface MessageItem {
+  messageId: string;
+  /** apply 申请进度 / wallet 钱包与券 */
+  category: string;
+  /** apply_result / apply_progress / voucher_issued / voucher_expiring / voucher_voided */
+  event: string;
+  title: string;
+  content?: string;
+  /** 点开去哪（AI 平台站内地址） */
+  link?: string;
+  /** 0 未读 1 已读 */
+  readFlag: string;
+  createTime: string;
+}
+
+export const listMyMessages = (params: { category?: string; unread?: boolean; pageNum: number; pageSize: number }) =>
+  request<PageResult<MessageItem>>({ url: '/portal/user/message/list', method: 'get', params });
+
+export const getUnreadCount = () =>
+  request<{ count: number }>({ url: '/portal/user/message/unread', method: 'get', silent: true });
+
+export const readMessage = (messageId: string) => request<void>({ url: `/portal/user/message/${messageId}/read`, method: 'put' });
+
+export const readAllMessages = () => request<number>({ url: '/portal/user/message/read-all', method: 'put' });

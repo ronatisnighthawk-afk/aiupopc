@@ -121,6 +121,9 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
             .eq(PortalApplySummary::getSource, source)
             .eq(PortalApplySummary::getApplyKind, body.kind())
             .eq(PortalApplySummary::getExtApplyId, body.extApplyId()));
+        // row 就是 old（原地更新），先记下原来的审核状态和时间，下面判断要不要通知
+        String oldStatus = old == null ? null : old.getStatus();
+        LocalDateTime oldAuditTime = old == null ? null : old.getAuditTime();
         PortalApplySummary row = old != null ? old : new PortalApplySummary();
         row.setSource(source);
         row.setApplyKind(body.kind());
@@ -159,8 +162,9 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
         } else {
             summaryMapper.updateById(row);
         }
-        if (old != null && !Objects.equals(old.getStatus(), body.status()) && body.platformUserId() != null) {
-            notifyService.applyStatusChanged(body.platformUserId(), source, body.kind(), body.title(), body.status());
+        // 审核结果变了（含第一次推来就已审完的、驳回后改了再审的）才通知；同一次审核重推不再通知（去重键带审核时间）
+        if (old == null || !Objects.equals(oldStatus, row.getStatus()) || !Objects.equals(oldAuditTime, row.getAuditTime())) {
+            notifyService.applyResult(row);
         }
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("note", note);

@@ -33,6 +33,7 @@ public class PortalCooperationApplyServiceImpl implements IPortalCooperationAppl
     private static final String CANCELED = "3";
 
     private final PortalCooperationApplyMapper baseMapper;
+    private final PortalNotifyService notifyService;
 
     @Override
     public PageResult<PortalCooperationApplyVo> queryPageList(PortalCooperationApplyBo bo, PageQuery pageQuery) {
@@ -74,7 +75,12 @@ public class PortalCooperationApplyServiceImpl implements IPortalCooperationAppl
         update.setAuditRemark(auditRemark);
         update.setAuditBy(LoginHelper.getUserId());
         update.setAuditTime(LocalDateTime.now());
-        return baseMapper.updateById(update) > 0;
+        boolean done = baseMapper.updateById(update) > 0;
+        if (done) {
+            // 只发站内消息
+            notifyService.coopHandled(apply, status, auditRemark);
+        }
+        return done;
     }
 
     @Override

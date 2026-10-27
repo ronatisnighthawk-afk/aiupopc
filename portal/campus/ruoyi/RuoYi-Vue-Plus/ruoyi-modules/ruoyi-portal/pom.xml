@@ -71,6 +71,12 @@
             <artifactId>ruoyi-common-translation</artifactId>
         </dependency>
 
+        <!-- 通知短信（审核结果，与验证码共用阿里云签名） -->
+        <dependency>
+            <groupId>org.dromara</groupId>
+            <artifactId>ruoyi-common-sms</artifactId>
+        </dependency>
+
         <!-- 公共 AI 平台直连 Token 超市（new-api）的 Postgres，写模型聚合平台一键登录的账号绑定（NewApiDbClient） -->
         <dependency>
             <groupId>org.postgresql</groupId>

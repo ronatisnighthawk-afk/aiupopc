@@ -54,6 +54,7 @@ public class PortalOfficeLeadServiceImpl implements IPortalOfficeLeadService {
     private final IPortalPromoService promoService;
     private final PlatformClient platform;
     private final PortalCentralAuthService centralAuth;
+    private final PortalNotifyService notifyService;
 
     @Override
     public PageResult<PortalOfficeLeadVo> queryPageList(PortalOfficeLeadBo bo, PageQuery pageQuery) {
@@ -103,7 +104,14 @@ public class PortalOfficeLeadServiceImpl implements IPortalOfficeLeadService {
             // 超长时保留最近的记录
             update.setFollowNote(all.length() > FOLLOW_NOTE_MAX ? all.substring(all.length() - FOLLOW_NOTE_MAX) : all);
         }
-        return baseMapper.updateById(update) > 0;
+        boolean done = baseMapper.updateById(update) > 0;
+        if (done && !status.equals(lead.getStatus())) {
+            // 状态变了才告诉申请人（只发站内消息；跟进记录是运营内部信息，不写进消息）
+            Long owner = lead.getPlatformUserId() != null ? lead.getPlatformUserId()
+                : (lead.getExtSource() == null ? lead.getCreateBy() : null);
+            notifyService.officeProgress(lead, owner, status);
+        }
+        return done;
     }
 
     @Override

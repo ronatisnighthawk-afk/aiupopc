@@ -39,6 +39,7 @@ public class PortalWalletService {
     private final PortalVoucherMapper voucherMapper;
     private final PortalNewapiAccountService accountService;
     private final PortalNotifyService notifyService;
+    private final PortalNotifySmsService smsService;
 
     /**
      * 发一张券；同一条规则对同一来源、同一批次对同一个人已经发过的，返回 null
@@ -109,7 +110,8 @@ public class PortalWalletService {
     }
 
     /**
-     * 每小时一次：给持有可用模型券的人记账，然后作废已到期的券。返回处理数量
+     * 每小时一次：给持有可用模型券的人记账，然后作废已到期的券；接着提醒 7 天内到期的券（每张只提醒一次），
+     * 再重试没发出去的通知短信。返回处理数量（ai-ops「立即记账与到期处理」也走这里）
      */
     public Map<String, Integer> runHourly() {
         int settled = 0;
@@ -144,10 +146,20 @@ public class PortalWalletService {
             }
             paceIfMany(due.size());
         }
+        int reminded = 0;
+        int smsRetried = 0;
+        try {
+            reminded = notifyService.remindExpiring();
+            smsRetried = smsService.retryPending();
+        } catch (Exception e) {
+            log.warn("券快到期提醒或通知短信重试失败，下一轮再试：{}", e.getMessage());
+        }
         Map<String, Integer> result = new LinkedHashMap<>();
         result.put("settled", settled);
         result.put("expired", expired);
         result.put("failed", failed);
+        result.put("reminded", reminded);
+        result.put("smsRetried", smsRetried);
         return result;
     }
 

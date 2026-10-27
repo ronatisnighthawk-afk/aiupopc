@@ -21,6 +21,15 @@
       </nav>
 
       <div class="p-actions">
+        <router-link
+          v-if="userState.token"
+          :to="{ path: '/user', query: { tab: 'messages' } }"
+          class="p-bell"
+          :aria-label="unreadCount > 0 ? `消息，${unreadCount} 条未读` : '消息'"
+        >
+          <XaIcon name="bell" />
+          <em v-if="unreadCount > 0" class="p-bell-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</em>
+        </router-link>
         <el-dropdown v-if="userState.token" trigger="click" @command="onCommand">
           <span class="p-user">
             <span class="p-avatar">{{ initialOf(userState.nickName || userState.userName || 'U') }}</span>
@@ -32,6 +41,7 @@
               <el-dropdown-item command="dev">Token 与 API</el-dropdown-item>
               <el-dropdown-item command="works">我的作品</el-dropdown-item>
               <el-dropdown-item command="apply">我的申请</el-dropdown-item>
+              <el-dropdown-item command="messages">消息{{ unreadCount > 0 ? `（${unreadCount} 条未读）` : '' }}</el-dropdown-item>
               <el-dropdown-item command="logout" divided>退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -57,11 +67,13 @@
 
 <script setup lang="ts">
 import { ElMessage } from 'element-plus';
-import { ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import XaIcon from '@/components/XaIcon.vue';
 import { site } from '@/config/site';
 import { logout, userState } from '@/store/user';
 import { initialOf } from '@/utils/format';
+import { refreshUnread, unreadCount } from '../unread';
 
 const route = useRoute();
 const router = useRouter();
@@ -81,6 +93,24 @@ const navItems = [
 const isActive = (path: string) => (path === '/' ? route.path === '/' : route.path.startsWith(path));
 
 watch(() => route.fullPath, () => (menuOpen.value = false));
+
+// 未读数：换页面、登录状态变化、回到这个标签页时刷新，停在页面上每 2 分钟刷新一次
+watch(() => [route.path, userState.token], () => refreshUnread());
+const onVisible = () => {
+  if (document.visibilityState === 'visible') {
+    refreshUnread();
+  }
+};
+let timer: number | undefined;
+onMounted(() => {
+  refreshUnread();
+  document.addEventListener('visibilitychange', onVisible);
+  timer = window.setInterval(onVisible, 120000);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', onVisible);
+  window.clearInterval(timer);
+});
 
 const onCommand = async (command: string) => {
   if (command === 'logout') {
@@ -173,6 +203,41 @@ const onCommand = async (command: string) => {
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+}
+
+.p-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  color: var(--portal-text-2);
+}
+
+.p-bell:hover {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.p-bell .xa-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.p-bell-badge {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+  background: var(--el-color-danger, #f56c6c);
 }
 
 .p-user {

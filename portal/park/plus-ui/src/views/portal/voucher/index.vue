@@ -184,7 +184,9 @@ const runExpire = async () => {
   running.value = true;
   try {
     const { data } = await runVoucherExpire();
-    modal.msgSuccess(`记账 ${data?.settled ?? 0} 人，到期作废 ${data?.expired ?? 0} 张${data?.failed ? `，失败 ${data.failed}（下一轮自动重试）` : ''}`);
+    modal.msgSuccess(
+      `记账 ${data?.settled ?? 0} 人，到期作废 ${data?.expired ?? 0} 张，快到期提醒 ${data?.reminded ?? 0} 张${data?.failed ? `，失败 ${data.failed}（下一轮自动重试）` : ''}`
+    );
     await getList();
   } finally {
     running.value = false;

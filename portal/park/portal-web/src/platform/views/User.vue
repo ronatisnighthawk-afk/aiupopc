@@ -1,6 +1,6 @@
 <template>
   <div>
-    <PageHero kicker="我的" :title="displayName" desc="一个账号、一个钱包：余额与券、API 令牌、用量、AIGC 作品和各类申请都在这里，园区版、校园版通用。" />
+    <PageHero kicker="我的" :title="displayName" desc="一个账号、一个钱包：余额与券、API 令牌、用量、AIGC 作品、各类申请和消息都在这里，园区版、校园版通用。" />
 
     <div class="container user-page">
       <div class="card user-card">
@@ -29,6 +29,13 @@
           <el-tab-pane label="我的申请" name="apply">
             <ApplyPanel v-if="tab === 'apply'" :initial-kind="applyKind" />
           </el-tab-pane>
+
+          <el-tab-pane name="messages">
+            <template #label>
+              <span class="tab-label">消息<em v-if="unreadCount > 0" class="tab-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</em></span>
+            </template>
+            <MessagePanel v-if="tab === 'messages'" />
+          </el-tab-pane>
         </el-tabs>
       </div>
     </div>
@@ -42,12 +49,14 @@ import PageHero from '@/components/PageHero.vue';
 import TokenPanel from '@/components/TokenPanel.vue';
 import { userState } from '@/store/user';
 import ApplyPanel from '../components/ApplyPanel.vue';
+import MessagePanel from '../components/MessagePanel.vue';
 import UsagePanel from '../components/UsagePanel.vue';
 import WalletPanel from '../components/WalletPanel.vue';
 import WorksPanel from '../components/WorksPanel.vue';
+import { unreadCount } from '../unread';
 
 const route = useRoute();
-const tabs = ['wallet', 'dev', 'usage', 'works', 'apply'];
+const tabs = ['wallet', 'dev', 'usage', 'works', 'apply', 'messages'];
 /** 旧链接里的申请类标签（office / compute / coop）都并进「我的申请」，并按类型筛好 */
 const legacyApplyTabs: Record<string, string> = { office: 'office', compute: 'compute', coop: 'coop' };
 
@@ -92,6 +101,24 @@ watch(
 
 .tab-tip a {
   color: var(--primary);
+}
+
+.tab-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tab-badge {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-style: normal;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+  background: var(--el-color-danger, #f56c6c);
 }
 
 @media (max-width: 900px) {

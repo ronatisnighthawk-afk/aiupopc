@@ -1,7 +1,7 @@
 """端到端测试的公共部分：三个站点（ai = 公共 AI 平台，park = 园区版，edu = 校园版）的接口调用、数据库与 Redis，
 以及统一认证下的测试账号：在 AI 平台注册登录，再用平台签发的一次性票据登录到门户。
 
-服务器上与各测试脚本放在一起（/opt/aiupopc-platform/），由 office-e2e.py、redeem-e2e.py、auth-e2e.py 引用。
+服务器上与各测试脚本放在一起（/opt/aiupopc-platform/），由 office-e2e.py、redeem-e2e.py、auth-e2e.py、notify-e2e.py 等引用。
 测试账号的短信验证码直接写进 Redis、不调发送接口：测试模式和真实短信模式都能跑，也不会给测试号码真发短信。
 请求体加密方式与门户前端一致。
 """
@@ -173,7 +173,11 @@ def cleanup_phone(phone, sites=("ai", "park", "edu")):
                 except Exception as e:
                     print("  ! 删除 Token 超市测试账号失败：%s" % e)
             site.sql("delete from portal_newapi_account where user_id = %s" % uid)
-            if name != "ai":
+            if name == "ai":
+                # 审核、发券等测试给这个账号发的站内消息和通知短信记录（短信从不真发：测试号码被拦下）
+                site.sql("delete from portal_sms_log where user_id = %s" % uid)
+                site.sql("delete from portal_message where user_id = %s" % uid)
+            else:
                 site.sql("delete from portal_account_link where user_id = %s" % uid)
         site.sql("delete from sys_user where user_name = '%s' or phone_number = '%s'" % (phone, phone))
         site.sql("delete from sys_login_info where user_name = '%s'" % phone)

@@ -8,13 +8,15 @@
 #   tar -czf platform-src.tgz --exclude=node_modules --exclude=target --exclude=dist --exclude=dist-platform --exclude=.git \
 #     -C portal/park RuoYi-Vue-Plus plus-ui portal-web server.Dockerfile web.Dockerfile \
 #     -C ../../platform/ai compose.yaml platform.Dockerfile portal-nginx.conf admin-nginx.conf platform-init.sql \
-#       office-products-aliyun.sql model-descriptions.sql platform-capabilities.sql sync-model-meta.py platform-wallet.sql
+#       office-products-aliyun.sql model-descriptions.sql platform-capabilities.sql sync-model-meta.py platform-wallet.sql platform-notify.sql
 # 传到服务器 /tmp/platform-src.tgz，本脚本和两个 e2e 测试放 /opt/aiupopc-platform/，然后：
 #   bash /opt/aiupopc-platform/deploy-platform.sh [要构建的服务...]
 #   不带参数构建全部（platform-server platform-admin platform-portal）；例如只改了前台：deploy-platform.sh platform-portal
-# 可重复执行：数据库只在数据卷为空时初始化；AI 办公结构补丁、钱包与券补（表结构、菜单、默认关闭的券种）、模型简介每次都执行（幂等）。
+# 可重复执行：数据库只在数据卷为空时初始化；AI 办公结构补丁、钱包与券补（表结构、菜单、默认关闭的券种）、消息通知、模型简介每次都执行（幂等）。
 # 阿里云短信是三个站点共用的公共服务：SMS_ACCESS_KEY_ID / SMS_ACCESS_KEY_SECRET / SMS_SIGNATURE / SMS_TEMPLATE_ID 填在本目录的
 # secrets.env 里，园区版、校园版的部署脚本也从这里读；没填时三个站点都走测试模式（验证码不发短信，直接返回给页面）。
+# 审核结果的通知短信只由平台发：SMS_NOTICE_APPROVED_TEMPLATE / SMS_NOTICE_REJECTED_TEMPLATE（阿里云通知模板号）也写在 secrets.env，
+# 没写的那一类只记发送记录（空跑），不发。
 set -euo pipefail
 P=/opt/aiupopc-platform
 R=$P/ruoyi
@@ -88,6 +90,8 @@ SMS_ACCESS_KEY_ID=${SMS_ACCESS_KEY_ID:-}
 SMS_ACCESS_KEY_SECRET=${SMS_ACCESS_KEY_SECRET:-}
 SMS_SIGNATURE=${SMS_SIGNATURE:-}
 SMS_TEMPLATE_ID=${SMS_TEMPLATE_ID:-}
+SMS_NOTICE_APPROVED_TEMPLATE=${SMS_NOTICE_APPROVED_TEMPLATE:-}
+SMS_NOTICE_REJECTED_TEMPLATE=${SMS_NOTICE_REJECTED_TEMPLATE:-}
 PORTAL_SMS_MOCK=true
 [ -n "$SMS_ACCESS_KEY_ID" ] && PORTAL_SMS_MOCK=false
 set +a
@@ -95,6 +99,7 @@ set +a
 [ -n "$NEWAPI_POSTGRES_PASSWORD" ] || { echo "  secrets.env 里没有 NEWAPI_POSTGRES_PASSWORD，先部署 Token 超市（newapi/deploy-token.sh）" >&2; exit 1; }
 docker network inspect newapi_default > /dev/null 2>&1 || { echo "  没有 Token 超市的 newapi_default 网络，先部署 Token 超市" >&2; exit 1; }
 log "  短信：$([ "$PORTAL_SMS_MOCK" = true ] && echo 测试模式（未配置阿里云短信） || echo "阿里云短信 ${SMS_SIGNATURE}")"
+log "  通知短信：$([ "$PORTAL_SMS_MOCK" = false ] && [ -n "$SMS_NOTICE_APPROVED_TEMPLATE" ] && [ -n "$SMS_NOTICE_REJECTED_TEMPLATE" ] && echo "真实发送（通过 ${SMS_NOTICE_APPROVED_TEMPLATE}，未通过 ${SMS_NOTICE_REJECTED_TEMPLATE}）" || echo 空跑（只记发送记录，模板号或短信服务没配齐）)"
 
 log "[1] 代码"
 if [ -f /tmp/platform-src.tgz ]; then
@@ -130,6 +135,8 @@ SMS_ACCESS_KEY_ID=${SMS_ACCESS_KEY_ID}
 SMS_ACCESS_KEY_SECRET=${SMS_ACCESS_KEY_SECRET}
 SMS_SIGNATURE=${SMS_SIGNATURE}
 SMS_TEMPLATE_ID=${SMS_TEMPLATE_ID}
+SMS_NOTICE_APPROVED_TEMPLATE=${SMS_NOTICE_APPROVED_TEMPLATE}
+SMS_NOTICE_REJECTED_TEMPLATE=${SMS_NOTICE_REJECTED_TEMPLATE}
 PORTAL_SMS_MOCK=${PORTAL_SMS_MOCK}
 EOF
   # 申请中心里入驻申请、学生认证「去门户后台」的地址（两版门户的运营后台）
@@ -191,6 +198,9 @@ db < platform-capabilities.sql
 # 钱包与券补（2A）：券、规则、批次、流水、记账水位、申请摘要、门户成员的表结构（三库一致），以及平台的菜单、字典与默认关闭的券种
 db < RuoYi-Vue-Plus/script/sql/portal-wallet.sql
 db < platform-wallet.sql
+# 消息通知（2B）：站内消息、通知短信发送记录的表结构（三库一致），以及平台运营后台「消息通知」菜单
+db < RuoYi-Vue-Plus/script/sql/portal-notify.sql
+db < platform-notify.sql
 log "  结构与菜单补丁已执行"
 
 log "[6] 启动"

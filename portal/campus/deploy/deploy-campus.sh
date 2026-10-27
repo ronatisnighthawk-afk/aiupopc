@@ -131,7 +131,7 @@ if [ ! -f "$C/.ruoyi-restored" ]; then
 fi
 (cd ruoyi && docker compose exec -T campus-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 ry-vue') < "$C/campus-rebrand.sql"
 # 与园区版共用的功能补丁（AI 办公等），可重复执行；本版后台的 AI 办公菜单隐藏（统一在公共 AI 平台管理）
-for patch in portal-office.sql portal-office-remote.sql portal-capabilities.sql portal-capabilities-remote.sql portal-auth.sql portal-wallet.sql; do
+for patch in portal-office.sql portal-office-remote.sql portal-capabilities.sql portal-capabilities-remote.sql portal-auth.sql portal-wallet.sql portal-notify.sql; do
   (cd ruoyi && docker compose exec -T campus-mysql sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -uroot --default-character-set=utf8mb4 ry-vue') < "$C/ruoyi/RuoYi-Vue-Plus/script/sql/$patch"
 done
 log "  品牌与结构补丁已执行"

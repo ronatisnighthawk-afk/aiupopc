@@ -51,6 +51,7 @@
       </nav>
 
       <div class="header-actions">
+        <MessageBell />
         <el-dropdown v-if="userState.token" trigger="click" @command="onCommand">
           <span class="user-trigger">
             <span class="user-avatar">{{ initialOf(userState.nickName || userState.userName || 'U') }}</span>
@@ -79,6 +80,7 @@
 import { ElMessage } from 'element-plus';
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import MessageBell from '@/components/MessageBell.vue';
 import XaIcon from '@/components/XaIcon.vue';
 import { site } from '@/config/site';
 import { logout, userState } from '@/store/user';

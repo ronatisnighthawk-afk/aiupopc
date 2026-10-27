@@ -26,6 +26,7 @@ import org.dromara.portal.service.IPortalApplyCenterService;
 import org.dromara.portal.service.IPortalComputeApplyService;
 import org.dromara.portal.service.IPortalOfficeLeadService;
 import org.dromara.portal.service.IPortalRedeemService;
+import org.dromara.portal.service.impl.PortalMessageService;
 import org.dromara.portal.service.impl.PortalNewapiAccountService;
 import org.dromara.portal.service.impl.PortalSsoTicketService;
 import org.springframework.beans.factory.annotation.Value;
@@ -63,6 +64,7 @@ public class PortalPlatformInternalController extends BaseController {
     private final PortalNewapiAccountService accountService;
     private final PortalNewapiAccountMapper accountMapper;
     private final IPortalApplyCenterService applyCenterService;
+    private final PortalMessageService messageService;
 
     public PortalPlatformInternalController(@Value("${portal.platform.client-secrets:}") String clientSecrets,
                                             IPortalOfficeLeadService leadService,
@@ -71,7 +73,8 @@ public class PortalPlatformInternalController extends BaseController {
                                             PortalSsoTicketService ticketService,
                                             PortalNewapiAccountService accountService,
                                             PortalNewapiAccountMapper accountMapper,
-                                            IPortalApplyCenterService applyCenterService) {
+                                            IPortalApplyCenterService applyCenterService,
+                                            PortalMessageService messageService) {
         this.clientSecrets = parseSecrets(clientSecrets);
         this.leadService = leadService;
         this.computeApplyService = computeApplyService;
@@ -80,6 +83,7 @@ public class PortalPlatformInternalController extends BaseController {
         this.accountService = accountService;
         this.accountMapper = accountMapper;
         this.applyCenterService = applyCenterService;
+        this.messageService = messageService;
     }
 
     /**
@@ -205,6 +209,17 @@ public class PortalPlatformInternalController extends BaseController {
             return R.fail("一次最多 1000 条");
         }
         return R.ok(applyCenterService.touchMembers(source, members));
+    }
+
+    /**
+     * 平台用户的未读消息数（门户顶栏的铃铛；消息在 AI 平台「我的 → 消息」看）
+     */
+    @GetMapping("/message/unread")
+    public R<Map<String, Object>> unreadMessages(@NotNull Long platformUserId) {
+        caller();
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("count", messageService.unreadCount(platformUserId));
+        return R.ok(data);
     }
 
     /**

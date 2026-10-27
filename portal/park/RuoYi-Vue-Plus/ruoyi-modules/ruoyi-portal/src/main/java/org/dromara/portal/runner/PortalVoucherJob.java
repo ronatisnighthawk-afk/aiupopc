@@ -18,6 +18,7 @@ import java.util.concurrent.TimeUnit;
  * <ul>
  *   <li>每小时第 5 分钟（portal.voucher.hourly-cron）给持有模型券的人记一次账，再作废已到期的券
  *       （模型券回收 min(券剩余, 余额)，计入券补报表的「作废」）。ai-ops「券记录 → 到期处理」可随时手动执行；</li>
+ *   <li>同一轮里接着提醒 7 天内到期的券（每张只提醒一次，站内消息），再重试没发出去的通知短信（见 PortalWalletService.runHourly）；</li>
  *   <li>启动后续发服务重启前没发完的批量发券。</li>
  * </ul>
  * 这是平台后端里的 Spring 定时任务，不是服务器上的 cron。
