@@ -15,7 +15,7 @@
   ④ AI 办公咨询改状态、采购合作处理：只发站内消息；只追加跟进说明（状态没变）不通知，跟进记录不进消息
   ⑤ 券：批量发券到账、7 天内到期提醒（每张只提醒一次）、到期作废，都只发站内消息
   ⑥ 我的消息：列表、只看未读、按类别、未读数、标已读（不能标别人的）、全部已读
-  ⑦ 门户铃铛：园区、校园的未读数与平台一致；门户不提供消息列表（门户后端还没部署 2B 时跳过，见 main 里的说明）
+  ⑦ 门户铃铛：园区、校园的未读数与平台一致；门户不提供消息列表（门户后端还没部署 2B 时标为「等门户发版」，不算失败）
   ⑧ 运营后台：消息、短信记录、短信模式；发测试短信（测试号码不发）；没有权限的看不到
 """
 import json
@@ -43,6 +43,7 @@ PLATFORM_PERMS = ["portal:notify:list", "portal:notify:query", "portal:notify:te
                   "portal:voucher:list", "portal:voucher:query", "portal:voucher:expire"]
 
 results = []
+waiting = []  # 只针对门户新界面、门户还没发版所以没测的项
 ai, park, edu = Site("ai"), Site("park"), Site("edu")
 ops = park_ops = edu_ops = None
 
@@ -230,12 +231,13 @@ def main():
     cbody = {"computeId": str(computes[0]["computeId"]) if computes else None, "companyName": MARK + " 算力单位", "contactName": "测试",
              "contactPhone": PHONE_A, "quantity": 2, "durationMonths": 1, "purpose": "E2E 自动化测试，请忽略"}
     applies = []
-    for site, token, name in ((ai, ai_token, " 算力单位"), (ai, ai_token, " 算力单位"), (park, park_token, " 园区算力单位")):
+    # 每份用不同的单位名找回编号：同一秒提交的两份 create_time 相同，按名字 + 时间会找回同一份
+    for site, token, name in ((ai, ai_token, " 算力单位甲"), (ai, ai_token, " 算力单位乙"), (park, park_token, " 园区算力单位")):
         site.clear_limits()
         res = site.api("POST", "/portal/user/computeApply", dict(cbody, companyName=MARK + name), token=token)
         applies.append(ai.sql("select apply_id from portal_compute_apply where company_name = '%s%s' and status = '0' "
-                              "order by create_time desc limit 1" % (MARK, name)))
-    check("提交三份算力申请（两份在平台、一份在园区）", all(x.isdigit() for x in applies), applies)
+                              "order by create_time desc, apply_id desc limit 1" % (MARK, name)) if ok(res) else res.get("msg", ""))
+    check("提交三份算力申请（两份在平台、一份在园区）", all(x.isdigit() for x in applies) and len(set(applies)) == 3, applies)
     for apply_id, status, remark in ((applies[0], "1", "E2E 通过"), (applies[1], "2", "E2E 资料不全"), (applies[2], "1", "")):
         ai.clear_limits()
         res = ops.api("PUT", "/portal/computeApply/audit", {"applyId": apply_id, "status": status, "auditRemark": remark}, token=ai_token)
@@ -335,7 +337,7 @@ def main():
           (res.get("data") or {}).get("total"))
     res = ai.api("GET", "/portal/user/message/unread", token=ai_token)
     check("未读数 = 全部（还没读过）", ok(res) and res["data"]["count"] == total_a, res.get("data"))
-    # 门户轻部署（10-28 起）：园区、校园后端还没带上 2B 时没有铃铛接口（404），这几项跳过；接口在但结果不对照样算失败
+    # 门户轻部署（10-28 起）：园区、校园后端还没带上 2B 时没有铃铛接口（404），这几项标为「等门户发版」；接口在但结果不对照样算失败
     res = park.api("GET", "/portal/user/message/unread", token=park_token)
     park_bell = res.get("code") != 404
     if park_bell:
@@ -343,12 +345,14 @@ def main():
         res = park.api("GET", "/portal/user/message/list", token=park_token, params={"pageNum": 1, "pageSize": 10})
         check("⑦ 门户不提供消息列表（指向 AI 平台）", not ok(res) and "AI 平台" in (res.get("msg") or ""), res.get("msg"))
     else:
-        print("  · 园区后端还没部署 2B（铃铛接口 404），跳过园区铃铛")
+        waiting.extend(["园区铃铛未读数", "门户不提供消息列表", "园区铃铛跟着清零"])
+        print("  · 等门户发版：园区后端还没带上 2B（铃铛接口 404），园区铃铛 3 项不测")
     res = edu.api("GET", "/portal/user/message/unread", token=edu_token)
     if res.get("code") != 404:
         check("⑦ 校园铃铛的未读数与平台一致（B 1 条）", ok(res) and res["data"]["count"] == 1, res.get("data"))
     else:
-        print("  · 校园后端还没部署 2B（铃铛接口 404），跳过校园铃铛")
+        waiting.append("校园铃铛未读数")
+        print("  · 等门户发版：校园后端还没带上 2B（铃铛接口 404），校园铃铛 1 项不测")
     first = rows[0]["messageId"] if rows else "0"
     ai.clear_limits()
     res = ai.api("PUT", "/portal/user/message/%s/read" % first, token=ai_token)
@@ -431,5 +435,5 @@ if __name__ == "__main__":
         cleanup()
         left = ai.sql("select count(*) from portal_message where user_id not in (select user_id from sys_user)")
         print("  清理：测试账号剩 %d 个，没有收件人的消息 %s 条" % (sum(1 for p in (PHONE_A, PHONE_B) if ai.user_id(p)), left))
-    print("\n%d/%d 通过" % (sum(results), len(results)))
+    print("\n%d/%d 通过%s" % (sum(results), len(results), "，另有 %d 项等门户发版（%s）" % (len(waiting), "、".join(waiting)) if waiting else ""))
     sys.exit(0 if all(results) else 1)
