@@ -4,7 +4,7 @@
 
     <div class="container user-page">
       <div class="card user-card">
-        <el-tabs v-model="tab">
+        <el-tabs ref="tabsRef" v-model="tab">
           <el-tab-pane label="钱包与券" name="wallet">
             <WalletPanel v-if="tab === 'wallet'" />
           </el-tab-pane>
@@ -43,7 +43,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import type { TabsInstance } from 'element-plus';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import PageHero from '@/components/PageHero.vue';
 import TokenPanel from '@/components/TokenPanel.vue';
@@ -68,6 +69,7 @@ const tabOf = (value: unknown) => {
   return legacyApplyTabs[name] ? 'apply' : 'wallet';
 };
 
+const tabsRef = ref<TabsInstance>();
 const tab = ref(tabOf(route.query.tab));
 const applyKind = ref(legacyApplyTabs[String(route.query.tab || '')] || String(route.query.kind || ''));
 const displayName = computed(() => userState.nickName || userState.userName || '我的账号');
@@ -81,6 +83,20 @@ watch(
     }
   }
 );
+
+// 手机上标签放不下时，Element Plus 首次渲染还没算出标签栏要滚动就去滚选中的标签，结果没滚：
+// 从铃铛直接打开「消息」（最后一个标签）时，选中的标签在屏幕外。标签栏尺寸一变（首次布局、未读角标出现、转屏）就再滚一次。
+// Element Plus 也是在尺寸变化后的下一帧才算出能不能滚，所以隔两帧再滚，保证排在它后面。
+let navObserver: ResizeObserver | undefined;
+const scrollToActiveTab = () => tabsRef.value?.tabNavRef?.scrollToActiveTab();
+onMounted(() => {
+  const nav = tabsRef.value?.$el?.querySelector('.el-tabs__nav');
+  if (nav) {
+    navObserver = new ResizeObserver(() => requestAnimationFrame(() => requestAnimationFrame(scrollToActiveTab)));
+    navObserver.observe(nav);
+  }
+});
+onBeforeUnmount(() => navObserver?.disconnect());
 </script>
 
 <style scoped>

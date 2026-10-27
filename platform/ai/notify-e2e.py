@@ -15,7 +15,7 @@
   ④ AI 办公咨询改状态、采购合作处理：只发站内消息；只追加跟进说明（状态没变）不通知，跟进记录不进消息
   ⑤ 券：批量发券到账、7 天内到期提醒（每张只提醒一次）、到期作废，都只发站内消息
   ⑥ 我的消息：列表、只看未读、按类别、未读数、标已读（不能标别人的）、全部已读
-  ⑦ 门户铃铛：园区、校园的未读数与平台一致；门户不提供消息列表
+  ⑦ 门户铃铛：园区、校园的未读数与平台一致；门户不提供消息列表（门户后端还没部署 2B 时跳过，见 main 里的说明）
   ⑧ 运营后台：消息、短信记录、短信模式；发测试短信（测试号码不发）；没有权限的看不到
 """
 import json
@@ -335,12 +335,20 @@ def main():
           (res.get("data") or {}).get("total"))
     res = ai.api("GET", "/portal/user/message/unread", token=ai_token)
     check("未读数 = 全部（还没读过）", ok(res) and res["data"]["count"] == total_a, res.get("data"))
+    # 门户轻部署（10-28 起）：园区、校园后端还没带上 2B 时没有铃铛接口（404），这几项跳过；接口在但结果不对照样算失败
     res = park.api("GET", "/portal/user/message/unread", token=park_token)
-    check("⑦ 园区铃铛的未读数与平台一致", ok(res) and res["data"]["count"] == total_a, res.get("data"))
+    park_bell = res.get("code") != 404
+    if park_bell:
+        check("⑦ 园区铃铛的未读数与平台一致", ok(res) and res["data"]["count"] == total_a, res.get("data"))
+        res = park.api("GET", "/portal/user/message/list", token=park_token, params={"pageNum": 1, "pageSize": 10})
+        check("⑦ 门户不提供消息列表（指向 AI 平台）", not ok(res) and "AI 平台" in (res.get("msg") or ""), res.get("msg"))
+    else:
+        print("  · 园区后端还没部署 2B（铃铛接口 404），跳过园区铃铛")
     res = edu.api("GET", "/portal/user/message/unread", token=edu_token)
-    check("⑦ 校园铃铛的未读数与平台一致（B 1 条）", ok(res) and res["data"]["count"] == 1, res.get("data"))
-    res = park.api("GET", "/portal/user/message/list", token=park_token, params={"pageNum": 1, "pageSize": 10})
-    check("⑦ 门户不提供消息列表（指向 AI 平台）", not ok(res) and "AI 平台" in (res.get("msg") or ""), res.get("msg"))
+    if res.get("code") != 404:
+        check("⑦ 校园铃铛的未读数与平台一致（B 1 条）", ok(res) and res["data"]["count"] == 1, res.get("data"))
+    else:
+        print("  · 校园后端还没部署 2B（铃铛接口 404），跳过校园铃铛")
     first = rows[0]["messageId"] if rows else "0"
     ai.clear_limits()
     res = ai.api("PUT", "/portal/user/message/%s/read" % first, token=ai_token)
@@ -357,8 +365,9 @@ def main():
     res2 = ai.api("GET", "/portal/user/message/unread", token=ai_token)
     check("全部已读：标了 %d 条，未读数 0" % (total_a - 1), ok(res) and res.get("data") == total_a - 1 and res2["data"]["count"] == 0,
           (res.get("data"), res2.get("data")))
-    res = park.api("GET", "/portal/user/message/unread", token=park_token)
-    check("⑦ 园区铃铛跟着变成 0", ok(res) and res["data"]["count"] == 0, res.get("data"))
+    if park_bell:
+        res = park.api("GET", "/portal/user/message/unread", token=park_token)
+        check("⑦ 园区铃铛跟着变成 0", ok(res) and res["data"]["count"] == 0, res.get("data"))
 
     print("— ⑧ 运营后台")
     res = ops.api("GET", "/portal/notify/message/list", token=ai_token, params={"phone": PHONE_A, "pageNum": 1, "pageSize": 50})
