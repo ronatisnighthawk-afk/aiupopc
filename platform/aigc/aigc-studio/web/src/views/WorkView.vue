@@ -7,14 +7,13 @@
       <router-link to="/" class="btn">去灵感广场</router-link>
     </div>
     <article v-else-if="job" class="work panel">
-      <div class="player">
+      <div class="player ai-frame">
         <video v-if="job.video_url" :src="job.video_url" :poster="job.poster_url || undefined" controls playsinline preload="metadata"></video>
-        <!-- 《人工智能生成合成内容标识办法》：在内容周边添加显著的提示标识 -->
-        <span class="ai-mark" title="本内容由人工智能生成">AI 生成</span>
+        <span v-if="labelText" class="ai-mark" :title="labelTitle">{{ labelText }}</span>
       </div>
       <div class="info">
         <div class="meta">
-          <span class="tag ai-tag">AI 生成</span>
+          <span v-if="labelText" class="tag ai-tag" :title="labelTitle">{{ labelText }}</span>
           <span class="tag">{{ job.mode_label }}</span>
           <span class="tag">{{ job.model_label }}</span>
           <span v-if="job.duration" class="tag">{{ Math.round(job.duration) }} 秒</span>
@@ -22,7 +21,7 @@
         <p class="author">作者：{{ job.author || '社区成员' }}</p>
         <label class="label">提示词</label>
         <p class="prompt">{{ job.prompt || '（无提示词）' }}</p>
-        <p class="note">本作品由 AIupOPC AIGC 创作平台使用 AI 生成，已通过平台审核。</p>
+        <p class="note">{{ note }}</p>
         <div class="acts">
           <router-link :to="`/create?from=${job.id}&gallery=1`" class="btn btn-primary">做同款</router-link>
           <router-link to="/" class="btn">去灵感广场</router-link>
@@ -34,15 +33,18 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '@/api';
-import { copy, state } from '@/store';
+import { aigcLabel, aigcLabelTitle, aigcNote, copy, state } from '@/store';
 
 const route = useRoute();
 const job = ref(null);
 const loading = ref(true);
 const error = ref('');
+const labelText = computed(() => aigcLabel(job.value));
+const labelTitle = computed(() => aigcLabelTitle(job.value));
+const note = computed(() => aigcNote(job.value));
 
 onMounted(async () => {
   try {
@@ -62,7 +64,6 @@ onMounted(async () => {
 .work { display: grid; grid-template-columns: minmax(0, 1fr) 340px; overflow: hidden; }
 .player { position: relative; display: grid; place-items: center; min-height: 260px; background: var(--media-bg); }
 .player video { display: block; width: 100%; max-height: 78vh; }
-.ai-mark { position: absolute; top: 10px; left: 10px; padding: 2px 8px; border-radius: 6px; font-size: 12px; color: #fff; background: rgba(0, 0, 0, .55); border: 1px solid rgba(255, 255, 255, .25); pointer-events: none; }
 .info { display: flex; flex-direction: column; gap: 10px; padding: 18px; min-width: 0; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; }
 .ai-tag { color: var(--brand-2); background: var(--teal-soft); }

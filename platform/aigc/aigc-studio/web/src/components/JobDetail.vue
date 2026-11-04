@@ -1,9 +1,10 @@
 <template>
   <div v-if="job" class="mask" @click.self="$emit('close')">
     <div class="detail panel" role="dialog" aria-modal="true" aria-label="作品详情" @keydown.esc="$emit('close')">
-      <div class="player">
+      <div class="player ai-frame">
         <video v-if="job.video_url" :src="job.video_url" :poster="job.poster_url || undefined" controls autoplay playsinline></video>
         <div v-else class="no-video" role="status"><b>{{ job.status === 'failed' ? '生成失败' : job.status === 'succeeded' ? '视频暂不可用' : job.status === 'running' ? '视频正在生成中' : '视频正在排队中' }}</b><span>{{ job.status === 'failed' ? job.error || '请查看作品记录，稍后重试。' : job.status === 'succeeded' ? '已收到完成状态，但暂无可播放视频。' : '完成后可以在作品记录中查看结果。' }}</span></div>
+        <span v-if="labelText" class="ai-mark" :title="labelTitle">{{ labelText }}</span>
       </div>
       <div class="info">
         <div class="info-head">
@@ -12,7 +13,7 @@
         </div>
         <div v-if="job.author" class="muted author">作者：{{ job.author }}</div>
         <div class="params">
-          <span class="tag ai-tag" title="本内容由人工智能生成">AI 生成</span>
+          <span v-if="labelText" class="tag ai-tag" :title="labelTitle">{{ labelText }}</span>
           <span class="tag">{{ job.params?.ratio === 'adaptive' ? '智能比例' : job.params?.ratio }}</span>
           <span class="tag">{{ job.params?.resolution }}</span>
           <span v-if="job.duration" class="tag">{{ Math.round(job.duration) }} 秒</span>
@@ -46,10 +47,13 @@
 </template>
 
 <script setup>
-import { copyText } from '@/store';
+import { computed } from 'vue';
+import { aigcLabel, aigcLabelTitle, copyText } from '@/store';
 
-defineProps({ job: { type: Object, default: null } });
+const props = defineProps({ job: { type: Object, default: null } });
 defineEmits(['close']);
+const labelText = computed(() => aigcLabel(props.job));
+const labelTitle = computed(() => aigcLabelTitle(props.job));
 
 const roleLabel = role =>
   ({

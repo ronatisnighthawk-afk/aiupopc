@@ -61,6 +61,25 @@ export const copy = computed(() => EDITIONS[state.edition] || EDITIONS.park);
 /** 作品展厅：作品默认私有，发布到所在门户的展厅（审核通过后公开，同时出现在灵感广场） */
 export const SHOWROOMS = { park: '园区作品展厅', edu: '校园作品广场' };
 
+/** 与后端 media.public_marks 同一句。接口没带字段时，生成成功的作品仍显示。 */
+export const AIGC_LABEL = 'AI 生成';
+export const AIGC_LABEL_TITLE = '本内容由人工智能生成';
+export const AIGC_NOTE = '本作品由 AIupOPC AIGC 创作平台使用 AI 生成，已通过平台审核。';
+
+export function aigcLabel(job) {
+  if (!job) return '';
+  if (job.aigc_label) return job.aigc_label;
+  return job.status === 'succeeded' || job.merged_url ? AIGC_LABEL : '';
+}
+
+export function aigcLabelTitle(job) {
+  return (job && job.aigc_label_title) || AIGC_LABEL_TITLE;
+}
+
+export function aigcNote(job) {
+  return (job && job.aigc_note) || AIGC_NOTE;
+}
+
 export async function refreshBalance() {
   if (!state.user) return;
   try {

@@ -8,7 +8,10 @@ from . import config
 
 
 class PortalError(Exception):
-    pass
+    def __init__(self, message: str, transient: bool = False):
+        super().__init__(message)
+        # transient：门户暂时连不上，这一轮先停掉同一个展厅的后续补推，等下次再试
+        self.transient = transient
 
 
 async def _post(edition: str, path: str, body: dict) -> object:
@@ -19,11 +22,11 @@ async def _post(edition: str, path: str, body: dict) -> object:
         async with httpx.AsyncClient(base_url=portal["portal_api"], timeout=30.0) as c:
             r = await c.post(path, json=body, headers={"X-Sso-Secret": portal["sso_secret"]})
     except httpx.HTTPError as e:
-        raise PortalError("连接门户失败：%s" % e)
+        raise PortalError("连接门户失败：%s" % e, transient=True)
     try:
         data = r.json()
     except ValueError:
-        raise PortalError("门户返回异常（HTTP %d）" % r.status_code)
+        raise PortalError("门户返回异常（HTTP %d）" % r.status_code, transient=True)
     if data.get("code") != 200:
         raise PortalError(data.get("msg") or "门户返回失败")
     return data.get("data")

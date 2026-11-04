@@ -17,7 +17,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
-from . import auth, config, llm, media, newapi, portal, presets, store
+from . import auth, config, llm, media, newapi, portal, presets, showroom, store
 
 log = logging.getLogger("studio")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -69,6 +69,10 @@ def _public_job(job: dict, authors: dict = None) -> dict:
         "parent_id": job.get("parent_id"),
         "created_at": job["created_at"],
     }
+    out.update(media.public_marks(job))
+    if authors is None:
+        # 同步失败原因只给作者和管理员看，不进灵感广场和公开作品页
+        out["showroom_error"] = job.get("showroom_error") or ""
     if authors is not None:
         # 灵感广场只展示成片和提示词，作者上传的参考素材不公开
         out["author"] = authors.get(job.get("user_id"), "社区成员")
@@ -109,9 +113,12 @@ async def _download_outputs(job: dict, res: dict) -> dict:
         name = media.random_name(".mp4")
         try:
             await newapi.download(res["url"], media.path_of(name))
-            # 隐式标识写进文件元数据（显式水印由上游在画面上加）
-            await asyncio.to_thread(media.add_aigc_label, media.path_of(name), job["id"])
+            # 隐式标识写进文件元数据（显式水印由上游在画面上加）。写失败先留下成片，启动时补写。
+            labeled = await asyncio.to_thread(media.add_aigc_label, media.path_of(name), job["id"])
             fields["video_file"] = name
+            fields["aigc_labeled"] = 1 if labeled else 0
+            if not labeled:
+                log.warning("job %s 成片已保存，隐式标识没写上，启动时会补写", job["id"])
             info = await asyncio.to_thread(media.probe, media.path_of(name))
             fields.update(width=info["width"], height=info["height"], duration=round(info["duration"], 2))
             poster = media.random_name(".jpg")
@@ -181,11 +188,32 @@ async def _startup() -> None:
     jobs = store.unfinished_jobs()
     for job in jobs:
         _watch(job["id"])
-    retry = store.showroom_failed()
-    for job in retry:
-        _sync_later(job["id"])
-    log.info("AIGC 创作平台已启动 | Token 平台=%s | 恢复 %d 个进行中的任务 | 重试 %d 个展厅同步",
-             config.NEWAPI_BASE_URL, len(jobs), len(retry))
+    pending = store.showroom_pending(200)
+    showroom.start()
+    if pending:
+        showroom.schedule_flush(len(pending))
+    asyncio.create_task(_retry_aigc_labels())
+    log.info("AIGC 创作平台已启动 | Token 平台=%s | 恢复 %d 个进行中的任务 | 待补推展厅同步 %d",
+             config.NEWAPI_BASE_URL, len(jobs), len(pending))
+
+
+async def _retry_aigc_labels(limit: int = 50) -> None:
+    """成片落盘时隐式标识没写上的，启动后补写。文件已经不在的记下来，避免每次启动都扫。"""
+    jobs = store.unlabeled_videos(limit)
+    done = 0
+    for job in jobs:
+        path = media.path_of(job["video_file"])
+        if not path.is_file():
+            store.update_job(job["id"], aigc_labeled=-1)
+            continue
+        ok = await asyncio.to_thread(media.add_aigc_label, path, job["id"])
+        if ok:
+            store.update_job(job["id"], aigc_labeled=1)
+            done += 1
+        else:
+            log.warning("job %s 隐式标识补写失败，下次启动再试", job["id"])
+    if jobs:
+        log.info("补写 AI 生成隐式标识 %d/%d", done, len(jobs))
 
 
 @app.on_event("shutdown")
@@ -470,7 +498,8 @@ async def delete_job(job_id: str, user: dict = Depends(auth.current_user)):
     if task:
         task.cancel()
     if job.get("showroom_status") in ("synced", "failed") and job.get("publish_target"):
-        await _sync_showroom(job, "withdraw", "作者已删除作品")
+        if await showroom.sync_job(job, "withdraw", "作者已删除作品") == "ok":
+            showroom.schedule_flush()
     store.delete_job(job_id)
     media.delete_files(job.get("video_file"), job.get("poster_file"), job.get("last_frame_file"))
     return {"ok": True}
@@ -507,10 +536,7 @@ def _publish_target(request: Request, user: dict, wanted: str) -> str:
 
 
 def _author_ref(user: dict) -> dict:
-    """门户里认作者用的身份：统一认证的用户给平台用户ID，老账号给门户用户ID"""
-    if store.is_unified(user["id"]):
-        return {"platformUserId": user["id"].split(":", 1)[1]}
-    return {"userId": str(user.get("portal_user_id") or "")}
+    return store.author_ref(user)
 
 
 @app.post("/api/jobs/{job_id}/publish")
@@ -643,55 +669,18 @@ async def admin_showroom_sync(job_id: str, user: dict = Depends(auth.admin_user)
     job = store.get_job(job_id)
     if not job or not job.get("publish_target"):
         raise HTTPException(404, "作品不存在或没有发布到作品展厅")
-    ok = await _sync_showroom(job, *_showroom_action(job))
-    if not ok:
+    result = await showroom.sync_job(job, *showroom.action_for(job))
+    if result != "ok":
         raise HTTPException(502, (store.get_job(job_id) or {}).get("showroom_error") or "同步失败")
+    showroom.schedule_flush()
     return {"ok": True, "showroom_status": store.get_job(job_id).get("showroom_status")}
 
 
 # =========================================================================== 作品展厅（门户）
 
-def _showroom_action(job: dict) -> tuple:
-    """按作品现在的状态决定展厅里该公开还是下架"""
-    visible = (job.get("published") and job.get("review_status") == "approved" and not job.get("hidden")
-               and job["status"] == "succeeded")
-    return ("publish", "") if visible else ("withdraw", "已在 AIGC 创作平台撤回或撤下")
-
-
 def _sync_later(job_id: str, action: str = "", note: str = "") -> None:
-    """后台同步，不让审核、发布等操作等门户；失败记下来，启动时和管理员点「重新同步」时重试"""
-    async def run():
-        job = store.get_job(job_id)
-        if job:
-            await _sync_showroom(job, *((action, note) if action else _showroom_action(job)))
-    asyncio.create_task(run())
-
-
-async def _sync_showroom(job: dict, action: str, note: str = "") -> bool:
-    target = job.get("publish_target") or ""
-    portal_cfg = config.PORTALS.get(target)
-    if not portal_cfg:
-        return False
-    user = store.get_user(job.get("user_id")) or {}
-    if not user:
-        store.update_job(job["id"], showroom_status="failed", showroom_error="作者账号不存在")
-        return False
-    base = portal_cfg.get("public_url") or config.PUBLIC_URL
-    payload = dict(_author_ref(user), jobId=job["id"], action=action, note=note[:200],
-                   prompt=(job.get("prompt") or "")[:1500], modeLabel=presets.MODES.get(job.get("mode") or "t2v", ""),
-                   pageUrl="%s/work/%s" % (base, job["id"]),
-                   coverUrl=("%s/files/%s" % (base, job["poster_file"])) if job.get("poster_file") else "",
-                   mediaUrl=("%s/files/%s" % (base, job["video_file"])) if job.get("video_file") else "")
-    try:
-        data = await portal.sync_work(target, {k: str(v) for k, v in payload.items()})
-    except portal.PortalError as e:
-        store.update_job(job["id"], showroom_status="failed", showroom_error=str(e)[:300])
-        log.warning("job %s 同步进%s失败：%s", job["id"], SHOWROOMS.get(target, target), e)
-        return False
-    store.update_job(job["id"], showroom_status="synced" if action == "publish" else "withdrawn", showroom_error="",
-                     showroom_work_id=(data or {}).get("workId") or job.get("showroom_work_id"))
-    log.info("job %s %s %s", job["id"], "同步进" if action == "publish" else "下架自", SHOWROOMS.get(target, target))
-    return True
+    """后台同步，不让审核、发布等操作等门户。失败记下来：启动时、下次同步成功时、审核页「重新同步」时补推。"""
+    showroom.schedule(job_id, action, note)
 
 
 # =========================================================================== 平台「我的作品」（服务端调用）
@@ -783,6 +772,8 @@ def _project_out(project: dict) -> dict:
         "style": project.get("style") or "", "settings": project.get("settings") or {}, "shots": shots,
         "merged_url": _file_url(project.get("merged_file")), "merge_status": project.get("merge_status") or "",
         "merge_error": project.get("merge_error") or "", "updated_at": project["updated_at"],
+        "aigc_label": media.AIGC_BADGE if project.get("merged_file") else "",
+        "aigc_label_title": media.AIGC_BADGE_TITLE if project.get("merged_file") else "",
     }
 
 
@@ -792,7 +783,9 @@ async def list_projects(user: dict = Depends(auth.current_user)):
     for p in store.list_projects(user["id"]):
         shots = p.get("shots") or []
         out.append({"id": p["id"], "title": p.get("title") or "", "shots": len(shots),
-                    "merged_url": _file_url(p.get("merged_file")), "updated_at": p["updated_at"]})
+                    "merged_url": _file_url(p.get("merged_file")), "updated_at": p["updated_at"],
+                    "aigc_label": media.AIGC_BADGE if p.get("merged_file") else "",
+                    "aigc_label_title": media.AIGC_BADGE_TITLE if p.get("merged_file") else ""})
     return {"projects": out}
 
 

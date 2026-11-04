@@ -74,9 +74,10 @@ CREATE TABLE IF NOT EXISTS jobs (
     reviewed_at     REAL,
     reviewed_by     TEXT,
     publish_target  TEXT DEFAULT '',           -- 发布到哪个门户的作品展厅：park 园区作品展厅 / edu 校园作品广场
-    showroom_status TEXT DEFAULT '',           -- 同步进门户展厅：synced 已同步 / withdrawn 已下架 / failed 同步失败（启动时、管理员点「重新同步」时重试）
+    showroom_status TEXT DEFAULT '',           -- 同步进门户展厅：synced 已同步 / withdrawn 已下架 / failed 失败（启动时、下次同步成功时、管理员点「重新同步」时补推）
     showroom_error  TEXT,
     showroom_work_id TEXT,                     -- 门户 portal_work 的作品ID
+    aigc_labeled    INTEGER DEFAULT 0,         -- 成片文件已写入隐式标识：1 已写 / 0 待补写 / -1 文件不在
     created_at      REAL NOT NULL,
     updated_at      REAL NOT NULL
 );
@@ -127,7 +128,8 @@ def init() -> None:
         job_cols = [r["name"] for r in c.execute("PRAGMA table_info(jobs)").fetchall()]
         for col, ddl in (("review_status", "TEXT DEFAULT ''"), ("review_note", "TEXT"),
                          ("reviewed_at", "REAL"), ("reviewed_by", "TEXT"), ("publish_target", "TEXT DEFAULT ''"),
-                         ("showroom_status", "TEXT DEFAULT ''"), ("showroom_error", "TEXT"), ("showroom_work_id", "TEXT")):
+                         ("showroom_status", "TEXT DEFAULT ''"), ("showroom_error", "TEXT"), ("showroom_work_id", "TEXT"),
+                         ("aigc_labeled", "INTEGER DEFAULT 0")):
             if col not in job_cols:
                 c.execute("ALTER TABLE jobs ADD COLUMN %s %s" % (col, ddl))
                 if col == "review_status":
@@ -168,6 +170,13 @@ def new_id(n: int = 12) -> str:
 def is_unified(uid: str) -> bool:
     """统一认证的用户（编号 u:平台用户 ID）：三个入口是同一个人"""
     return str(uid or "").startswith("u:")
+
+
+def author_ref(user: dict) -> dict:
+    """门户里认作者用的身份：统一认证的用户给平台用户ID，老账号给门户用户ID"""
+    if is_unified(user.get("id")):
+        return {"platformUserId": str(user["id"]).split(":", 1)[1]}
+    return {"userId": str(user.get("portal_user_id") or "")}
 
 
 def upsert_user(info: dict, edition: str) -> dict:
@@ -354,10 +363,33 @@ def review_queue(status: str = "pending", limit: int = 100) -> list:
     return [_row(r) for r in rows]
 
 
-def showroom_failed(limit: int = 200) -> list:
-    """同步进门户作品展厅失败、等重试的作品"""
+def showroom_pending(limit: int = 200) -> list:
+    """该进展厅还没对齐的作品，启动时和下一次同步成功时补推。
+
+    该公开但还不是 synced（含没来得及写失败、进程中途停掉）；
+    该下架但状态还是 synced / failed（撤回、驳回、撤下之后没推成功）。
+    门户按 source=aigc 与作品 ID 更新同一行，重复推不会多出作品。
+    """
+    visible = "published = 1 AND COALESCE(hidden, 0) = 0 AND status = 'succeeded' AND review_status = 'approved'"
+    sql = (
+        "SELECT * FROM jobs WHERE COALESCE(publish_target, '') != '' AND ("
+        "( " + visible + " ) AND COALESCE(showroom_status, '') != 'synced'"
+        " OR COALESCE(showroom_status, '') IN ('synced', 'failed') AND NOT ( " + visible + " )"
+        ") ORDER BY updated_at LIMIT ?"
+    )
     with _lock, _conn() as c:
-        rows = c.execute("SELECT * FROM jobs WHERE showroom_status = 'failed' ORDER BY updated_at LIMIT ?", (limit,)).fetchall()
+        rows = c.execute(sql, (limit,)).fetchall()
+    return [_row(r) for r in rows]
+
+
+def unlabeled_videos(limit: int = 50) -> list:
+    """成片已落盘、隐式标识还没写上的作品（启动时补写）"""
+    with _lock, _conn() as c:
+        rows = c.execute(
+            "SELECT * FROM jobs WHERE status = 'succeeded' AND COALESCE(video_file, '') != ''"
+            " AND COALESCE(aigc_labeled, 0) = 0 ORDER BY updated_at LIMIT ?",
+            (limit,),
+        ).fetchall()
     return [_row(r) for r in rows]
 
 

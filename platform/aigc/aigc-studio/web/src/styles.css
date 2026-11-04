@@ -104,6 +104,22 @@ table { font-variant-numeric: tabular-nums; }
   .btn, .seg button { min-height: 44px; }
   input, textarea, select { font-size: 16px !important; }
 }
+/* 《人工智能生成合成内容标识办法》：在内容周边添加显著的提示标识。画面内水印由生成时强制打开，文件内另有隐式标识。 */
+.ai-frame { position: relative; }
+.ai-mark {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .spinner { animation: none; }

@@ -1,6 +1,7 @@
 """素材与成片处理：校验上传、生成封面、读取时长，以及分镜合成（ffmpeg）。"""
 import asyncio
 import json
+import logging
 import shutil
 import subprocess
 import uuid
@@ -9,6 +10,15 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from . import config
+
+log = logging.getLogger("studio.media")
+
+# 页面上的显式提示（《人工智能生成合成内容标识办法》：内容周边显著标识）。
+# 画面右下角的「AI 生成」水印由上游 watermark 强制打上；文件里的隐式标识见 aigc_label_args。
+# 门户展厅的说明文字由门户在同步时自己写（来源 aigc），这里只保证 AIGC 作品页、卡片、详情用同一句。
+AIGC_BADGE = "AI 生成"
+AIGC_BADGE_TITLE = "本内容由人工智能生成"
+AIGC_NOTE = "本作品由 AIupOPC AIGC 创作平台使用 AI 生成，已通过平台审核。"
 
 IMAGE_MIME = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp", "image/bmp": ".bmp", "image/gif": ".gif"}
 VIDEO_MIME = {"video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm"}
@@ -140,33 +150,82 @@ def save_audio(raw: bytes, ext: str) -> dict:
     return {"file": name, "duration": info["duration"]}
 
 
-def aigc_label_args(produce_id: str) -> list:
-    """AI 生成内容隐式标识（《人工智能生成合成内容标识办法》、GB 45438-2025）：写进视频文件元数据"""
-    label = json.dumps({
-        "Label": "1",                              # 1 = 人工智能生成
-        "ContentProducer": config.AIGC_PRODUCER,   # 生成合成服务提供者
-        "ProduceID": produce_id,                   # 内容制作编号
+def aigc_label_payload(produce_id: str) -> dict:
+    """隐式标识正文（GB 45438-2025）：Label=1 表示人工智能生成"""
+    return {
+        "Label": "1",
+        "ContentProducer": config.AIGC_PRODUCER,
+        "ProduceID": produce_id,
         "ReservedCode1": "",
         "ContentPropagator": config.AIGC_PRODUCER,
         "PropagateID": produce_id,
         "ReservedCode2": "",
-    }, ensure_ascii=False, separators=(",", ":"))
+    }
+
+
+def aigc_label_args(produce_id: str) -> list:
+    """AI 生成内容隐式标识（《人工智能生成合成内容标识办法》、GB 45438-2025）：写进视频文件元数据"""
+    label = json.dumps(aigc_label_payload(produce_id), ensure_ascii=False, separators=(",", ":"))
     return ["-metadata", "AIGC=" + label, "-metadata", "comment=AI 生成（%s）" % config.AIGC_PRODUCER,
             "-movflags", "+faststart+use_metadata_tags"]
 
 
+def public_marks(job: dict) -> dict:
+    """对外展示字段。生成成功才带标识；进行中、失败的还没有成片。"""
+    if (job or {}).get("status") != "succeeded":
+        return {"aigc_label": "", "aigc_label_title": "", "aigc_note": "",
+                "aigc_producer": "", "aigc_produce_id": ""}
+    return {
+        "aigc_label": AIGC_BADGE,
+        "aigc_label_title": AIGC_BADGE_TITLE,
+        "aigc_note": AIGC_NOTE,
+        "aigc_producer": config.AIGC_PRODUCER,
+        "aigc_produce_id": job["id"],
+    }
+
+
+def read_aigc_label(path: Path) -> dict:
+    """读出文件里的 AIGC 隐式标识；没有或解析不了时返回空字典"""
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format_tags=AIGC", "-of", "json", str(path)],
+            capture_output=True, text=True, timeout=30, check=True,
+        ).stdout
+        tags = (json.loads(out).get("format") or {}).get("tags") or {}
+        raw = tags.get("AIGC") or tags.get("aigc") or ""
+        data = json.loads(raw) if raw else {}
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def label_matches(path: Path, produce_id: str) -> bool:
+    data = read_aigc_label(path)
+    expect = aigc_label_payload(produce_id)
+    return all(data.get(k) == expect[k] for k in ("Label", "ContentProducer", "ProduceID", "ContentPropagator", "PropagateID"))
+
+
 def add_aigc_label(path: Path, produce_id: str) -> bool:
-    """给已有视频补写隐式标识（只换封装、不重新编码，几秒内完成）；失败时保留原文件"""
+    """给已有视频补写隐式标识（只换封装、不重新编码）；写不上时保留原文件。
+    已经写对的直接返回，方便启动时补写扫过旧文件。"""
+    if not path.is_file():
+        return False
+    if label_matches(path, produce_id):
+        return True
     tmp = path.with_name(path.stem + ".label" + path.suffix)
     try:
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(path), "-map", "0", "-c", "copy",
                         *aigc_label_args(produce_id), str(tmp)],
                        capture_output=True, timeout=120, check=True)
-        if tmp.exists() and tmp.stat().st_size > 0:
+        if tmp.is_file() and tmp.stat().st_size > 0 and label_matches(tmp, produce_id):
             tmp.replace(path)
             return True
-    except Exception:
-        pass
+        log.warning("隐式标识写入后读不回来：%s", path.name)
+    except subprocess.CalledProcessError as e:
+        err = e.stderr.decode("utf-8", "replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
+        log.warning("隐式标识写入失败 %s：%s", path.name, err[-300:])
+    except Exception as e:
+        log.warning("隐式标识写入失败 %s：%s", path.name, e)
     finally:
         tmp.unlink(missing_ok=True)
     return False

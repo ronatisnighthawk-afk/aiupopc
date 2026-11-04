@@ -94,7 +94,10 @@
         </div>
 
         <div v-if="project.merged_url || project.merge_status === 'failed'" class="merged panel">
-          <video v-if="project.merged_url" :src="project.merged_url" controls playsinline></video>
+          <div v-if="project.merged_url" class="ai-frame">
+            <video :src="project.merged_url" controls playsinline></video>
+            <span class="ai-mark" :title="project.aigc_label_title || '本内容由人工智能生成'">{{ project.aigc_label || 'AI 生成' }}</span>
+          </div>
           <div class="merged-info">
             <b>成片</b>
             <span v-if="project.merge_status === 'failed'" class="err">合成失败：{{ project.merge_error }}</span>
@@ -129,7 +132,10 @@
               </div>
             </div>
             <div class="shot-preview">
-              <video v-if="shot.job?.status === 'succeeded'" :src="shot.job.video_url" :poster="shot.job.poster_url || undefined" controls preload="none"></video>
+              <template v-if="shot.job?.status === 'succeeded'">
+                <video :src="shot.job.video_url" :poster="shot.job.poster_url || undefined" controls preload="none"></video>
+                <span v-if="aigcLabel(shot.job)" class="ai-mark" :title="aigcLabelTitle(shot.job)">{{ aigcLabel(shot.job) }}</span>
+              </template>
               <div v-else-if="shot.job && shot.job.status !== 'failed'" class="pv-state"><span class="spinner"></span>{{ shot.job.status === 'running' ? '生成中' : '排队中' }}</div>
               <div v-else-if="shot.job?.status === 'failed'" class="pv-state err">{{ shot.job.error || '生成失败' }}</div>
               <div v-else class="pv-state muted">未生成</div>
@@ -146,7 +152,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import { api } from '@/api';
-import { loadModels, refreshBalance, state, toast } from '@/store';
+import { aigcLabel, aigcLabelTitle, loadModels, refreshBalance, state, toast } from '@/store';
 
 const route = useRoute();
 const project = ref(null);
@@ -481,6 +487,7 @@ onBeforeUnmount(() => clearInterval(timer));
 }
 
 .shot-preview {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 9;
