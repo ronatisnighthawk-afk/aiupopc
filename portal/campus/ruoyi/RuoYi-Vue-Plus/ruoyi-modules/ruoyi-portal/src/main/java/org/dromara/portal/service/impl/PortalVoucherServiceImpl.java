@@ -69,6 +69,11 @@ public class PortalVoucherServiceImpl implements IPortalVoucherService {
      */
     public static final String RETRY_MARK = "[retry]";
 
+    /**
+     * 失败说明写进申请摘要时会去掉上面的标记。申请中心靠这句话认出「还要重试发券」，改文案时两边一起改
+     */
+    public static final String RETRY_HINT = "发放失败";
+
     private static final String RULE_ON = "0";
     private static final String RULE_OFF = "1";
     private static final Map<String, String> TRIGGER_EDITION = Map.of(
@@ -634,7 +639,7 @@ public class PortalVoucherServiceImpl implements IPortalVoucherService {
                     + voucher.getExpireTime().format(DAY) + " 到期");
             } catch (Exception e) {
                 failed = true;
-                notes.add(rule.getRuleName() + " 发放失败，稍后自动重试");
+                notes.add(rule.getRuleName() + " " + RETRY_HINT + "，稍后自动重试");
                 log.error("自动发券失败：规则 {}，来源 {}，用户 {}：{}", rule.getRuleId(), refKey, platformUserId, e.getMessage());
             }
         }
