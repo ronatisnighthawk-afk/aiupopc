@@ -14,6 +14,7 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - ./guards:/etc/caddy/guards:ro
+      - ./storefront:/srv/storefront:ro
       - caddy_data:/data
       - caddy_config:/config
     networks:

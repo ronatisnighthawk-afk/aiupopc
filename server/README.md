@@ -13,4 +13,6 @@
 | `etc/docker-daemon.json` | `/etc/docker/daemon.json` | 镜像加速与容器日志轮转（20m × 3） |
 | `community-ui/`（`compose.yaml`、`deploy-ui.sh`、`releases/<release>/`） | `/opt/aiupopc-ui/` | 模型聚合平台控制台的皮肤层：nginx 反代 new-api 的页面，用 `sub_filter` 注入 `community.css`，并提供 `token-home.html`（首页，由 `platform/token/deploy-token.sh brand` 维护）。每个 release 一个目录，旧的留着回退。10-26 起用 `community-20261026-2a-v2`（钱包页隐藏兑换码输入，兑换码只在 AI 平台用）；上一个 `community-20261021-01a15483-v1` 原样入库。换 release：打包 `tar -czf community-ui.tgz -C server community-ui` 传到 `/tmp`，`bash /opt/aiupopc-ui/deploy-ui.sh <release>`（先在 edge 网络里校验 nginx 配置，再切挂载、重建容器；容器的 compose 项目名是 `aiupopc-community-ui`）。网关里 api 站点块的样式路由 10-26 起是通用的 `/aiupopc-ui/*`，换 release 不用再改 Caddyfile |
 
+中文店面（2026-11-06）：`platform/token/` 的静态页由 `deploy-token.sh brand` 拷到 `/opt/edge/caddy/storefront`，并在 `api.aiupopc.cn` 里用 `file_server` 接管 GET/HEAD 的 `/`、`/quickstart`、`/terms`、`/privacy`、`/storefront.css`。第一次会给 Caddy 加上卷 `./storefront:/srv/storefront:ro` 并重建容器。`HomePageContent` 保持为空；`/pricing`、`/login`、控制台和 `/v1` 仍反代 new-api。步骤和回退见 `platform/token/README.md`。不要重跑 `edge/switch-domains.sh`（会把 api 站点块写回纯反代）。
+
 `/opt/edge/caddy/guards/aigc.caddy`（旧的 Basic Auth 口令哈希）已不再使用，不入库。各应用的 `secrets.env`、`ACCESS.txt` 永远不入库。

@@ -5,7 +5,8 @@
 # 只有管理页（渠道、用户、兑换码、系统设置、模型管理等，@community_token_admin_html）过门禁。本脚本负责在 api 站点块里
 # 定义这个匹配器，去掉当初把首页和价格页跳走的规则（/register、/sign-up 仍跳到 AI 平台注册），
 # 给 AI 平台一键进入用的 POST /api/oauth/state 补上跨域头（只认 https://ai.aiupopc.cn），
-# 并且（2026-10-28 起）页面直接由 new-api 提供、不再经过 community-ui 换肤层。可重复执行。
+# 并且（2026-10-28 起）页面直接由 new-api 提供、不再经过 community-ui 换肤层。
+# 2026-11-06 起的中文店面路由（@storefront_*，标记 aiupopc-storefront）由 platform/token/deploy-token.sh brand 插入，本脚本不增删它。可重复执行。
 # 用法：bash /opt/edge/caddy/ops-gate.sh            第一次运行生成运维账号口令，并给四个站点块加上门禁（已有的不重复加）
 #       bash /opt/edge/caddy/ops-gate.sh rotate     换一个新口令
 # 口令只存在服务器 /opt/edge/caddy/guards/ops-gate.txt（600），查看：cat /opt/edge/caddy/guards/ops-gate.txt

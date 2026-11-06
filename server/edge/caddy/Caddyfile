@@ -136,6 +136,30 @@ api.aiupopc.cn {
         method GET HEAD
         path /register /sign-up
     }
+    # BEGIN aiupopc-storefront-matchers
+    # 中文店面（静态文件 /srv/storefront）。只接 GET/HEAD，不改 new-api 的 HomePageContent。
+    # /pricing、/login、/keys、/wallet、/usage-logs、/v1 仍走后面的 new-api。deploy-token.sh brand 维护这段。
+    @storefront_home {
+        method GET HEAD
+        path / /token-home.html
+    }
+    @storefront_quickstart {
+        method GET HEAD
+        path /quickstart /quickstart.html
+    }
+    @storefront_terms {
+        method GET HEAD
+        path /terms /terms.html
+    }
+    @storefront_privacy {
+        method GET HEAD
+        path /privacy /privacy.html
+    }
+    @storefront_asset {
+        method GET HEAD
+        path /storefront.css
+    }
+    # END aiupopc-storefront-matchers
     route {
         handle @api_public_register {
             redir https://ai.aiupopc.cn/register 302
@@ -145,6 +169,42 @@ api.aiupopc.cn {
             Access-Control-Allow-Origin https://ai.aiupopc.cn
             Vary Origin
         }
+        # BEGIN aiupopc-storefront-handles
+        handle @storefront_home {
+            root * /srv/storefront
+            rewrite * /token-home.html
+            header Cache-Control no-cache
+            header X-Content-Type-Options nosniff
+            file_server
+        }
+        handle @storefront_quickstart {
+            root * /srv/storefront
+            rewrite * /quickstart.html
+            header Cache-Control no-cache
+            header X-Content-Type-Options nosniff
+            file_server
+        }
+        handle @storefront_terms {
+            root * /srv/storefront
+            rewrite * /terms.html
+            header Cache-Control no-cache
+            header X-Content-Type-Options nosniff
+            file_server
+        }
+        handle @storefront_privacy {
+            root * /srv/storefront
+            rewrite * /privacy.html
+            header Cache-Control no-cache
+            header X-Content-Type-Options nosniff
+            file_server
+        }
+        handle @storefront_asset {
+            root * /srv/storefront
+            header Cache-Control no-cache
+            header X-Content-Type-Options nosniff
+            file_server
+        }
+        # END aiupopc-storefront-handles
         import /etc/caddy/guards/ops-api.caddy
         handle {
             # Includes /api/*, /v1/*, /mj/*, /pg/*, /static/*, /assets/*,

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>十分钟接入 · AIupOPC 模型聚合</title>
+  <meta name="description" content="注册、登录控制台、创建 API Key、把 base_url 设为 https://api.aiupopc.cn/v1，完成第一次调用。" />
+  <link rel="canonical" href="https://api.aiupopc.cn/quickstart" />
+  <link rel="icon" href="https://aiupopc.cn/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="storefront.css" />
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span><b>AIupOPC</b><small>模型聚合 · 统一 API</small></span>
+      </a>
+      <nav class="nav" aria-label="店面">
+        <a href="/">首页</a>
+        <a href="/quickstart" aria-current="page">Quick Start</a>
+        <a href="/pricing">查看价目</a>
+        <a href="https://ai.aiupopc.cn/docs">接入文档</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="/login">登录控制台</a>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="wrap">
+      <p class="eyebrow">Quick Start · 大约 10 分钟</p>
+      <h1>注册、拿 Key、改地址、发出第一次调用。</h1>
+      <p class="lead" style="margin-top:10px">控制台仍是现在这套：登录、密钥、余额、用量都走已有页面。下面只串起最短路径。模型标识和单价以<a href="/pricing">价目页</a>为准。更多客户端配置见<a href="https://ai.aiupopc.cn/docs">接入文档</a>。</p>
+
+      <ol class="steps" style="margin-top:22px">
+        <li>
+          <time>约 2 分钟</time>
+          <div>
+            <h3>注册 AIupOPC 账号</h3>
+            <p>已有账号可跳过。注册在 AI 平台完成：<a href="https://ai.aiupopc.cn/register">https://ai.aiupopc.cn/register</a>。本站的注册地址也会跳到同一页。</p>
+          </div>
+        </li>
+        <li>
+          <time>约 1 分钟</time>
+          <div>
+            <h3>登录控制台</h3>
+            <p>打开 <a href="/login">登录页</a>，使用 AIupOPC 账号进入现有控制台。未登录时，下面的密钥、余额、用量页也会先要求登录。</p>
+          </div>
+        </li>
+        <li>
+          <time>约 2 分钟</time>
+          <div>
+            <h3>创建 API Key，看一下余额</h3>
+            <p>在 <a href="/keys">密钥</a> 页新建一把 Key，复制以 sk- 开头的密钥。只放在服务端或本机环境变量里，不要写进前端页面或公开仓库。余额在 <a href="/wallet">钱包</a>。额度为 0 时先到 AI 平台 <a href="https://ai.aiupopc.cn/user?tab=wallet">钱包与券</a> 充值，店面不另开收银台。</p>
+          </div>
+        </li>
+        <li>
+          <time>约 5 分钟</time>
+          <div>
+            <h3>把 base_url 设成平台地址，发出第一次调用</h3>
+            <p>地址固定为 <b>https://api.aiupopc.cn/v1</b>。把 <b>MODEL_ID</b> 换成价目页上的模型标识。Python 用官方 SDK 的 <b>base_url</b>；Node SDK 字段名是 <b>baseURL</b>，值相同。</p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="code-card" style="margin-top:18px">
+        <div class="code-bar">
+          <b>Python · pip install openai</b>
+          <button class="copy" type="button" data-copy="py">复制</button>
+        </div>
+        <pre class="code" id="py" tabindex="0"><code><span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+client = OpenAI(
+    base_url=<span class="str">"https://api.aiupopc.cn/v1"</span>,
+    api_key=<span class="str">"sk-你的密钥"</span>,
+)
+
+resp = client.chat.completions.create(
+    model=<span class="str">"MODEL_ID"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"你好"</span>}],
+)
+<span class="kw">print</span>(resp.choices[0].message.content)</code></pre>
+        <p class="code-note">返回一段文本，就说明地址、密钥和模型标识这三项是通的。</p>
+      </div>
+
+      <div class="code-card" style="margin-top:12px">
+        <div class="code-bar">
+          <b>curl</b>
+          <button class="copy" type="button" data-copy="curl">复制</button>
+        </div>
+        <pre class="code" id="curl" tabindex="0"><code>curl https://api.aiupopc.cn/v1/chat/completions \
+  -H <span class="str">"Authorization: Bearer sk-你的密钥"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"model":"MODEL_ID","messages":[{"role":"user","content":"你好"}]}'</span></code></pre>
+        <p class="code-note">调用记录在 <a href="/usage-logs">用量</a> 页。命令行和桌面客户端的配置见 <a href="https://ai.aiupopc.cn/docs">https://ai.aiupopc.cn/docs</a>。</p>
+      </div>
+
+      <div class="grid-3" style="margin-top:16px">
+        <a class="card" href="/keys"><div class="idx">控制台</div><h3>API Key</h3><p>创建、复制、停用密钥。</p></a>
+        <a class="card" href="/wallet"><div class="idx">控制台</div><h3>余额</h3><p>查看当前额度。充值走 AI 平台钱包。</p></a>
+        <a class="card" href="/usage-logs"><div class="idx">控制台</div><h3>用量</h3><p>按调用查看模型和消耗。</p></a>
+      </div>
+
+      <footer class="foot">
+        <div class="foot-inner">
+          <span>© 2026 AIupOPC 模型聚合</span>
+          <nav aria-label="页脚">
+            <a href="/terms">服务条款</a>
+            <a href="/privacy">隐私说明</a>
+            <a href="/pricing">查看价目</a>
+            <a href="/login">登录控制台</a>
+            <a href="https://ai.aiupopc.cn/docs">接入文档</a>
+            <a href="https://beian.miit.gov.cn/" rel="noopener noreferrer">冀ICP备2026006567号-2</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  </main>
+  <script>
+    document.querySelectorAll("[data-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var el = document.getElementById(btn.getAttribute("data-copy"));
+        var text = el ? el.innerText : "";
+        var done = function () {
+          btn.textContent = "已复制";
+          setTimeout(function () { btn.textContent = "复制"; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {});
+        }
+      });
+    });
+  </script>
+</body>
+</html>
