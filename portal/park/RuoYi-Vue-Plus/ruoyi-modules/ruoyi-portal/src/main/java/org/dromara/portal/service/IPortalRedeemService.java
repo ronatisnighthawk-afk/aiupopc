@@ -19,9 +19,17 @@ public interface IPortalRedeemService {
     PageResult<PortalRedeemCodeVo> queryPageList(PortalRedeemCodeBo bo, PageQuery pageQuery);
 
     /**
-     * 批量生成兑换码，返回生成的兑换码
+     * 批量生成兑换码，返回生成的兑换码。remark 是客户备注，同一次生成写入同一备注，参数名不变
      */
     List<String> generate(int count, BigDecimal amount, String batchName, LocalDateTime expireTime, String remark);
+
+    /**
+     * 按批次导出全部状态的兑换码 CSV（UTF-8，带 BOM）。未使用、已使用、已作废都包含。
+     *
+     * @param batchNo 批次号（1–32 位字母或数字）
+     * @return CSV 字节（含 UTF-8 BOM）
+     */
+    byte[] exportBatchCsv(String batchNo);
 
     /**
      * 作废未使用的兑换码，返回作废数量

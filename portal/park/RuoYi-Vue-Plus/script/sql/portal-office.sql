@@ -159,7 +159,7 @@ create table if not exists portal_redeem_code (
     create_time     datetime                                 comment '创建时间',
     update_by       bigint(20)    default null               comment '更新者',
     update_time     datetime                                 comment '更新时间',
-    remark          varchar(500)  default null               comment '备注',
+    remark          varchar(500)  default null               comment '客户备注（交付企业客户时可见，如合同号、客户名；同一次生成写入同一备注）',
     primary key (code_id),
     unique key uk_redeem_code (code),
     key idx_redeem_batch (batch_no),
@@ -203,3 +203,18 @@ set @ddl := if((select count(*) from information_schema.columns
 prepare add_redeem_source from @ddl;
 execute add_redeem_source;
 deallocate prepare add_redeem_source;
+
+-- 2026-11-06 客户备注：沿用 remark，不新增列。已建表只在注释还不是「客户备注」时改注释
+set @ddl := if((select column_comment from information_schema.columns
+                where table_schema = database() and table_name = 'portal_redeem_code' and column_name = 'remark')
+               = '客户备注（交付企业客户时可见，如合同号、客户名；同一次生成写入同一备注）',
+               'select 1',
+               'alter table portal_redeem_code modify column remark varchar(500) default null comment ''客户备注（交付企业客户时可见，如合同号、客户名；同一次生成写入同一备注）''');
+prepare fix_redeem_remark from @ddl;
+execute fix_redeem_remark;
+deallocate prepare fix_redeem_remark;
+
+-- 批次导出权限。已有兑换码菜单的角色一并授上；超管 *:*:* 不依赖这条
+insert ignore into sys_menu values(1778000000000000135, '兑换码导出', 1778000000000000014, 5, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:redeemCode:export', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '按批次导出全部状态的兑换码 CSV');
+insert ignore into sys_role_menu (role_id, menu_id)
+select role_id, 1778000000000000135 from sys_role_menu where menu_id = 1778000000000000014;

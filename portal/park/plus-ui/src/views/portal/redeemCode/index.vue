@@ -17,6 +17,9 @@
           <el-form-item label="批次名称" prop="batchName">
             <el-input v-model="queryParams.batchName" placeholder="请输入批次名称" clearable @keyup.enter="handleQuery" />
           </el-form-item>
+          <el-form-item label="批次号" prop="batchNo">
+            <el-input v-model="queryParams.batchNo" placeholder="导出时必填，见列表批次下方" clearable @keyup.enter="handleQuery" />
+          </el-form-item>
           <el-form-item label="状态" prop="status">
             <el-select v-model="queryParams.status" placeholder="全部" clearable>
               <el-option v-for="dict in portal_redeem_status" :key="dict.value" :label="dict.label" :value="dict.value" />
@@ -43,6 +46,9 @@
           </div>
           <div class="toolbar-actions">
             <el-button v-hasPermi="['portal:redeemCode:add']" type="primary" plain icon="Plus" @click="openGenerate">生成兑换码</el-button>
+            <el-button v-hasPermi="['portal:redeemCode:export']" type="success" plain icon="Download" :loading="exporting" @click="handleExport">
+              导出批次
+            </el-button>
             <el-button
               v-hasPermi="['portal:redeemCode:edit']"
               type="warning"
@@ -82,6 +88,9 @@
             <div>{{ scope.row.batchName }}</div>
             <div class="sub-text">{{ scope.row.batchNo }}</div>
           </template>
+        </el-table-column>
+        <el-table-column label="客户备注" prop="remark" min-width="160" :show-overflow-tooltip="true">
+          <template #default="scope">{{ scope.row.remark || '-' }}</template>
         </el-table-column>
         <el-table-column label="状态" align="center" prop="status" width="90">
           <template #default="scope">
@@ -136,8 +145,14 @@
             :disabled-date="(date: Date) => date.getTime() < Date.now() - 86400000"
           />
         </el-form-item>
-        <el-form-item label="备注" prop="remark">
-          <el-input v-model="generateForm.remark" type="textarea" :rows="2" maxlength="500" placeholder="如：合同号、收款记录，仅后台可见" />
+        <el-form-item label="客户备注" prop="remark">
+          <el-input
+            v-model="generateForm.remark"
+            type="textarea"
+            :rows="2"
+            maxlength="500"
+            placeholder="交付给企业客户时可见，如合同号、客户名。同一批码写入同一备注"
+          />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -162,7 +177,7 @@
 </template>
 
 <script setup name="PortalRedeemCode" lang="ts">
-import { delPortalRedeemCode, generatePortalRedeemCode, listPortalRedeemCode, voidPortalRedeemCode } from '@/api/portal/redeemCode';
+import { delPortalRedeemCode, exportPortalRedeemCode, generatePortalRedeemCode, listPortalRedeemCode, voidPortalRedeemCode } from '@/api/portal/redeemCode';
 import type { PortalRedeemCodeGenerateForm, PortalRedeemCodeQuery, PortalRedeemCodeVO } from '@/api/portal/redeemCode/types';
 import { useLoading } from '@/hooks/async/useLoading';
 import { useDialogState } from '@/hooks/dialog/useDialogState';
@@ -171,6 +186,8 @@ import { useSearchToggle } from '@/hooks/form/useSearchToggle';
 import { useTableSelection } from '@/hooks/table/useTableSelection';
 import modal from '@/plugins/modal';
 import { useDict } from '@/utils/dict';
+import { blobValidate } from '@/utils/ruoyi';
+import { saveBlob } from '@/utils/save';
 
 const { portal_redeem_status } = toRefs<any>(useDict('portal_redeem_status'));
 
@@ -185,6 +202,7 @@ const { showSearch } = useSearchToggle();
 const queryFormRef = ref<ElFormInstance>();
 const generateFormRef = ref<ElFormInstance>();
 const generating = ref(false);
+const exporting = ref(false);
 const generatedCodes = ref<string[]>([]);
 const lastAmount = ref(0);
 
@@ -192,6 +210,7 @@ const queryParams = ref<PortalRedeemCodeQuery>({
   pageNum: 1,
   pageSize: 20,
   code: '',
+  batchNo: '',
   batchName: '',
   status: ''
 });
@@ -267,6 +286,35 @@ const submitGenerate = () => {
       generating.value = false;
     }
   });
+};
+
+/** 按筛选里的批次号导出该批全部状态 */
+const handleExport = async () => {
+  const batchNo = (queryParams.value.batchNo || '').trim();
+  if (!/^[0-9A-Za-z]{1,32}$/.test(batchNo)) {
+    modal.msgWarning('请先填写批次号（列表里批次名称下方的编号），再导出该批次');
+    return;
+  }
+  exporting.value = true;
+  try {
+    const data = await exportPortalRedeemCode(batchNo);
+    if (!blobValidate(data)) {
+      let message = '导出失败';
+      try {
+        const rsp = JSON.parse(await data.text());
+        message = rsp?.msg || message;
+      } catch {
+        // 错误体不是 JSON 时用上面的默认提示
+      }
+      modal.msgError(message);
+      return;
+    }
+    saveBlob(data, `redeem-${batchNo}.csv`);
+  } catch {
+    // 请求拦截器已提示网络或权限错误
+  } finally {
+    exporting.value = false;
+  }
 };
 
 /** 作废 */

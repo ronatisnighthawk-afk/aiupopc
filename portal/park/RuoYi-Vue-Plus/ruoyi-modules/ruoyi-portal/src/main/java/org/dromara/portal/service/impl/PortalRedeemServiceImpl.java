@@ -35,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 /**
  * 兑换码 服务层实现：公共 AI 平台统一生成和核销；园区版、校园版门户用户的兑换转给平台，额度充进各自版本开通的 Token 账号
@@ -54,6 +55,7 @@ public class PortalRedeemServiceImpl implements IPortalRedeemService {
     private static final int CODE_LENGTH = 16;
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final DateTimeFormatter BATCH_TIME = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+    private static final Pattern BATCH_NO = Pattern.compile("^[0-9A-Za-z]{1,32}$");
     private static final TypeReference<Map<String, Object>> MAP_TYPE = new TypeReference<>() {
     };
 
@@ -74,6 +76,23 @@ public class PortalRedeemServiceImpl implements IPortalRedeemService {
             .orderByAsc(PortalRedeemCode::getCode);
         Page<PortalRedeemCodeVo> page = baseMapper.selectVoPage(pageQuery.build(), lqw);
         return PageResult.build(page.getRecords(), page.getTotal());
+    }
+
+    @Override
+    public byte[] exportBatchCsv(String batchNo) {
+        if (StringUtils.isBlank(batchNo)) {
+            throw new ServiceException("请填写批次号");
+        }
+        if (!BATCH_NO.matcher(batchNo).matches()) {
+            throw new ServiceException("批次号格式不正确");
+        }
+        // 不按状态过滤：未使用、已使用、已作废一并导出，供对账
+        List<PortalRedeemCode> rows = baseMapper.selectList(new LambdaQueryWrapper<PortalRedeemCode>()
+            .eq(PortalRedeemCode::getBatchNo, batchNo)
+            .orderByAsc(PortalRedeemCode::getCode)
+            .orderByAsc(PortalRedeemCode::getCodeId));
+        log.info("导出兑换码批次 {}，{} 条", batchNo, rows.size());
+        return RedeemBatchCsv.toBytes(rows);
     }
 
     @Override
@@ -256,7 +275,7 @@ public class PortalRedeemServiceImpl implements IPortalRedeemService {
         Page<PortalRedeemCodeVo> page = baseMapper.selectVoPage(pageQuery.build(), lqw
             .eq(PortalRedeemCode::getStatus, USED)
             .orderByDesc(PortalRedeemCode::getUsedTime));
-        // 批次与备注是运营内部信息
+        // 批次与客户备注是运营交付信息，用户兑换记录里不展示
         page.getRecords().forEach(vo -> {
             vo.setBatchNo(null);
             vo.setBatchName(null);

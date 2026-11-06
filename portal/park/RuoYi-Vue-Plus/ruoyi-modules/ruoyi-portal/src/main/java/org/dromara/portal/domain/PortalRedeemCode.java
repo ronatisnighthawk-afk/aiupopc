@@ -79,7 +79,7 @@ public class PortalRedeemCode extends BaseEntity {
     private Long usedQuota;
 
     /**
-     * 备注
+     * 客户备注（交付企业客户时可见，如合同号、客户名；同一次生成写入同一备注）
      */
     private String remark;
 

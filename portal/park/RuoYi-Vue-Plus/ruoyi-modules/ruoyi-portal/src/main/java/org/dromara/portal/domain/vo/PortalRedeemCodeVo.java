@@ -57,6 +57,9 @@ public class PortalRedeemCodeVo implements Serializable {
 
     private Long usedQuota;
 
+    /**
+     * 客户备注（交付企业客户时可见，如合同号、客户名）
+     */
     private String remark;
 
     private Long createBy;
