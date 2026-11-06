@@ -1,10 +1,10 @@
--- AIupOPC Token 超市（new-api，api.aiupopc.cn，冀ICP备2026006567号-2）品牌：AI 平台、园区版、校园版共用。
--- 2026-10-28 起用 new-api 原版界面：不再经过 community-ui 换肤层（网关直接转 new-api，见 server/edge/ops-gate.sh），
--- 首页用 new-api 自带的（HomePageContent 留空），站名改回「AIupOPC Token 超市」。
+-- AIupOPC 模型聚合（new-api，api.aiupopc.cn，冀ICP备2026006567号-2）品牌：AI 平台、园区版、校园版共用。
+-- 2026-10-28 起用 new-api 原版界面：不再经过 community-ui 换肤层（网关直接转 new-api，见 server/edge/ops-gate.sh）。
+-- 2026-11-06 起对外中文店面是独立静态页（platform/token/token-home.html 等），由 deploy-token.sh brand 挂到网关。
+-- HomePageContent 保持留空：不改 new-api 英文内核首页，也不把店面写进控制台。站名仍是控制台内核用的「AIupOPC Token 超市」。
 -- 2026-10-26 起对用户开放：用 AIupOPC 账号一键登录（OIDC，AI 平台是登录方，配置由 deploy-platform.sh 写入）；
 -- 注册和充值都在 AI 平台（兑换码或对公采购），钱包页的充值链接（TopUpLink）指向 AI 平台「我的 → 钱包与券」；
 -- 钱包页原生的兑换码要管理员先在 new-api 后台确认合规条款才能用；确认之前充值仍走 AI 平台兑换码（TopUpLink）。
--- 本目录的 token-home.html 是 10-27 的店面首页，换肤层停用后不再使用，留作备用（deploy-token.sh brand 仍会复制过去，无影响）。
 -- 文案不放厂商标识、授权类表述和价格数字。new-api 每 60 秒重新加载一次配置，写入后约一分钟生效。
 insert into public.options (key, value) values
   ('SystemName', $$AIupOPC Token 超市$$),

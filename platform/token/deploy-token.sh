@@ -2,7 +2,8 @@
 # 部署 Token 超市（new-api，api.aiupopc.cn）：公共平台层，园区版、校园版门户和公共 AI 平台都调用它。
 # 服务器目录 /opt/aiupopc-platform/newapi（compose 项目名 newapi，容器与数据卷名称不变）；密钥在 /opt/aiupopc-platform/secrets.env。
 # 用法：bash /opt/aiupopc-platform/newapi/deploy-token.sh [brand]
-#   brand：再写一遍 newapi-brand.sql 里的站点名称、页脚、关于页、充值链接（会覆盖在后台改过的这几项），并部署首页 token-home.html
+#   brand：再写一遍 newapi-brand.sql 里的站点名称、页脚、关于页、充值链接（会覆盖在后台改过的这几项）。
+#   HomePageContent 保持为空，不改 new-api 内核首页。中文店面由 install-storefront.py 挂到网关（见 README.md）。
 # 对外名称「AIupOPC 模型聚合平台」（2026-10-26 起对用户开放）；一键登录（OIDC）的配置由公共 AI 平台的 deploy-platform.sh 写入。
 # 自动定价（/opt/aiupopc-platform/pricing，每天 04:00）用同一个管理令牌，见 pricing/aiupopc-pricing.cron。
 # 管理令牌：new-api rc.41 起是具名访问令牌（nap_ 开头，库里只存 SHA-256 指纹，表 user_access_tokens）。网页上建要登录再做二次验证，
@@ -92,22 +93,49 @@ EOF
 log "  已就绪（尾号 ${NEWAPI_ADMIN_TOKEN: -4}，不过期；平台、园区、校园后端重新部署后才换用它）"
 
 if [ "${1:-}" = brand ]; then
-  log "[4] 站点品牌"
+  log "[4] 站点品牌（HomePageContent 仍为空，不改 new-api 内核首页）"
   docker compose exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -v ON_ERROR_STOP=1 -q' < newapi-brand.sql
   log "  已写入 newapi-brand.sql（new-api 约一分钟内重新加载）"
-  # 首页内容：HomePageContent 指向 park.aiupopc.cn/token-home.html，由 community-ui 容器从它挂载的 public 目录提供
-  ui=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/ui"}}{{.Source}}{{end}}{{end}}' aiupopc-community-ui 2>/dev/null || true)
-  if [ -f token-home.html ] && [ -n "$ui" ] && [ -d "$ui/park" ]; then
-    if ! cmp -s token-home.html "$ui/park/token-home.html"; then
-      [ -f "$ui/park/token-home.html" ] && cp -p "$ui/park/token-home.html" "$ui/park/token-home.html.bak-$(date +%Y%m%d%H%M%S)"
-      cp token-home.html "$ui/park/token-home.html"
-      chmod 644 "$ui/park/token-home.html"
-      log "  首页 token-home.html 已更新（$ui/park，旧文件已备份）"
-    else
-      log "  首页 token-home.html 无变化"
+
+  log "[5] 中文店面（Caddy 静态页，不经过 HomePageContent，也不覆盖 community-ui）"
+  E=/opt/edge/caddy
+  status=$(python3 "$N/install-storefront.py" --src "$N" --dest "$E/storefront" --caddyfile "$E/Caddyfile" --compose "$E/compose.yaml")
+  printf '%s\n' "$status" | sed 's/^/  /'
+  val() { printf '%s\n' "$status" | awk -F= -v k="$1" '$1==k { print substr($0, length(k)+2) }'; }
+  caddy_changed=$(val CADDY_CHANGED)
+  compose_changed=$(val COMPOSE_CHANGED)
+  caddy_bak=$(val CADDY_BACKUP)
+  compose_bak=$(val COMPOSE_BACKUP)
+  restore_edge() {
+    [ -n "$caddy_bak" ] && [ -f "$caddy_bak" ] && cp -p "$caddy_bak" "$E/Caddyfile"
+    [ -n "$compose_bak" ] && [ -f "$compose_bak" ] && cp -p "$compose_bak" "$E/compose.yaml"
+  }
+  if [ "$caddy_changed" = yes ] || [ "$compose_changed" = yes ]; then
+    if ! docker exec caddy-caddy-1 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile > /dev/null 2>&1; then
+      restore_edge
+      echo "  Caddyfile 校验失败，已还原网关配置" >&2
+      exit 1
     fi
+  fi
+  if [ "$compose_changed" = yes ]; then
+    # 第一次挂上 ./storefront 卷才会重建容器（公网入口短暂中断）。请在发布窗口执行。
+    if ! (cd "$E" && docker compose up -d > /dev/null); then
+      restore_edge
+      (cd "$E" && docker compose up -d > /dev/null) || true
+      echo "  重建 Caddy 失败，已尝试还原配置并重新拉起" >&2
+      exit 1
+    fi
+    log "  已挂载店面目录并重建 Caddy"
+  elif [ "$caddy_changed" = yes ]; then
+    if ! docker exec caddy-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile > /dev/null 2>&1; then
+      restore_edge
+      docker exec caddy-caddy-1 caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile > /dev/null 2>&1 || true
+      echo "  Caddy 重载失败，已还原配置" >&2
+      exit 1
+    fi
+    log "  已重载 Caddy（店面路由已生效）"
   else
-    log "  没找到 community-ui 的 public 目录或 token-home.html，首页未更新"
+    log "  网关路由无变化"
   fi
 fi
 

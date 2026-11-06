@@ -2,321 +2,146 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AIupOPC 模型聚合平台</title>
-  <link rel="icon" type="image/svg+xml" href="/brand-symbol.svg" />
-  <!-- AIupOPC 模型聚合平台（api.aiupopc.cn）的首页内容：new-api 的 HomePageContent 指向 https://park.aiupopc.cn/token-home.html，
-       由 community-ui 提供（页面以 iframe 嵌在模型聚合平台首页里，链接一律在顶层窗口打开）。
-       源文件在仓库 platform/token/token-home.html，deploy-token.sh brand 时复制到 community-ui 正在用的 release 的 public/park/。
-       文案遵守品牌规则：不放厂商标识、授权类表述和价格数字；货源只有国内备案模型。 -->
-  <style>
-    :root {
-      --paper: #fbf9f4;
-      --ink: #172c3e;
-      --muted: #586773;
-      --blue: #1767c9;
-      --blue-hover: #1256a8;
-      --coral: #df785e;
-      --mint: #e6f0e9;
-      --line: #d9dfda;
-      --soft: #f0f2e9;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-    * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body { margin: 0; color: var(--ink); background: var(--paper); font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; font-size: 14px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; text-decoration: none; }
-    a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
-    a:hover { color: var(--blue); }
-    h1, h2, h3, p { margin: 0; }
-    h1, h2, h3, b { font-weight: 600; }
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
-
-    .hero { padding: 44px 0 36px; }
-    .hero-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 56px; }
-    .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; letter-spacing: .6px; }
-    .eyebrow::before { content: ''; display: block; height: 6px; width: 6px; border-radius: 50%; background: var(--coral); }
-    h1 { margin: 16px 0 18px; font-size: 42px; line-height: 1.28; letter-spacing: -1.4px; }
-    h1 > span { color: var(--blue); }
-    .lead { max-width: 500px; color: var(--muted); font-size: 15px; line-height: 1.9; }
-    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-height: 46px; padding: 10px 20px; border: 1px solid transparent; border-radius: 6px; font-size: 14px; font-weight: 500; }
-    .btn-primary { color: #fff; background: var(--blue); }
-    .btn-primary:hover { color: #fff; background: var(--blue-hover); }
-    .btn-outline { color: var(--ink); border-color: #9baa9e; background: transparent; }
-    .btn-outline:hover { color: var(--blue); border-color: var(--blue); background: #f0f3ef; }
-    .sub-link { display: inline-block; margin-top: 16px; font-size: 13px; color: var(--muted); }
-    .sub-link:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-    .request-window { min-width: 0; border: 1px solid #344d60; background: #1a3143; color: #e2ebef; border-radius: 8px; overflow: hidden; }
-    .request-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 14px 20px; border-bottom: 1px solid #3c5262; }
-    .request-head b { font-size: 12px; font-weight: 500; }
-    .request-head span { color: #a7c5b8; font-family: var(--mono); font-size: 11px; }
-    .code { margin: 0; padding: 20px; min-height: 200px; font-family: var(--mono); font-size: 12px; line-height: 1.9; white-space: pre; overflow-x: auto; color: #dce7eb; }
-    .code .k { color: #9bd0bd; }
-    .code .s { color: #efbda6; }
-    .request-note { padding: 0 20px 16px; color: #b1c3ca; font-size: 11px; }
-
-    .vendors { padding: 4px 0 28px; }
-    .vendors-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; padding: 16px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .vendors-label { color: var(--muted); font-size: 12px; margin-right: 6px; }
-    .chip { padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; }
-    .vendors-count { margin-left: auto; color: var(--muted); font-size: 12px; }
-
-    .section { padding: 26px 0 30px; }
-    .section-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 20px; }
-    .section-head h2 { margin: 0 0 6px; font-size: 25px; line-height: 1.5; letter-spacing: -.5px; }
-    .section-head p { color: var(--muted); font-size: 13px; }
-    .more { display: inline-block; color: var(--blue); font-size: 13px; font-weight: 500; }
-    .more:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-    .features { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .feature { padding: 22px 22px 22px 0; }
-    .feature + .feature { padding-left: 22px; border-left: 1px solid var(--line); }
-    .feature-label { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-    .feature-label span { color: #a76148; font-size: 11px; font-family: var(--mono); }
-    .feature h3 { font-size: 15px; line-height: 1.5; }
-    .feature p { color: var(--muted); font-size: 13px; line-height: 1.85; }
-
-    .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .tool { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-    .tool:hover { border-color: var(--blue); }
-    .tool small { color: var(--muted); font-size: 11px; }
-    .tool b { font-size: 15px; }
-    .tool p { color: var(--muted); font-size: 13px; line-height: 1.75; }
-    .tool em { margin-top: auto; font-style: normal; color: var(--blue); font-size: 12px; }
-
-    .compare { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 13px; }
-    .compare th, .compare td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
-    .compare thead th { background: var(--soft); font-size: 12px; color: var(--muted); font-weight: 600; }
-    .compare tr:last-child td { border-bottom: 0; }
-    .compare td:first-child { width: 18%; font-weight: 600; white-space: nowrap; }
-    .compare td:last-child { color: #245c3c; }
-    .compare-wrap { overflow-x: auto; }
-
-    .models { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; border-top: 1px solid var(--line); }
-    .model { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 0; min-width: 0; border-bottom: 1px solid var(--line); }
-    .model-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .model b { font-size: 14px; line-height: 1.6; font-weight: 500; overflow-wrap: anywhere; font-family: var(--mono); }
-    .model .vendor { font-size: 12px; color: var(--muted); }
-    .model .desc { font-size: 12px; color: var(--muted); line-height: 1.75; }
-    .tag { padding: 1px 6px; font-size: 11px; background: var(--mint); color: #38634e; border-radius: 3px; }
-    .model-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
-
-    .steps { margin-top: 8px; padding: 30px 28px; background: var(--soft); border-radius: 8px; }
-    .steps h2 { font-size: 23px; margin: 0 0 6px; }
-    .steps > p { color: var(--muted); font-size: 13px; }
-    .step-list { counter-reset: step; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 22px 0 0; padding: 0; }
-    .step-list li { counter-increment: step; padding-top: 18px; border-top: 1px solid #c9d5c7; }
-    .step-list li::before { content: '0' counter(step); display: block; color: #48735b; font-size: 11px; font-family: var(--mono); margin-bottom: 10px; }
-    .step-list h3 { font-size: 15px; margin-bottom: 6px; }
-    .step-list p { color: var(--muted); font-size: 13px; line-height: 1.85; }
-    .step-list a { color: var(--blue); }
-
-    .biz { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; margin-top: 30px; padding: 24px 28px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-    .biz h2 { font-size: 19px; margin-bottom: 4px; }
-    .biz p { color: var(--muted); font-size: 13px; }
-
-    footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 24px; margin-top: 36px; padding: 22px 0 28px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-    footer nav { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-    footer a { color: var(--blue); }
-
-    @media (max-width: 1000px) {
-      .hero-inner { gap: 32px; }
-      h1 { font-size: 34px; }
-      .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .feature, .feature + .feature { padding: 18px 18px 18px 0; border-left: 0; }
-      .feature:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--line); }
-      .feature:nth-child(n+3) { border-top: 1px solid var(--line); }
-      .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 760px) {
-      .wrap { padding: 0 20px; }
-      .hero { padding-top: 28px; padding-bottom: 24px; }
-      .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-      h1 { font-size: 32px; }
-      .lead { font-size: 14px; }
-      .code { min-height: 0; font-size: 11px; padding: 16px; }
-      .vendors-count { margin-left: 0; width: 100%; }
-      .models { grid-template-columns: minmax(0, 1fr); }
-      .step-list { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-      .steps { padding: 24px 20px; }
-      .biz { padding: 20px; }
-    }
-    @media (max-width: 480px) {
-      .features { grid-template-columns: minmax(0, 1fr); }
-      .feature, .feature + .feature, .feature:nth-child(even) { padding: 16px 0; border-left: 0; }
-      .feature + .feature { border-top: 1px solid var(--line); }
-      .tools { grid-template-columns: minmax(0, 1fr); }
-      .actions .btn { flex: 1 1 100%; }
-      .section-head h2 { font-size: 22px; }
-      .compare { font-size: 12px; }
-      .compare th, .compare td { padding: 10px 10px; }
-      .compare td:first-child { white-space: normal; }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIupOPC 模型聚合 · 统一 API</title>
+  <meta name="description" content="AIupOPC 模型聚合是 OpenAI 兼容的统一 API 网关。把 base_url 设为 https://api.aiupopc.cn/v1，用控制台里的同一把 API Key 调用。价目以模型广场为准。" />
+  <link rel="canonical" href="https://api.aiupopc.cn/" />
+  <meta property="og:title" content="AIupOPC 模型聚合 · 统一 API" />
+  <meta property="og:description" content="OpenAI 兼容网关。base_url = https://api.aiupopc.cn/v1。密钥、余额和用量在现有控制台。" />
+  <meta property="og:url" content="https://api.aiupopc.cn/" />
+  <link rel="icon" href="https://aiupopc.cn/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="storefront.css" />
+  <!-- 中文店面首页。源文件 platform/token/token-home.html。
+       api.aiupopc.cn 的 GET / 由 Caddy 直接返回本文件（deploy-token.sh brand）。
+       不写入 new-api 的 HomePageContent，不替换控制台。价目仍是 /pricing。 -->
 </head>
 <body>
-  <main>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span><b>AIupOPC</b><small>模型聚合 · 统一 API</small></span>
+      </a>
+      <nav class="nav" aria-label="店面">
+        <a href="/" aria-current="page">首页</a>
+        <a href="/quickstart">Quick Start</a>
+        <a href="/pricing">查看价目</a>
+        <a href="https://ai.aiupopc.cn/docs">接入文档</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="/login">登录控制台</a>
+    </div>
+  </header>
+
+  <main id="main">
     <section class="hero">
-      <div class="wrap hero-inner">
+      <div class="wrap hero-grid">
         <div>
-          <p class="eyebrow">AIupOPC 模型聚合平台 · 大模型统一接入</p>
-          <h1>一个 Base URL，<br /><span>调用国产主流大模型。</span></h1>
-          <p class="lead">兼容 OpenAI 与 Claude 接口，一个令牌调用平台接入的全部模型，按实际用量计费。用 AIupOPC 账号一键登录，自己建 Key、看用量、在线体验；Claude Code、Codex、Cherry Studio 等工具填个地址就能用。</p>
+          <p class="eyebrow">OpenAI 兼容 · 统一 API 网关</p>
+          <h1>一个 base_url，调用统一 API。</h1>
+          <p class="lead">AIupOPC 模型聚合把已接入的模型收成一个 OpenAI 兼容地址。SDK 只改地址和密钥，换模型只改名字。能调哪些模型、怎么计价，以模型广场为准；密钥、余额和用量在现有控制台里看。</p>
+          <p class="base-pill">base_url = https://api.aiupopc.cn/v1</p>
           <div class="actions">
-            <a class="btn btn-primary" target="_top" href="https://ai.aiupopc.cn/oauth/start">用 AIupOPC 账号登录 <span aria-hidden="true">↗</span></a>
-            <a class="btn btn-outline" target="_top" href="https://ai.aiupopc.cn/docs">查看接入文档 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-primary" href="/quickstart">立即接入</a>
+            <a class="btn btn-outline" href="/pricing">查看价目</a>
+            <a class="btn btn-outline" href="/quickstart">Quick Start</a>
+            <a class="btn btn-outline" href="/login">登录控制台</a>
           </div>
-          <a class="sub-link" target="_top" href="https://ai.aiupopc.cn/register">还没有账号？去 AI 平台免费注册 ↗</a>
         </div>
-        <div class="request-window">
-          <div class="request-head"><b>模型调用示例</b><span>POST /v1/chat/completions</span></div>
-          <div class="code" id="sample" aria-label="模型调用代码示例">调用示例将使用接口返回的模型标识。</div>
-          <p class="request-note">把示例里的令牌换成你在控制台「令牌」里创建的 API Key。</p>
+        <div class="code-card">
+          <div class="code-bar">
+            <b>OpenAI Python SDK</b>
+            <button class="copy" type="button" data-copy="sample">复制</button>
+          </div>
+          <pre class="code" id="sample" tabindex="0"><code><span class="kw">from</span> openai <span class="kw">import</span> OpenAI
+
+client = OpenAI(
+    base_url=<span class="str">"https://api.aiupopc.cn/v1"</span>,
+    api_key=<span class="str">"sk-你的密钥"</span>,
+)
+
+resp = client.chat.completions.create(
+    model=<span class="str">"MODEL_ID"</span>,
+    messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: <span class="str">"你好"</span>}],
+)
+<span class="kw">print</span>(resp.choices[0].message.content)</code></pre>
+          <p class="code-note"><span class="cm">MODEL_ID</span> 到<a href="/pricing">价目页</a>复制，不要在业务代码里猜。Node SDK 把同一地址填进 <span class="cm">baseURL</span>。</p>
         </div>
       </div>
     </section>
 
     <div class="wrap">
-      <section class="vendors" aria-label="已接入的模型厂商">
-        <div class="vendors-inner" id="vendors">
-          <span class="vendors-label">已接入</span>
-          <span class="chip">通义千问</span><span class="chip">DeepSeek</span><span class="chip">Kimi</span><span class="chip">豆包 Seedance</span>
-          <span class="vendors-count" id="model-count"></span>
+      <section class="section" aria-labelledby="why">
+        <h2 id="why">少接几套接口</h2>
+        <p class="sub">店面只说明怎么接入。模型清单和单价不在这里重写一遍。</p>
+        <div class="grid-4">
+          <article class="card"><div class="idx">01</div><h3>只改一个地址</h3><p>OpenAI 官方 SDK 把 base_url 换成 https://api.aiupopc.cn/v1，其余调用方式保持原样。</p></article>
+          <article class="card"><div class="idx">02</div><h3>一把密钥</h3><p>在控制台创建 API Key。换模型时改 model，密钥不用跟着换。</p></article>
+          <article class="card"><div class="idx">03</div><h3>余额和用量</h3><p>余额、密钥和调用记录都在现有控制台，本页不另做一套后台。</p></article>
+          <article class="card"><div class="idx">04</div><h3>价目以广场为准</h3><p>公开价格和模型标识只维护在模型广场，避免店面和结算各写一版。</p></article>
         </div>
       </section>
 
-      <section class="section" aria-labelledby="features-title">
-        <div class="section-head"><div><h2 id="features-title">省掉的麻烦</h2><p>不用一家家注册、实名、充值，也不用为每家写一套接入代码。</p></div></div>
-        <div class="features">
-          <article class="feature"><div class="feature-label"><span>01</span><h3>一个 Key 用全部模型</h3></div><p>OpenAI、Claude 两种接口格式都兼容，换模型只改一个模型名。</p></article>
-          <article class="feature"><div class="feature-label"><span>02</span><h3>按量计费，明细可查</h3></div><p>用多少扣多少，每次调用都有记录，按令牌、模型查看用量与消耗。</p></article>
-          <article class="feature"><div class="feature-label"><span>03</span><h3>国内合规模型</h3></div><p>只接入国内已备案的主流大模型，请求在境内处理，不用你的内容训练模型。</p></article>
-          <article class="feature"><div class="feature-label"><span>04</span><h3>团队好管理</h3></div><p>按项目建 Key，单独设置额度、有效期和可用模型，谁用了多少一目了然。</p></article>
+      <section class="section" aria-labelledby="start">
+        <h2 id="start">十分钟接到第一次调用</h2>
+        <p class="sub">注册、建 Key、改地址、发出请求。逐步说明在 Quick Start。</p>
+        <div class="grid-4">
+          <article class="card"><div class="idx">1</div><h3>注册</h3><p>在 AIupOPC AI 平台建立账号。</p></article>
+          <article class="card"><div class="idx">2</div><h3>登录控制台</h3><p>打开本站登录页，进入现有控制台。</p></article>
+          <article class="card"><div class="idx">3</div><h3>创建 API Key</h3><p>在密钥页生成 sk- 密钥，需要时看余额。</p></article>
+          <article class="card"><div class="idx">4</div><h3>设置 base_url</h3><p>填 https://api.aiupopc.cn/v1，model 从价目页复制。</p></article>
+        </div>
+        <div class="band">
+          <div>
+            <h2>按这个顺序做完就能调通</h2>
+            <p>客户端的逐步配置（命令行、桌面端、编辑器插件）写在接入文档里，店面不重复展开。</p>
+          </div>
+          <a class="btn btn-primary" href="/quickstart">打开 Quick Start</a>
         </div>
       </section>
 
-      <section class="section" aria-labelledby="tools-title">
-        <div class="section-head"><div><h2 id="tools-title">常用工具直接接</h2><p>每个工具都有逐步配置，配置已用真实请求验证。</p></div><a class="more" target="_top" href="https://ai.aiupopc.cn/docs">全部接入文档 ↗</a></div>
-        <div class="tools">
-          <a class="tool" target="_top" href="https://ai.aiupopc.cn/docs/claude-code"><small>命令行编程</small><b>Claude Code</b><p>接上国产编程模型写代码、改项目，不用 Anthropic 账号。</p><em>查看配置 →</em></a>
-          <a class="tool" target="_top" href="https://ai.aiupopc.cn/docs/codex"><small>命令行编程</small><b>Codex CLI</b><p>在 config.toml 里加一个提供商，走 Responses 接口。</p><em>查看配置 →</em></a>
-          <a class="tool" target="_top" href="https://ai.aiupopc.cn/docs/cherry-studio"><small>桌面客户端</small><b>Cherry Studio</b><p>填好密钥和地址，和全部模型对话、看图、写作。</p><em>查看配置 →</em></a>
-          <a class="tool" target="_top" href="https://ai.aiupopc.cn/docs/opencode"><small>编程代理</small><b>OpenCode</b><p>终端和桌面版都能用，新增一个 OpenAI 兼容的提供商。</p><em>查看配置 →</em></a>
-          <a class="tool" target="_top" href="https://ai.aiupopc.cn/docs/cline"><small>编辑器插件</small><b>Cline</b><p>VS Code、Cursor、Trae 里选「OpenAI Compatible」填三项。</p><em>查看配置 →</em></a>
-          <a class="tool" target="_top" href="https://ai.aiupopc.cn/docs/sdk"><small>自己写代码</small><b>Python / Node.js</b><p>OpenAI 官方 SDK 改个地址就能调，支持流式和工具调用。</p><em>查看示例 →</em></a>
+      <section class="section" aria-labelledby="plaza">
+        <h2 id="plaza">模型与价目</h2>
+        <p class="sub">模型广场是现有的公开价目页，列出当前可调用的模型和计费。本店面不另造价格，也不另维护模型清单。</p>
+        <div class="band">
+          <div>
+            <h2>查看模型广场</h2>
+            <p>调用前从价目页复制模型标识。广场上的列表和单价就是结算依据。</p>
+          </div>
+          <a class="btn btn-primary" href="/pricing">查看价目</a>
         </div>
       </section>
 
-      <section class="section" aria-labelledby="compare-title">
-        <div class="section-head"><div><h2 id="compare-title">和分别接入各家相比</h2><p>同样是用这些模型，走模型聚合平台少做很多事。</p></div></div>
-        <div class="compare-wrap">
-          <table class="compare">
-            <thead><tr><th>对比项</th><th>各家官方分别接入</th><th>AIupOPC 模型聚合平台</th></tr></thead>
-            <tbody>
-              <tr><td>账号</td><td>每家单独注册、实名、充值</td><td>一个 AIupOPC 账号，一份余额</td></tr>
-              <tr><td>接口</td><td>各家格式和 SDK 不尽相同</td><td>统一 OpenAI / Claude 兼容接口</td></tr>
-              <tr><td>换模型</td><td>换一家就要改代码、换密钥</td><td>只改模型名，密钥不变</td></tr>
-              <tr><td>用量账单</td><td>分散在各家后台</td><td>一份明细，按令牌、模型统计</td></tr>
-              <tr><td>团队管理</td><td>难以统一限额和审计</td><td>按 Key 设额度、有效期、可用模型</td></tr>
-              <tr><td>采购</td><td>分别找各家走流程</td><td>企业可一次对公采购</td></tr>
-            </tbody>
-          </table>
+      <footer class="foot">
+        <div class="foot-inner">
+          <span>© 2026 AIupOPC 模型聚合</span>
+          <nav aria-label="页脚">
+            <a href="/terms">服务条款</a>
+            <a href="/privacy">隐私说明</a>
+            <a href="/pricing">查看价目</a>
+            <a href="/login">登录控制台</a>
+            <a href="https://ai.aiupopc.cn/docs">接入文档</a>
+            <a href="https://ai.aiupopc.cn/contact">企业采购</a>
+            <a href="https://beian.miit.gov.cn/" rel="noopener noreferrer">冀ICP备2026006567号-2</a>
+          </nav>
         </div>
-      </section>
-
-      <section class="section" aria-labelledby="models-title">
-        <div class="section-head"><div><h2 id="models-title">可用模型</h2><p>调用时把模型标识填进 model 参数。</p></div><a class="more" target="_top" href="/pricing">模型广场与计费 ↗</a></div>
-        <div class="models" id="models"><div class="model"><b>正在加载模型列表…</b></div></div>
-        <p class="model-note">可用范围与计费规则以模型广场和控制台显示为准。</p>
-      </section>
-
-      <section class="steps" aria-labelledby="steps-title">
-        <h2 id="steps-title">三步开始</h2>
-        <p>注册和充值都在 AIupOPC AI 平台完成，余额在 AI 平台、园区版、校园版和这里共用。</p>
-        <ol class="step-list">
-          <li><h3>登录</h3><p>点「用 AIupOPC 账号登录」，在 AI 平台确认后自动回到控制台；还没有账号就先 <a target="_top" href="https://ai.aiupopc.cn/register">免费注册</a>。</p></li>
-          <li><h3>建 Key、充值</h3><p>在控制台「令牌」里创建 API Key；余额在 AI 平台 <a target="_top" href="https://ai.aiupopc.cn/user?tab=wallet">我的 → 钱包与券</a> 用兑换码充值。</p></li>
-          <li><h3>换地址</h3><p>把工具或代码里的接口地址换成本平台、填上令牌，选好模型就能用，不用改业务代码。</p></li>
-        </ol>
-      </section>
-
-      <section class="biz" aria-labelledby="biz-title">
-        <div><h2 id="biz-title">企业与团队</h2><p>批量开通、对公采购额度、定制并发与可用模型，提交需求后专人对接。</p></div>
-        <a class="btn btn-primary" target="_top" href="https://ai.aiupopc.cn/contact">提交采购需求 <span aria-hidden="true">→</span></a>
-      </section>
-
-      <footer>
-        <span>© 2026 AIupOPC · 模型聚合平台</span>
-        <nav>
-          <a target="_top" href="https://ai.aiupopc.cn/docs">接入文档</a>
-          <a target="_top" href="https://ai.aiupopc.cn/">AIupOPC AI 平台</a>
-          <a target="_top" href="https://ai.aiupopc.cn/contact">企业采购</a>
-        </nav>
       </footer>
     </div>
   </main>
-
   <script>
-    // 模型目录三站共用（公共 AI 平台维护），本页所在站点的 /prod-api/portal/open/model/list 会转到平台
-    var here = window.location.origin;
-    var api = (function () {
-      try {
-        return document.referrer ? new URL(document.referrer).origin : '';
-      } catch (e) {
-        return '';
-      }
-    })();
-    // 拿不到来源页时按约定推算：模型聚合平台在同一主域名的 api 子域名下
-    var apiHost = api || here.replace(/:\/\/[^.]+\./, '://api.');
-    // 「模型广场」是模型聚合平台自己的页面
-    var pricing = document.querySelector('a[href="/pricing"]');
-    if (pricing) pricing.href = apiHost + '/pricing';
-    function esc(text) {
-      return String(text || '').replace(/[&<>"']/g, function (c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    document.querySelectorAll("[data-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var el = document.getElementById(btn.getAttribute("data-copy"));
+        var text = el ? el.innerText : "";
+        var done = function () {
+          btn.textContent = "已复制";
+          setTimeout(function () { btn.textContent = "复制"; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {});
+        }
       });
-    }
-    function short(text, n) {
-      text = String(text || '');
-      var cut = text.indexOf('：');
-      if (cut > 0 && cut < 24) text = text.slice(cut + 1);
-      return text.length > n ? text.slice(0, n) + '…' : text;
-    }
-    var types = { '1': '文本', '2': '多模态', '3': '图像', '4': '视频', '5': '语音', '6': '向量' };
-    fetch(here + '/prod-api/portal/open/model/list')
-      .then(function (res) {
-        return res.json();
-      })
-      .then(function (res) {
-        var list = (res && res.data) || [];
-        var first = 'qwen3.8-flash';
-        if (!list.some(function (m) { return m.modelName === first; }) && list.length) first = list[0].modelName;
-        document.getElementById('sample').innerHTML =
-          '<span class="k">curl</span> ' + esc(apiHost) + '/v1/chat/completions \\\n' +
-          '  -H <span class="s">"Authorization: Bearer sk-你的令牌"</span> \\\n' +
-          '  -H <span class="s">"Content-Type: application/json"</span> \\\n' +
-          '  -d <span class="s">\'{"model": "' + esc(first) + '",\n' +
-          '       "messages": [{"role": "user", "content": "你好"}]}\'</span>';
-        if (list.length) document.getElementById('model-count').textContent = '共 ' + list.length + ' 个模型，持续上新';
-        document.getElementById('models').innerHTML = list.length
-          ? list
-              .map(function (m) {
-                return (
-                  '<div class="model"><div class="model-top"><span class="tag">' + esc(types[m.modelType] || '模型') + '</span>' +
-                  '<span class="vendor">' + esc(m.vendor || '') + '</span></div>' +
-                  '<b>' + esc(m.modelName) + '</b>' +
-                  (m.description ? '<span class="desc">' + esc(short(m.description, 44)) + '</span>' : '') +
-                  '</div>'
-                );
-              })
-              .join('')
-          : '<div class="model"><b>模型持续上架中</b></div>';
-      })
-      .catch(function () {
-        document.getElementById('models').innerHTML = '<div class="model"><b>模型列表暂时无法加载</b></div>';
-      });
+    });
   </script>
 </body>
 </html>

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>隐私说明 · AIupOPC 模型聚合</title>
+  <meta name="description" content="AIupOPC 模型聚合统一 API 如何处理账号、API Key 和调用记录。" />
+  <link rel="canonical" href="https://api.aiupopc.cn/privacy" />
+  <link rel="icon" href="https://aiupopc.cn/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="storefront.css" />
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span><b>AIupOPC</b><small>模型聚合 · 统一 API</small></span>
+      </a>
+      <nav class="nav" aria-label="店面">
+        <a href="/">首页</a>
+        <a href="/quickstart">Quick Start</a>
+        <a href="/pricing">查看价目</a>
+        <a href="https://ai.aiupopc.cn/docs">接入文档</a>
+      </nav>
+      <a class="btn btn-primary btn-sm" href="/login">登录控制台</a>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <div class="wrap prose">
+      <p class="eyebrow">隐私</p>
+      <h1>隐私说明</h1>
+      <p style="margin-top:10px">生效日期：2026年11月6日。本说明描述 api.aiupopc.cn 模型聚合统一 API 如何处理与调用相关的信息，运营方为石家庄夜鹰电子商务有限公司。账号注册在 AIupOPC AI 平台完成，平台账号本身的处理以其隐私说明为准。</p>
+
+      <h2>我们处理哪些信息</h2>
+      <ul>
+        <li>账号标识：登录控制台时使用的 AIupOPC 账号；</li>
+        <li>API Key：密钥本身、名称、额度、状态，用于鉴权和停用；</li>
+        <li>调用记录：时间、模型标识、用量、状态码，用于计费、排障和安全；</li>
+        <li>请求与响应内容：为完成这一次调用而传递，并交给对应模型的上游服务方。</li>
+      </ul>
+
+      <h2>用来做什么</h2>
+      <p>提供接口、扣减额度、在控制台展示<a href="/usage-logs">用量</a>和<a href="/wallet">余额</a>、发现异常流量。我们不出售上述信息。请不要在提示词里写入密码、密钥或其他不必要的敏感信息。</p>
+
+      <h2>和谁共享</h2>
+      <p>为了得到模型结果，当次请求内容会交给该模型的上游服务方，并按其规则处理。我们不把你的调用内容用于训练自有模型；上游服务方是否使用内容，以其自身规则为准。充值发生在 AI 平台，不经过本店面页面。</p>
+
+      <h2>保存多久</h2>
+      <p>密钥和用量记录保存在模型聚合平台的账户数据中，期限限于计费、争议处理和法律规定的需要。不再使用的 Key 可以在<a href="/keys">密钥</a>页删除或停用。删除 Key 不会抹掉已经产生的计费记录。</p>
+
+      <h2>你能做什么</h2>
+      <p>你可以停止调用、停用密钥，或通过 AI 平台处理账号。查阅用量请登录控制台。对本说明有疑问，请写到 <a href="https://ai.aiupopc.cn/contact">联系页</a>。</p>
+
+      <h2>更新</h2>
+      <p>说明调整后会发布在本页并更新日期。与<a href="/terms">服务条款</a>一起适用。</p>
+
+      <footer class="foot">
+        <div class="foot-inner">
+          <span>© 2026 AIupOPC 模型聚合</span>
+          <nav aria-label="页脚">
+            <a href="/terms">服务条款</a>
+            <a href="/privacy" aria-current="page">隐私说明</a>
+            <a href="/pricing">查看价目</a>
+            <a href="/login">登录控制台</a>
+            <a href="https://beian.miit.gov.cn/" rel="noopener noreferrer">冀ICP备2026006567号-2</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>
