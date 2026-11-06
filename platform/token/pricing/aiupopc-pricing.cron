@@ -1,4 +1,6 @@
 # AIupOPC Token 超市自动定价：每天 04:00（备份 03:30 之后）按官方价 × 折扣更新价格
+# 含百炼视频（按秒）、语音（按字符/时长）和 Seedance；media.list_channels 默认关，不 PUT 渠道
+# 只预览：python3 auto_pricing.py --dry-run（不 PATCH 价格、不 PUT 渠道、不写备份）
 # 脚本 /opt/aiupopc-platform/pricing/auto_pricing.py，配置 pricing-config.json；日志 /opt/backups/pricing/auto-pricing.log，结果 LAST_RUN.json
 # 安装：cp aiupopc-pricing.cron /etc/cron.d/aiupopc-pricing && chmod 644 /etc/cron.d/aiupopc-pricing
 SHELL=/bin/bash

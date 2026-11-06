@@ -1,11 +1,28 @@
 {
- "_说明": "Token 超市自动定价配置（auto_pricing.py 读取）。discount = 官方价的折扣；model_discount 可给单个模型另设折扣；listing = 各渠道 ID 要上架的模型，定好价后自动加进渠道（只加不删）；sources = 渠道类型对应的官方价来源（17 阿里百炼，43 DeepSeek）；max_change = 最低档单价单次变化超过这个比例先挂起。qwen3.7-plus 等百炼账号关掉「仅使用免费额度」后再加进 listing。",
+ "_说明": "Token 超市自动定价配置（auto_pricing.py 读取）。discount = 官方价的折扣（视频、语音、Seedance 共用，默认 0.8）；model_discount 可给单个模型另设折扣；listing = 各渠道 ID 要上架的模型，定好价后自动加进渠道（只加不删）；sources = 渠道类型对应的官方价来源（17 阿里百炼，43 DeepSeek）；max_change = 同一计费单位的最低档单价单次变化超过这个比例先挂起。media.list_channels 默认 false：视频、语音、Seedance 只写价格，不 PUT 进生产渠道；改成 true 后，出现在 listing 里的这些模型才会上架。media.fields 是 new-api 任务用量表达式里 u() 的字段名，要和已安装插件的 usage schema 一致。seedance_models 把价目表上的家族名映射到实际上架的模型 ID，家族名本身也会定价。qwen3.7-plus 等百炼账号关掉「仅使用免费额度」后再加进 listing。",
  "discount": 0.8,
  "model_discount": {},
  "max_change": 0.5,
  "sources": {"17": "bailian", "43": "deepseek"},
  "bailian_region": "华北2（北京）",
- "min_models": {"bailian": 100, "deepseek": 2},
+ "min_models": {"bailian": 100, "deepseek": 2, "bailian_video": 20, "bailian_voice": 5, "seedance": 4},
+ "media": {
+  "list_channels": false,
+  "fields": {
+   "seconds": "seconds",
+   "resolution": "resolution",
+   "audio": "audio",
+   "characters": "characters",
+   "tokens": "tokens",
+   "has_video": "has_video"
+  }
+ },
+ "seedance_models": {
+  "doubao-seedance-2.5": ["doubao-seedance-2-5-260628"],
+  "doubao-seedance-2.0": ["doubao-seedance-2-0-260128"],
+  "doubao-seedance-2.0-fast": ["doubao-seedance-2-0-fast-260128"],
+  "doubao-seedance-2.0-mini": ["doubao-seedance-2-0-mini-260615"]
+ },
  "listing": {
   "1": ["deepseek-flash", "deepseek-v4-pro"],
   "2": ["qwen3.8-max-0902", "qwen3.8-flash", "qwen3.8-max", "qwen3-coder-flash", "kimi-k2.7-code",
