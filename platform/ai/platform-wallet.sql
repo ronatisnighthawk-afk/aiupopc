@@ -53,6 +53,7 @@ insert ignore into sys_menu values(1779000000000000133, '券导出', 17790000000
 insert ignore into sys_menu values(1779000000000000134, '到期处理', 1779000000000000013, 4, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:voucher:expire', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '立即执行一次记账与到期作废（平时每小时自动执行）');
 insert ignore into sys_menu values(1779000000000000141, '报表查询', 1779000000000000014, 1, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:voucherReport:query', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
 insert ignore into sys_menu values(1779000000000000142, '报表导出', 1779000000000000014, 2, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:voucherReport:export', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '');
+insert ignore into sys_menu values(1779000000000000143, '客户账本导出', 1779000000000000014, 3, '#', '', '', 'N', 'Y', 'F', '0', '0', 'portal:wallet:export', '#', '', '', 1761000000000000103, 1761100000000000001, sysdate(), null, null, '按日或按月导出客户入账与消耗 CSV');
 
 -- 一级菜单顺序：申请中心、AI 办公与充值、钱包与券补、能力目录、企业采购与合作
 update sys_menu set order_num = 1 where menu_id = 1778000000000000001 and order_num = 0;
