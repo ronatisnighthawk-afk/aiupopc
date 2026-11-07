@@ -24,7 +24,7 @@
         <b>{{ job.status === 'running' ? '生成中' : '排队中' }}{{ progressText }}</b>
         <span>状态会自动更新，可以稍后回来查看</span>
       </div>
-      <span v-if="job.status === 'succeeded'" class="ai-mark" title="本内容由人工智能生成">AI 生成</span>
+      <span v-if="labelText" class="ai-mark" :title="labelTitle">{{ labelText }}</span>
       <span v-if="job.status === 'succeeded' && job.duration" class="dur">{{ Math.round(job.duration) }}s</span>
       <span v-if="!gallery && job.published" class="pub" :class="{ pending: job.review_status === 'pending' }">
         {{ showroomName ? `${showroomName} · ` : '' }}{{ job.review_status === 'pending' ? '审核中' : '已公开' }}
@@ -76,7 +76,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { api } from '@/api';
-import { copyText, SHOWROOMS, state, timeAgo, toast } from '@/store';
+import { aigcLabel, aigcLabelTitle, copyText, SHOWROOMS, state, timeAgo, toast } from '@/store';
 
 const props = defineProps({
   job: { type: Object, required: true },
@@ -86,6 +86,8 @@ const emit = defineEmits(['open', 'changed', 'removed']);
 const videoRef = ref(null);
 const choosing = ref(false);
 const showroomName = computed(() => SHOWROOMS[props.job.publish_target] || '');
+const labelText = computed(() => aigcLabel(props.job));
+const labelTitle = computed(() => aigcLabelTitle(props.job));
 
 const progressText = computed(() => (props.job.progress && props.job.progress !== '0%' ? ` ${props.job.progress}` : ''));
 
@@ -235,20 +237,6 @@ const remove = async () => {
 .dur {
   right: 8px;
   color: #fff;
-}
-
-/* 《人工智能生成合成内容标识办法》：在内容周边添加显著的提示标识 */
-.ai-mark {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  padding: 2px 7px;
-  border-radius: 6px;
-  font-size: 11px;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  pointer-events: none;
 }
 
 .pub {

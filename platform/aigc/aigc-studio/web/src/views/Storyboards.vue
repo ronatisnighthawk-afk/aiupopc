@@ -19,6 +19,7 @@
       <router-link v-for="p in projects" :key="p.id" :to="`/storyboard/${p.id}`" class="proj panel">
         <div class="proj-cover">
           <video v-if="p.merged_url" :src="p.merged_url" muted preload="metadata"></video>
+          <span v-if="p.merged_url" class="ai-mark" :title="p.aigc_label_title || '本内容由人工智能生成'">{{ p.aigc_label || 'AI 生成' }}</span>
           <svg v-else class="project-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M15 4v16"/></svg>
         </div>
         <div class="proj-body">
@@ -141,6 +142,7 @@ onMounted(load);
 }
 
 .proj-cover {
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 16 / 9;

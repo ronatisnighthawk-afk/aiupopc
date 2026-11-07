@@ -19,10 +19,13 @@
     <div v-else-if="!jobs.length" class="empty panel">{{ emptyText }}</div>
     <div v-else class="review-list">
       <article v-for="job in jobs" :key="job.id" class="review-item panel">
-        <video :src="job.video_url" :poster="job.poster_url || undefined" controls preload="none" playsinline></video>
+        <div class="ai-frame">
+          <video :src="job.video_url" :poster="job.poster_url || undefined" controls preload="none" playsinline></video>
+          <span v-if="aigcLabel(job)" class="ai-mark" :title="aigcLabelTitle(job)">{{ aigcLabel(job) }}</span>
+        </div>
         <div class="info">
           <div class="meta">
-            <span class="tag ai-tag">AI 生成</span>
+            <span v-if="aigcLabel(job)" class="tag ai-tag" :title="aigcLabelTitle(job)">{{ aigcLabel(job) }}</span>
             <span class="tag">{{ ({ edu: '校园版', ai: 'AI 平台' })[job.edition] || '园区/政府版' }}</span>
             <span v-if="SHOWROOMS[job.publish_target]" class="tag">发布到{{ SHOWROOMS[job.publish_target] }}</span>
             <span class="tag">{{ job.mode_label }}</span>
@@ -39,6 +42,7 @@
             <span v-if="job.showroom_status === 'synced'" class="sync ok">已同步进{{ SHOWROOMS[job.publish_target] || '作品展厅' }}</span>
             <template v-else-if="job.showroom_status === 'failed'">
               <span class="sync bad">同步进{{ SHOWROOMS[job.publish_target] || '作品展厅' }}失败</span>
+              <span v-if="job.showroom_error" class="sync bad">{{ job.showroom_error }}</span>
               <button type="button" class="btn btn-sm" :disabled="busy === job.id" @click="resync(job)">重新同步</button>
             </template>
             <button type="button" class="btn btn-sm btn-ghost btn-danger" :disabled="busy === job.id" @click="review(job, false)">撤下</button>
@@ -52,7 +56,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
 import { api } from '@/api';
-import { SHOWROOMS, state, timeAgo, toast } from '@/store';
+import { aigcLabel, aigcLabelTitle, SHOWROOMS, state, timeAgo, toast } from '@/store';
 
 const tabs = [
   { value: 'pending', label: '待审核' },
@@ -185,6 +189,7 @@ onMounted(load);
 
 .sync.bad {
   color: var(--danger);
+  overflow-wrap: anywhere;
 }
 
 .prompt {
