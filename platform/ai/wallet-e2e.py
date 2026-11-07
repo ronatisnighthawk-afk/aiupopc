@@ -16,7 +16,7 @@
   ③ 先券后余额：消费先扣快到期的券，券剩余减少，余额总数 = 券剩余 + 兑换码余额
   ④ 到期作废：回收 = min(券剩余, 余额)，券补报表计入作废
   ⑤ 算力券：审批算力申请时抵扣，余额不够整笔不审；门户转来的申请也能找到申请人的券
-  ⑥ 兑换码只在 AI 平台：控制台钱包页的兑换输入被样式隐藏，充值链接指向 AI 平台「钱包与券」
+  ⑥ 兑换码只在 AI 平台：控制台钱包页是 new-api 原版（不再注入换肤样式）；管理员未确认合规前不渲染兑换输入，充值链接指向 AI 平台「钱包与券」
   ⑦ 申请中心看得到四类（AI 办公咨询、算力申请、采购合作、入驻 / 学生认证），我的申请合在一起
 """
 import json
@@ -176,6 +176,19 @@ def batch_issue(token, rid, phones, edition="ai", remark=MARK):
             break
         time.sleep(1)
     return dict(res, preview=preview, confirm=res2), batch_no, status
+
+
+def page_scripts(html):
+    """控制台页面是 SPA：HTML 只有壳，钱包文案在壳引用的脚本里。"""
+    texts = [html]
+    for part in html.split('src="')[1:]:
+        src = part.split('"')[0]
+        if not src.endswith(".js"):
+            continue
+        url = src if src.startswith("http") else NEWAPI + (src if src.startswith("/") else "/" + src)
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "wallet-e2e"}), timeout=60) as resp:
+            texts.append(resp.read().decode("utf-8", "replace"))
+    return texts
 
 
 def admin_site(site):
@@ -468,22 +481,33 @@ def main():
     check("园区版转来的申请也能用申请人的算力券", ok(res) and any(str(x.get("voucherId")) == cv["id"] for x in res.get("data") or []))
 
     print("— ⑥ 兑换码只在 AI 平台")
+    # 2026-10-28 起 /wallet 由 new-api 原样返回（线上响应头 x-new-api-version: v1.0.0-rc.46）。
+    # HTML 是 SPA 壳（div#root + /static/js/*），没有 community-ui 在 </head> 前注入的 /aiupopc-ui/ 样式。
+    # 兑换框不在 HTML 里：钱包脚本里 input#redemption-code 只在 topupInfo.enable_redemption !== false 时渲染，
+    # 否则显示「管理员确认合规条款之前，兑换码功能不可用。」
+    # rc.46 的 enable_redemption = 已确认合规且条款版本为 v1（payment_setting.compliance_confirmed + compliance_terms_version）。
+    # 在线充值没开时另有一句「尚未启用在线充值。请使用兑换码或联系管理员。」，那句不代表兑换框被关掉。
     with urllib.request.urlopen(urllib.request.Request(NEWAPI + "/wallet", headers={"User-Agent": "wallet-e2e"}), timeout=30) as resp:
         html = resp.read().decode()
-    css_path = next((part.split('"')[0] for part in html.split('href="')[1:] if "/aiupopc-ui/" in part.split('"')[0]), "")
-    # 皮肤 release 会继续升级，按 community-ui 容器当前挂载的 release 核对（…/releases/<release>/public）
-    mounted = subprocess.run(["docker", "inspect", "-f", '{{range .Mounts}}{{if eq .Destination "/ui"}}{{.Source}}{{end}}{{end}}',
-                              "aiupopc-community-ui"], capture_output=True, text=True).stdout.strip().rstrip("/")
-    release = mounted.split("/")[-2] if mounted.count("/") >= 2 else ""
-    check("控制台钱包页注入了当前皮肤样式", bool(release) and ("/aiupopc-ui/%s/" % release) in css_path,
-          "%s（容器挂载 %s）" % (css_path, release))
-    css = ""
-    if css_path:
-        with urllib.request.urlopen(urllib.request.Request(NEWAPI + css_path, headers={"User-Agent": "wallet-e2e"}), timeout=30) as resp:
-            css = resp.read().decode()
-    check("样式隐藏了钱包页的兑换码输入（input#redemption-code）", "input#redemption-code" in css and "display: none" in css)
+    native_shell = 'id="root"' in html or "id='root'" in html
+    skin = "/aiupopc-ui/" in html
+    check("控制台钱包页是 new-api 原版页面，没有注入换肤样式", native_shell and not skin,
+          "含 /aiupopc-ui/" if skin else ("" if native_shell else "页面里没有 id=root"))
+    scripts = page_scripts(html)
+    locked_copy = "管理员确认合规条款之前，兑换码功能不可用。"
+    topup_copy = "尚未启用在线充值。请使用兑换码或联系管理员。"
+    has_locked = any(locked_copy in text for text in scripts)
+    has_topup_hint = any(topup_copy in text for text in scripts)
     options = newapi_admin("GET", "/api/option/").get("data") or []
-    topup = next((o.get("value") for o in options if o.get("key") == "TopUpLink"), "")
+    opt = {o.get("key"): "" if o.get("value") is None else str(o.get("value")) for o in options}
+    confirmed = opt.get("payment_setting.compliance_confirmed", "").strip().lower() in ("true", "1", "t")
+    terms = opt.get("payment_setting.compliance_terms_version", "").strip()
+    redemption_locked = not (confirmed and terms == "v1")
+    check("原版钱包在管理员确认合规前不渲染兑换输入",
+          redemption_locked and (has_locked or has_topup_hint),
+          "compliance_confirmed=%s terms=%s 合规文案=%s 未开在线充值文案=%s" % (
+              opt.get("payment_setting.compliance_confirmed", ""), terms, has_locked, has_topup_hint))
+    topup = opt.get("TopUpLink", "")
     check("钱包页「需要兑换码？」指向 AI 平台「钱包与券」", topup.endswith("/user?tab=wallet"), topup)
 
     print("— ⑦ 申请中心与我的申请")
