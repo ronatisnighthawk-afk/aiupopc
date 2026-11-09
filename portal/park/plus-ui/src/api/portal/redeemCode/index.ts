@@ -36,3 +36,13 @@ export function delPortalRedeemCode(codeIds: string | number | Array<string | nu
     method: 'delete'
   });
 }
+
+// 按批次导出全部状态的兑换码 CSV（响应拦截器对 blob 直接返回文件体）
+export function exportPortalRedeemCode(batchNo: string): Promise<Blob> {
+  return request({
+    url: '/portal/redeemCode/export',
+    method: 'get',
+    params: { batchNo },
+    responseType: 'blob'
+  }) as Promise<Blob>;
+}

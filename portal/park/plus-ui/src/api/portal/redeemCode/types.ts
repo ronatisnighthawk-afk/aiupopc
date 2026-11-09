@@ -13,6 +13,7 @@ export interface PortalRedeemCodeVO extends BaseEntity {
   usedName?: string;
   usedTime: string;
   usedQuota?: number;
+  /** 客户备注（同一次生成写入同一备注） */
   remark: string;
   createByName: string;
 }
