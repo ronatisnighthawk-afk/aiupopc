@@ -1,6 +1,5 @@
 package org.dromara.portal.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.dromara.common.core.domain.PageResult;
@@ -14,6 +13,7 @@ import org.dromara.portal.mapper.PortalApplySummaryMapper;
 import org.dromara.portal.mapper.PortalUserSiteMapper;
 import org.dromara.portal.service.IPortalApplyCenterService;
 import org.dromara.portal.service.IPortalVoucherService;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -116,14 +116,35 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
         if (body == null || oneOf(SUMMARY_KINDS, body.kind()) == null || body.extApplyId() == null || oneOf(STATUSES, body.status()) == null) {
             throw new ServiceException("申请摘要不完整");
         }
+        PortalApplySummary old = findSummary(source, body);
+        // 同一份摘要再推：不写行、不发券、不通知，把上次的发券说明原样返回
+        if (isReplay(old, body)) {
+            return syncResult(storedNote(old), false, true);
+        }
+        try {
+            return writeSummary(source, body, old);
+        } catch (DuplicateKeyException e) {
+            // 两笔同时第一次推：唯一键拦住第二笔，按已经写下的那行再判一次
+            PortalApplySummary raced = findSummary(source, body);
+            if (raced == null) {
+                throw e;
+            }
+            if (isReplay(raced, body)) {
+                return syncResult(storedNote(raced), false, true);
+            }
+            return writeSummary(source, body, raced);
+        }
+    }
+
+    /**
+     * 写入或更新一条摘要。审核通过才发券；状态或审核时间变了才通知
+     */
+    private Map<String, Object> writeSummary(String source, SummaryBody body, PortalApplySummary old) {
         LocalDateTime now = LocalDateTime.now();
-        PortalApplySummary old = summaryMapper.selectOne(new LambdaQueryWrapper<PortalApplySummary>()
-            .eq(PortalApplySummary::getSource, source)
-            .eq(PortalApplySummary::getApplyKind, body.kind())
-            .eq(PortalApplySummary::getExtApplyId, body.extApplyId()));
         // row 就是 old（原地更新），先记下原来的审核状态和时间，下面判断要不要通知
         String oldStatus = old == null ? null : old.getStatus();
         LocalDateTime oldAuditTime = old == null ? null : old.getAuditTime();
+        boolean replay = sameSummary(old, body);
         PortalApplySummary row = old != null ? old : new PortalApplySummary();
         row.setSource(source);
         row.setApplyKind(body.kind());
@@ -138,9 +159,6 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
         row.setSubmitTime(parseTime(body.submitTime()));
         row.setAuditTime(parseTime(body.auditTime()));
         row.setUpdateTime(now);
-        if (body.platformUserId() != null) {
-            siteMapper.touch(body.platformUserId(), source, body.extUserId());
-        }
         String note = null;
         boolean retry = false;
         if ("1".equals(body.status())) {
@@ -162,13 +180,67 @@ public class PortalApplyCenterServiceImpl implements IPortalApplyCenterService {
         } else {
             summaryMapper.updateById(row);
         }
+        // 内容没变时不再刷新「最近一次进入」（补推发券不算用户又进了一次门户）。放在写入成功之后，
+        // 并发插入被唯一键拦住时不会给失败的那一笔再记一次进入
+        if (body.platformUserId() != null && !replay) {
+            siteMapper.touch(body.platformUserId(), source, body.extUserId());
+        }
         // 审核结果变了（含第一次推来就已审完的、驳回后改了再审的）才通知；同一次审核重推不再通知（去重键带审核时间）
         if (old == null || !Objects.equals(oldStatus, row.getStatus()) || !Objects.equals(oldAuditTime, row.getAuditTime())) {
             notifyService.applyResult(row);
         }
+        return syncResult(note, retry, false);
+    }
+
+    private PortalApplySummary findSummary(String source, SummaryBody body) {
+        return summaryMapper.selectByBizKey(source, body.kind(), body.extApplyId());
+    }
+
+    /**
+     * 幂等键已经对上，摘要内容也没变，并且不用补发券
+     */
+    private static boolean isReplay(PortalApplySummary old, SummaryBody body) {
+        return sameSummary(old, body) && !voucherRetry(old);
+    }
+
+    /**
+     * 和库里的行比的是截断、解析之后的内容，和写入时同一套规则
+     */
+    private static boolean sameSummary(PortalApplySummary row, SummaryBody body) {
+        if (row == null) {
+            return false;
+        }
+        return Objects.equals(row.getExtUserId(), body.extUserId())
+            && Objects.equals(row.getPlatformUserId(), body.platformUserId())
+            && Objects.equals(row.getTitle(), StringUtils.substring(body.title(), 0, 200))
+            && Objects.equals(row.getApplicant(), StringUtils.substring(body.applicant(), 0, 100))
+            && Objects.equals(row.getContactPhone(), StringUtils.substring(body.contactPhone(), 0, 20))
+            && Objects.equals(row.getStatus(), body.status())
+            && Objects.equals(row.getAuditRemark(), StringUtils.substring(body.auditRemark(), 0, 500))
+            && Objects.equals(row.getSubmitTime(), parseTime(body.submitTime()))
+            && Objects.equals(row.getAuditTime(), parseTime(body.auditTime()));
+    }
+
+    /**
+     * 上次审核通过的自动发券没成功：门户会原样再推，这次还要再试，不能当成已经处理完
+     */
+    private static boolean voucherRetry(PortalApplySummary row) {
+        return row != null && "1".equals(row.getStatus()) && row.getVoucherNote() != null
+            && row.getVoucherNote().contains(PortalVoucherServiceImpl.RETRY_HINT);
+    }
+
+    /**
+     * 重复推送时带回上次的发券说明。没发过券（待审核、驳回、取消）说明为空
+     */
+    private static String storedNote(PortalApplySummary row) {
+        return row != null && "1".equals(row.getStatus()) ? row.getVoucherNote() : null;
+    }
+
+    private static Map<String, Object> syncResult(String note, boolean retry, boolean duplicate) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("note", note);
         data.put("retry", retry);
+        data.put("duplicate", duplicate);
         return data;
     }
 

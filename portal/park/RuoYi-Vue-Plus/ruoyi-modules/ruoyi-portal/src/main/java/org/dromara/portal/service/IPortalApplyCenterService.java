@@ -33,7 +33,15 @@ public interface IPortalApplyCenterService {
     PageResult<PortalApplyCenterVo> queryMine(Long platformUserId, String kind, PageQuery pageQuery);
 
     /**
-     * 收下门户推来的入驻申请 / 学生认证摘要；审核通过时按规则自动发券。返回 note（发券说明）和 retry（要不要稍后重推）
+     * 收下门户推来的入驻申请 / 学生认证摘要；审核通过时按规则自动发券。
+     * <p>
+     * 幂等键是来源 source + 申请类型 kind + 门户申请号 extApplyId（表上的 uk_apply_summary，一份门户申请一行）。
+     * 同一键再推、并且用户、标题、申请人、电话、状态、审核意见、提交时间、审核时间都没变：不再写行、不刷新「进入过门户」、
+     * 不重复发券、不重复通知，返回里 duplicate 为 true（note、retry 与上次收下时一致）。
+     * 审核通过但上次自动发券失败（说明里带「发放失败」）的重推例外，会再试一次发券。
+     * 状态或审核时间变了（例如通过改驳回）仍更新摘要，并按原规则可以再通知一次。
+     * <p>
+     * 返回 note（发券说明，没发券为 null）、retry（发券失败，门户稍后重推）、duplicate（这次是不是重复推送）。
      *
      * @param source 来源版本（park / edu，调用方）
      */

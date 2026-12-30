@@ -191,7 +191,8 @@ public class PortalPlatformInternalController extends BaseController {
 
     /**
      * 门户推来的入驻申请 / 学生认证摘要（提交、审核、撤回时推）：进申请中心；审核通过时按规则自动发券。
-     * 返回 note（发券说明）和 retry（发券失败，门户稍后重推）
+     * 同一份摘要再推一次直接返回已处理（duplicate=true），不重复写、不重复发券、不重复通知。
+     * 返回 note（发券说明）、retry（发券失败，门户稍后重推）、duplicate（这次是不是重复推送）
      */
     @PostMapping("/apply/sync")
     public R<Map<String, Object>> syncApply(@RequestBody IPortalApplyCenterService.SummaryBody body) {
